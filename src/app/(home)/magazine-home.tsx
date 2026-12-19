@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
-import { ChevronRight, BookMarked, Clock3, PenLine } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, BookMarked, ChevronRight, Clock3, PenLine } from 'lucide-react'
 import { useBlogIndex } from '@/hooks/use-blog-index'
 import { groupSeries } from '@/lib/series'
 import { plainInline } from '@/lib/utils'
@@ -16,14 +16,44 @@ import pictures from '@/app/pictures/list.json'
 import { getSiteClock, type SiteClock } from '@/lib/site-time'
 import { Reveal, TiltSurface } from '@/components/ui/motion-primitives'
 
-const origin = ''
+const CN_NUM = ['壹', '贰', '叁', '肆']
 
-/**
- * 杂志式首页。
- *
- * 排版靠字阶、留白和分隔线组织，不靠一堆等宽卡片堆叠。
- * 第一屏视线顺序：刊头 → 一句人话 → 最新一篇 → 实验室 / 音乐。
- */
+function SectionHead({
+	seal,
+	kicker,
+	title,
+	href,
+	link,
+	compact = false
+}: {
+	seal: string
+	kicker: string
+	title: string
+	href?: string
+	link?: string
+	compact?: boolean
+}) {
+	return (
+		<div className={compact ? 'x-section-head x-section-head--compact' : 'x-section-head'}>
+			<div className='x-section-head__title'>
+				<span className='x-section-head__seal' aria-hidden>
+					{seal}
+				</span>
+				<div>
+					<span className='ink-kicker'>{kicker}</span>
+					<h2>{title}</h2>
+				</div>
+			</div>
+			{href && link && (
+				<Link href={href} className='x-section-head__link'>
+					{link}
+					<ChevronRight className='h-3.5 w-3.5' />
+				</Link>
+			)}
+		</div>
+	)
+}
+
 export default function MagazineHome() {
 	const { items, loading } = useBlogIndex()
 	const [siteNow, setSiteNow] = useState<SiteClock | null>(null)
@@ -40,12 +70,11 @@ export default function MagazineHome() {
 
 	const sorted = useMemo(() => [...items].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()), [items])
 	const hero = sorted[0]
-	// 主区头条下方补一条「接下来」的横卡带，把右栏的高度填平
 	const quick = sorted.slice(1, 5)
 	const big = sorted[5]
 	const small = sorted.slice(6, 8)
 	const rest = sorted.slice(8, 18)
-	// 系列按一级大类归拢，首页直接展示「大类 → 子系列」两层
+
 	const seriesGroups = useMemo(() => {
 		const map = new Map<string, ReturnType<typeof groupSeries>>()
 		for (const g of groupSeries(items)) {
@@ -59,12 +88,9 @@ export default function MagazineHome() {
 	const tags = useMemo(() => {
 		const m = new Map<string, number>()
 		for (const it of items) for (const t of it.tags || []) m.set(t, (m.get(t) ?? 0) + 1)
-		// 只保留出现 ≥2 次的话只剩两个标签，底部会空成一条线；
-		// 全量按频次排，重复的话题自然排在前面。
 		return [...m.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
 	}, [items])
 
-	// 统计面板：标签总数、分类数、最近 12 个月的写作节奏
 	const tagTotal = useMemo(() => {
 		const set = new Set<string>()
 		for (const it of items) for (const t of it.tags || []) set.add(t)
@@ -102,454 +128,406 @@ export default function MagazineHome() {
 		}
 	}, [items, siteNow])
 
-	const fade = (delay = 0) => ({ style: { animationDelay: `${delay}s` } })
+	const explore = [
+		{ href: '/archive', glyph: '档', title: '归档', sub: '按时间翻' },
+		{ href: '/series', glyph: '卷', title: '系列', sub: '依题成卷' },
+		{ href: '/projects', glyph: '作', title: '项目', sub: '造物手记' },
+		{ href: '/guestbook', glyph: '笺', title: '留言', sub: '题壁留声' }
+	]
 
 	return (
-		<>
-			<div className='relative z-10 mx-auto w-full max-w-[1460px] px-6 pt-24 pb-24 max-sm:px-4 max-sm:pt-24 lg:pl-[330px]'>
-				<div className='max-w-[1040px]'>
-					{/* 刊头 */}
-					<header className='ink-fade-up'>
-						<div className='border-border/60 flex items-center justify-between border-b pb-3'>
-							<span className='text-brand-ink text-[10.5px] font-medium tracking-[0.3em] uppercase'>InkStain</span>
-							<span className='text-secondary min-w-[112px] text-right text-[10.5px] tabular-nums max-sm:min-w-[98px] max-sm:text-[11px]'>
-								{siteNow?.dateLabel ?? ' '}
-							</span>
-						</div>
+		<div className='x-home'>
+			<header className='x-masthead ink-fade-up'>
+				<span aria-hidden className='x-masthead__mist' />
+				<div className='x-masthead__top'>
+					<span className='x-masthead__wordmark'>
+						<i aria-hidden />
+						InkStain
+						<em>墨痕 · 手记</em>
+					</span>
+					<span className='x-masthead__date'>{siteNow?.dateLabel ?? ' '}</span>
+				</div>
 
-						<div className='mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end'>
-							<div>
-								<h1 className='relative text-[40px] leading-[1.34] tracking-[0.14em] max-sm:text-[31px] max-sm:tracking-[0.1em]'>
-									赋术予文
-									<br />
-									泼墨为痕
-									<span aria-hidden className='text-brand/8 pointer-events-none absolute -top-8 -right-4 text-[92px] leading-none select-none max-lg:hidden'>
-										墨
-									</span>
-								</h1>
-								<div aria-hidden className='from-brand/80 via-brand/35 to-brand/0 mt-5 h-px w-28 bg-gradient-to-r max-sm:w-20' />
-							</div>
-							<div aria-hidden className='glass-1 hidden flex-col items-center gap-3 rounded-2xl px-5 py-5 lg:flex'>
-								<span className='text-brand-ink text-[9.5px] font-medium tracking-[0.3em] uppercase'>Issue</span>
-								<span className='text-[18px] leading-none tracking-[0.22em]' style={{ writingMode: 'vertical-rl' }}>
-									墨潮 · 卷首
-								</span>
-								<span className='text-secondary text-[10px] tabular-nums'>{loading ? '—' : `${items.length} 篇`}</span>
-							</div>
-						</div>
-
-						<p className='text-secondary mt-5 max-w-[560px] text-[14px] leading-[2] max-sm:text-[13.5px] max-sm:leading-[1.95]'>
-							原想着给未来脑腐的自己留下一片清醒的慰藉，实际上只是一个可怜虫找的一片栖身之所罢。
-						</p>
-
-						<div className='mt-6 flex flex-wrap items-center gap-3'>
-							<Link
-								href={hero ? `/blog/${hero.slug}` : '/blog'}
-								data-sfx='tap'
-								className='bg-brand inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12.5px] font-medium text-white transition-[opacity,transform] hover:-translate-y-0.5 hover:opacity-90 motion-reduce:transform-none'>
-								读最新一篇
-								<ChevronRight className='h-3.5 w-3.5' />
-							</Link>
-							<Link
-								href='/blog'
-								className='glass-1 text-secondary hover:text-brand-ink hover:border-brand/40 inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12.5px] transition-colors'>
-								按时间翻
-							</Link>
-							<Link href='/series' className='text-secondary hover:text-brand-ink inline-flex items-center gap-1.5 px-1 text-[12.5px] transition-colors'>
-								<BookMarked className='h-3.5 w-3.5' />
-								按系列读
-							</Link>
-							<Link
-								href='/write'
-								className='glass-1 text-brand-ink hover:border-brand/40 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-[12px] transition-colors'>
-								<PenLine className='h-3.5 w-3.5' />
-								写文章
-							</Link>
-						</div>
-
-						<div className='text-secondary mt-5 flex items-center gap-3 text-[10.5px]'>
-							<span>{loading ? '…' : `${items.length} 篇`}</span>
-							<span className='opacity-30'>/</span>
-							<span>{loading ? '…' : `${seriesCount} 个系列`}</span>
-							<span className='opacity-30'>/</span>
-							<span className='flex items-center gap-1'>
-								<Clock3 className='h-3 w-3' />
-								{loading ? '…' : hero ? `${dayjs(hero.date).format('M 月 D 日')}更新` : '—'}
-							</span>
-						</div>
-					</header>
-
-					{/* 头条 + 右栏 */}
-					<div className='mt-14 grid items-start gap-8 max-sm:mt-10 lg:grid-cols-[minmax(0,1fr)_380px]'>
-						<div className='min-w-0'>
-							{hero && (
-								<Reveal delay={0.05} className='block'>
-									<Link href={`/blog/${hero.slug}`} data-sfx='tap' className='group block'>
-										<TiltSurface tilt intensity={4} dataSfx='hover' className='rounded-xl'>
-											<div className='glass-1 glass-gloss relative aspect-[16/10] overflow-hidden rounded-xl max-sm:aspect-[4/3]'>
-												{hero.cover ? (
-													<SmartImage
-														src={hero.cover.startsWith('http') ? hero.cover : `${origin}${hero.cover}`}
-														slug={hero.slug}
-														alt={hero.title}
-														priority
-														sizes='(max-width: 1024px) 100vw, 640px'
-														className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]'
-													/>
-												) : (
-													<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
-												)}
-												<div aria-hidden className='absolute inset-0 bg-gradient-to-t from-black/24 via-black/0 to-black/5' />
-											</div>
-										</TiltSurface>
-										<TiltSurface spotlight dataSfx='hover' className='glass-2 mt-3 rounded-xl px-4 py-4'>
-											<div className='flex items-center gap-2.5 text-[10.5px]'>
-												{hero.category && <span className='text-brand-ink tracking-wider'>{hero.category}</span>}
-												<span className='text-secondary'>{dayjs(hero.date).format('YYYY-MM-DD')}</span>
-											</div>
-											<h2 className='group-hover:text-brand-ink mt-2 text-[19px] leading-[1.45] font-semibold tracking-[-0.01em] transition-colors max-sm:text-[18px]'>
-												{hero.title}
-											</h2>
-											<span
-												aria-hidden
-												className='from-brand/80 via-brand/35 to-brand/0 mt-3 block h-px w-0 bg-gradient-to-r transition-[width] duration-500 group-hover:w-24 motion-reduce:hidden'
-											/>
-											<p className='text-secondary mt-2 line-clamp-2 text-[12.5px] leading-[1.8] max-sm:text-[13px]'>{plainInline(hero.summary)}</p>
-										</TiltSurface>
-									</Link>
-								</Reveal>
-							)}
-
-							<div className='mt-3 space-y-2'>
-								{quick.map((it, i) => (
-									<Reveal key={it.slug} delay={0.08 + i * 0.03} className='block'>
-										<TiltSurface spotlight dataSfx='hover' className='glass-1 hover:border-brand/40 rounded-xl p-2.5 transition-colors'>
-											<Link href={`/blog/${it.slug}`} data-sfx='tap' className='group flex items-center gap-3'>
-												<div className='h-16 w-16 shrink-0 overflow-hidden rounded-lg'>
-													{it.cover ? (
-														<SmartImage
-															src={it.cover.startsWith('http') ? it.cover : `${origin}${it.cover}`}
-															slug={it.slug}
-															alt={it.title}
-															sizes='64px'
-															className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
-														/>
-													) : (
-														<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
-													)}
-												</div>
-												<div className='min-w-0 flex-1'>
-													<div className='text-secondary flex items-center gap-2 text-[11px]'>
-														<span className='handwriting tabular-nums'>{dayjs(it.date).format('MM-DD')}</span>
-														{it.category && <span className='text-brand-ink/80 truncate'>{it.category}</span>}
-														{it.words ? <span className='shrink-0 tabular-nums'>{it.words.toLocaleString('zh-CN')} 字</span> : null}
-													</div>
-													<h3 className='group-hover:text-brand-ink mt-1 truncate text-[15px] font-medium transition-colors max-sm:text-[15px]'>{it.title}</h3>
-													<p className='text-secondary mt-0.5 line-clamp-1 text-[12.5px] leading-relaxed'>{plainInline(it.summary)}</p>
-												</div>
-											</Link>
-										</TiltSurface>
-									</Reveal>
-								))}
-							</div>
-						</div>
-
-						<Reveal delay={0.12}>
-							<aside>
-								<div className='mb-3 flex items-baseline justify-between'>
-									<h2 className='text-[15px] font-semibold tracking-tight'>统计</h2>
-									<Link href='/about' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-										关于
-									</Link>
-								</div>
-
-								{/* 四格数字 */}
-								<div className='grid grid-cols-2 gap-2'>
-									{[
-										{ v: items.length, l: '篇笔记' },
-										{ v: tagTotal, l: '个标签' },
-										{ v: categoryCount, l: '个分类' },
-										{ v: seriesCount, l: '个系列' }
-									].map(cell => (
-										<div key={cell.l} className='glass-1 rounded-xl px-3.5 py-3'>
-											<div className='text-[22px] leading-none font-semibold tabular-nums'>
-												{loading ? <span className='skeleton-bar skeleton-appear inline-block h-5 w-8 align-middle' /> : cell.v}
-											</div>
-											<div className='text-secondary mt-1.5 text-[10.5px]'>{cell.l}</div>
-										</div>
-									))}
-								</div>
-
-								{/* 最近 12 个月的写作节奏 */}
-								<div className='glass-1 mt-2 rounded-xl px-3.5 py-3'>
-									<div className='text-secondary flex items-baseline justify-between text-[10px]'>
-										<span>按月 · 最近 12 个月</span>
-										<span className='tabular-nums'>最近 {latestLabel}</span>
-									</div>
-									<div className='mt-2.5 flex h-14 items-end gap-[3px]' aria-busy={loading || !siteNow}>
-										{loading || !siteNow || !monthly.length
-											? Array.from({ length: 12 }, (_, index) => (
-													<div key={index} className='flex h-full flex-1 items-end'>
-														<div className='skeleton-bar skeleton-appear w-full rounded-[3px]' style={{ height: `${20 + ((index * 17) % 45)}%` }} />
-													</div>
-												))
-											: monthly.map(m => (
-													<div key={m.key} className='group/bar relative flex h-full flex-1 items-end' title={`${m.label} · ${m.n} 篇`}>
-														<div
-															className={
-																m.n > 0 ? 'bg-brand/70 group-hover/bar:bg-brand w-full rounded-[3px] transition-colors' : 'bg-secondary/20 w-full rounded-[3px]'
-															}
-															style={{ height: `${Math.max(m.n > 0 ? 12 : 4, (m.n / monthMax) * 100)}%` }}
-														/>
-													</div>
-												))}
-									</div>
-									<div className='text-secondary mt-1.5 flex justify-between text-[9px] tabular-nums'>
-										<span>{monthly[0]?.label ?? ' '}</span>
-										<span>{monthly[11]?.label ?? ' '}</span>
-									</div>
-								</div>
-
-								<div className='mt-5'>
-									<div className='mb-2 flex items-baseline justify-between'>
-										<h2 className='text-[13px] font-semibold tracking-wide'>发文日历</h2>
-										<Link href='/archive' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-											归档
-										</Link>
-									</div>
-									<MonthCalendar dates={items.map(it => it.date)} onPick={goToDay} />
-								</div>
-
-								<div className='mt-5'>
-									<div className='mb-2 flex items-baseline justify-between'>
-										<h2 className='text-[13px] font-semibold tracking-wide'>边写边听</h2>
-										<Link href='/music' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-											Music
-										</Link>
-									</div>
-									<InlinePlayer />
-								</div>
-
-								<div className='mt-5'>
-									<div className='mb-2 flex items-baseline justify-between'>
-										<h2 className='text-[13px] font-semibold tracking-wide'>逛逛</h2>
-									</div>
-									<div className='grid grid-cols-2 gap-2'>
-										{[
-											{ href: '/archive', t: '归档', d: '按时间' },
-											{ href: '/series', t: '系列', d: '按主题' },
-											{ href: '/projects', t: '项目', d: 'GitHub' },
-											{ href: '/guestbook', t: '留言板', d: '随便聊聊' }
-										].map(x => (
-											<Link key={x.href} href={x.href} className='glass-1 hover:border-brand/40 group rounded-lg px-3 py-2.5 transition-colors'>
-												<div className='group-hover:text-brand-ink text-[12px] transition-colors'>{x.t}</div>
-												<div className='text-secondary mt-0.5 text-[10px]'>{x.d}</div>
-											</Link>
-										))}
-									</div>
-								</div>
-							</aside>
-						</Reveal>
+				<div className='x-masthead__body'>
+					<div className='x-masthead__copy'>
+						<span className='ink-kicker'>墨潮 · 卷首</span>
+						<h1 className='x-masthead__title ink-title-gold'>
+							赋术予文
+							<br />
+							<span>泼墨为痕</span>
+						</h1>
+						<p className='x-masthead__lede'>原想着给未来脑腐的自己留下一片清醒的慰藉，实际上只是一个可怜虫找的一片栖身之所罢。</p>
 					</div>
 
-					{/* 最近写的 */}
-					{big && (
-						<section className='mt-14 max-sm:mt-10'>
-							<div className='border-border/60 mb-5 flex items-baseline justify-between border-b pb-2.5'>
-								<h2 className='text-[16px] font-semibold tracking-tight'>最近写的</h2>
-								<Link href='/blog' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-									全部文章
-								</Link>
-							</div>
+					<aside className='x-masthead__issue' aria-label='卷首信息'>
+						<span className='x-masthead__seal'>墨</span>
+						<span className='ink-vertical x-masthead__vertical'>墨潮 · 卷首</span>
+						<span className='x-masthead__issue-meta'>
+							{loading ? '—' : `${items.length} 篇`}
+							<i aria-hidden />
+							{seriesCount} 卷系列
+						</span>
+					</aside>
 
-							<div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]'>
-								<Reveal delay={0.05} className='block'>
-									<Link href={`/blog/${big.slug}`} data-sfx='tap' className='group grid gap-4 sm:grid-cols-[0.85fr_1fr]'>
-										<TiltSurface tilt={false} spotlight dataSfx='hover' className='glass-1 overflow-hidden rounded-xl'>
-											<div className='aspect-[4/3] sm:aspect-[3/4]'>
-												{big.cover ? (
-													<SmartImage
-														src={big.cover.startsWith('http') ? big.cover : `${origin}${big.cover}`}
-														slug={big.slug}
-														alt={big.title}
-														sizes='(max-width: 640px) 92vw, 240px'
-														className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]'
-													/>
-												) : (
-													<div className='from-brand/12 to-brand-secondary/12 h-full w-full bg-gradient-to-br' />
-												)}
-											</div>
-										</TiltSurface>
-										<TiltSurface spotlight dataSfx='hover' className='glass-2 flex flex-col rounded-xl px-4 py-4'>
-											<div className='flex items-center gap-2 text-[10.5px]'>
-												{big.category && <span className='text-brand-ink tracking-wider'>{big.category}</span>}
-												<span className='text-secondary'>{dayjs(big.date).format('YYYY-MM-DD')}</span>
-											</div>
-											<h3 className='group-hover:text-brand-ink mt-2 text-[16px] leading-[1.5] font-medium transition-colors max-sm:text-[16.5px]'>
-												{big.title}
-											</h3>
-											<span
-												aria-hidden
-												className='from-brand/80 via-brand/30 to-brand/0 mt-3 block h-px w-0 bg-gradient-to-r transition-[width] duration-500 group-hover:w-20 motion-reduce:hidden'
+					<span aria-hidden className='x-masthead__watermark'>
+						潮
+					</span>
+				</div>
+
+				<div className='x-masthead__bottom'>
+					<div className='x-masthead__actions'>
+						<Link href={hero ? `/blog/${hero.slug}` : '/blog'} data-sfx='tap' className='ink-btn ink-btn--primary ink-btn--md'>
+							读最新一篇
+							<ArrowUpRight className='h-4 w-4' />
+						</Link>
+						<Link href='/blog' className='ink-btn ink-btn--glass x-masthead__button-on-dark ink-btn--md'>
+							按时间翻
+						</Link>
+						<Link href='/series' className='x-masthead__textlink'>
+							<BookMarked className='h-3.5 w-3.5' />
+							按系列读
+						</Link>
+						<Link href='/write' className='x-masthead__textlink'>
+							<PenLine className='h-3.5 w-3.5' />
+							写文章
+						</Link>
+					</div>
+					<div className='x-masthead__meta'>
+						<span>
+							<b>{loading ? '…' : items.length}</b> 篇手记
+						</span>
+						<i aria-hidden />
+						<span>{loading ? '…' : `${seriesCount} 卷系列`}</span>
+						<i aria-hidden />
+						<span>
+							<Clock3 className='h-3 w-3' />
+							{loading ? '…' : `${latestLabel} 新墨`}
+						</span>
+					</div>
+				</div>
+			</header>
+
+			<div className='x-home__deck'>
+				<div className='x-home__main'>
+					{hero && (
+						<Reveal delay={0.05}>
+							<Link href={`/blog/${hero.slug}`} data-sfx='tap' className='x-feature group'>
+								<TiltSurface tilt intensity={3.2} spotlight dataSfx='hover' className='x-feature__tilt'>
+									<div className='x-feature__media'>
+										{hero.cover ? (
+											<SmartImage
+												src={hero.cover.startsWith('http') ? hero.cover : hero.cover}
+												slug={hero.slug}
+												alt={hero.title}
+												priority
+												sizes='(max-width: 1024px) 100vw, 760px'
+												className='x-feature__image'
 											/>
-											<p className='text-secondary mt-2 line-clamp-4 text-[12px] leading-[1.85]'>{plainInline(big.summary)}</p>
-											<span className='text-brand-ink mt-auto inline-flex items-center gap-1 pt-3 text-[11px] opacity-0 transition-opacity group-hover:opacity-100'>
-												继续读 <ChevronRight className='h-3 w-3' />
+										) : (
+											<div className='x-feature__fallback' aria-hidden>
+												墨
+											</div>
+										)}
+										<span aria-hidden className='x-feature__wash' />
+										<span aria-hidden className='x-corner x-corner--tl' />
+										<span aria-hidden className='x-corner x-corner--tr' />
+										<span aria-hidden className='x-corner x-corner--bl' />
+										<span aria-hidden className='x-corner x-corner--br' />
+										<span className='x-feature__badge'>卷首 · 新墨</span>
+									</div>
+									<div className='x-feature__caption'>
+										<div className='x-feature__meta'>
+											{hero.category && <span>{hero.category}</span>}
+											<span>{dayjs(hero.date).format('YYYY · MM · DD')}</span>
+										</div>
+										<h2 id='ink-feature-title'>{hero.title}</h2>
+										<p>{plainInline(hero.summary)}</p>
+										<div className='x-feature__foot'>
+											<span>展开卷轴</span>
+											<span className='x-feature__arrow'>
+												<ArrowUpRight className='h-4 w-4' />
 											</span>
-										</TiltSurface>
-									</Link>
-								</Reveal>
-
-								<div className='flex h-full flex-col gap-2'>
-									{small.map((it, i) => (
-										<Reveal key={it.slug} delay={0.1 + i * 0.05} className='flex'>
-											<TiltSurface
-												spotlight
-												dataSfx='hover'
-												className='glass-1 hover:border-brand/40 flex flex-1 flex-col rounded-xl px-3.5 py-3 transition-colors'>
-												<Link href={`/blog/${it.slug}`} data-sfx='tap' className='group flex flex-1 flex-col'>
-													<div className='text-secondary flex items-center gap-2 text-[11px]'>
-														<span>{dayjs(it.date).format('YYYY-MM-DD')}</span>
-														{it.category && <span className='text-brand-ink opacity-90'>{it.category}</span>}
-													</div>
-													<h3 className='group-hover:text-brand-ink mt-1.5 text-[14px] leading-[1.55] font-medium transition-colors max-sm:text-[15px]'>
-														{it.title}
-													</h3>
-													<p className='text-secondary mt-1 line-clamp-2 text-[11.5px] leading-[1.8] max-sm:text-[12.5px]'>{plainInline(it.summary)}</p>
-												</Link>
-											</TiltSurface>
-										</Reveal>
-									))}
-								</div>
-							</div>
-						</section>
+										</div>
+									</div>
+								</TiltSurface>
+							</Link>
+						</Reveal>
 					)}
 
-					{/* 系列 / 再往前 */}
-					<div className='mt-14 grid items-start gap-8 max-sm:mt-10 lg:grid-cols-[minmax(0,1fr)_380px]'>
-						{seriesGroups.length > 0 && (
-							<section>
-								<div className='border-border/60 mb-4 flex items-baseline justify-between border-b pb-2.5'>
-									<h2 className='text-[16px] font-semibold tracking-tight'>系列</h2>
-									<Link href='/series' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-										全部
-									</Link>
-								</div>
-
-								<div className='space-y-5'>
-									{seriesGroups.map(([root, list]) => (
-										<div key={root}>
-											{/* 一级：大类 */}
-											<div className='flex items-baseline justify-between gap-3'>
-												<span className='text-[15px] leading-tight font-semibold tracking-[-0.01em]'>{root}</span>
-												<span className='text-secondary text-[10.5px] tabular-nums'>{list.length} 个系列</span>
-											</div>
-											{/* 二级：大类下的系列 */}
-											<div className='mt-2 space-y-1.5'>
-												{list.map(g => (
-													<Link
-														key={g.slug}
-														href={`/series/${encodeURIComponent(g.slug)}`}
-														className='group glass-1 hover:border-brand/40 flex items-center justify-between gap-3 rounded-lg px-3 py-2 transition-colors'>
-														<span className='min-w-0'>
-															<span className='text-secondary group-hover:text-brand-ink block truncate text-[12.5px] transition-colors'>{g.name}</span>
-															<span className='text-secondary mt-0.5 block text-[10.5px] tabular-nums'>
-																{g.items.length} 篇 · 最近 {dayjs(g.items[g.items.length - 1].date).format('M 月 D 日')}
-															</span>
-														</span>
-														<ChevronRight className='text-secondary h-3.5 w-3.5 shrink-0 opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-50' />
-													</Link>
-												))}
-											</div>
-										</div>
-									))}
-								</div>
-							</section>
-						)}
-
-						<section>
-							<div className='border-border/60 mb-4 flex items-baseline justify-between border-b pb-2.5'>
-								<h2 className='text-[16px] font-semibold tracking-tight'>再往前</h2>
-								<Link href='/archive' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-									归档
+					<div className='x-quick-grid'>
+						{quick.map((it, index) => (
+							<Reveal key={it.slug} delay={0.08 + index * 0.035}>
+								<Link href={`/blog/${it.slug}`} data-sfx='tap' className='x-quick group'>
+									<span className='x-quick__num' aria-hidden>
+										{CN_NUM[index] ?? String(index + 1).padStart(2, '0')}
+									</span>
+									<span className='x-quick__thumb'>
+										{it.cover ? (
+											<SmartImage src={it.cover} slug={it.slug} alt={it.title} sizes='88px' className='h-full w-full object-cover' />
+										) : (
+											<span className='x-quick__thumbmark' aria-hidden>
+												文
+											</span>
+										)}
+									</span>
+									<span className='x-quick__copy'>
+										<span className='x-quick__meta'>
+											<span>{dayjs(it.date).format('MM-DD')}</span>
+											{it.category && <span>{it.category}</span>}
+										</span>
+										<strong>{it.title}</strong>
+										<small>{plainInline(it.summary)}</small>
+									</span>
+									<ArrowUpRight className='x-quick__arrow h-4 w-4' />
 								</Link>
-							</div>
-							<div className='glass-1 rounded-xl px-3.5 py-2'>
-								<PostList items={rest} dense showTags={false} empty={loading ? '加载中…' : '还没有文章'} />
-							</div>
-						</section>
+							</Reveal>
+						))}
 					</div>
 
-					{/* 标签 */}
-					{tags.length > 0 && (
-						<section className='mt-14 max-sm:mt-10'>
-							<div className='border-border/60 mb-4 flex items-baseline justify-between border-b pb-2.5'>
-								<h2 className='text-[16px] font-semibold tracking-tight'>话题</h2>
-								<span className='text-secondary text-[10.5px] tabular-nums'>{tags.length} 个</span>
-							</div>
-							<div className='flex flex-wrap gap-1.5'>
-								{tags.map(([t, n]) => (
-									<Link
-										key={t}
-										href={`/blog/tag/${encodeURIComponent(t)}`}
-										className='glass-1 text-secondary hover:border-brand/40 hover:text-brand-ink rounded-full px-2.5 py-1 text-[10.5px] transition-colors'>
-										{t}
-										{n > 1 && <span className='text-secondary/60 ml-1 text-[9px] tabular-nums'>{n}</span>}
-									</Link>
-								))}
-							</div>
-						</section>
-					)}
-
-					<section className='mt-14 max-sm:mt-10'>
-						<div className='border-border/60 mb-5 flex items-baseline justify-between border-b pb-2.5'>
-							<h2 className='text-[16px] font-semibold tracking-tight'>相册</h2>
-							<Link href='/pictures' className='text-secondary hover:text-brand-ink text-[10.5px] tabular-nums transition-colors'>
-								全部 {pictures.length} 张
-							</Link>
-						</div>
-						<div className='grid grid-cols-4 gap-2 max-sm:grid-cols-3'>
-							{(pictures as Array<{ id: string; description?: string; images: string[] }>).slice(0, 8).map(pic => (
-								<Link
-									key={pic.id}
-									href='/pictures'
-									aria-label={pic.description || '相册'}
-									className='border-border/50 group relative aspect-square overflow-hidden rounded-xl border'>
-									<SmartImage
-										src={pic.images[0]}
-										alt={pic.description || '相册'}
-										sizes='(max-width: 640px) 33vw, 200px'
-										className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
-									/>
+					<section className='x-rail-panel x-rail-panel--links'>
+						<SectionHead compact seal='游' kicker='Wander' title='游卷' />
+						<div className='x-explore-grid'>
+							{explore.map(item => (
+								<Link key={item.href} href={item.href} className='x-explore'>
+									<span className='x-explore__glyph'>{item.glyph}</span>
+									<span className='x-explore__copy'>
+										<strong>{item.title}</strong>
+										<small>{item.sub}</small>
+									</span>
+									<ChevronRight className='x-explore__arrow h-3.5 w-3.5' />
 								</Link>
 							))}
 						</div>
 					</section>
+				</div>
 
-					<div className='border-border/60 mt-14 flex flex-wrap items-center justify-between gap-4 border-t pt-6 max-sm:mt-10'>
-						<div className='text-secondary text-[11.5px]'>订阅，或者随便逛逛</div>
-						<div className='flex flex-wrap items-center gap-2'>
-							<a
-								href='/rss.xml'
-								className='glass-1 hover:border-brand/40 text-secondary hover:text-brand-ink rounded-full px-3 py-1.5 text-[11px] transition-colors'>
-								RSS
-							</a>
-							<a
-								href='https://github.com/InkStain258'
-								target='_blank'
-								rel='noreferrer'
-								className='glass-1 hover:border-brand/40 text-secondary hover:text-brand-ink rounded-full px-3 py-1.5 text-[11px] transition-colors'>
-								GitHub
-							</a>
-							<Link
-								href='/about'
-								className='glass-1 hover:border-brand/40 text-secondary hover:text-brand-ink rounded-full px-3 py-1.5 text-[11px] transition-colors'>
-								关于本站
+				<Reveal delay={0.12} className='x-home-rail'>
+					<aside className='x-rail__stack'>
+						<section className='x-ledger ink-card ink-card--dark'>
+							<div className='x-ledger__head'>
+								<span className='ink-seal x-ledger__seal'>衡</span>
+								<div>
+									<span className='ink-kicker'>Ledger</span>
+									<h2>卷帙</h2>
+								</div>
+								<Link href='/about' className='x-ledger__link'>
+									关于
+								</Link>
+							</div>
+							<div className='x-ledger__hero'>
+								<strong>{loading ? '—' : items.length}</strong>
+								<span>篇手记 · 卷帙渐丰</span>
+							</div>
+							<dl className='x-ledger__stats'>
+								<div>
+									<dt>标签</dt>
+									<dd>{tagTotal}</dd>
+								</div>
+								<div>
+									<dt>分类</dt>
+									<dd>{categoryCount}</dd>
+								</div>
+								<div>
+									<dt>系列</dt>
+									<dd>{seriesCount}</dd>
+								</div>
+							</dl>
+							<div className='x-ledger__chart'>
+								<div className='x-ledger__chart-head'>
+									<span>近十二月墨迹</span>
+									<span>最近 {latestLabel}</span>
+								</div>
+								<div className='x-ledger__bars' aria-busy={loading || !siteNow}>
+									{loading || !siteNow || !monthly.length
+										? Array.from({ length: 12 }, (_, index) => (
+												<span key={index} className='x-ledger__bar-slot'>
+													<i className='skeleton-bar' style={{ height: `${20 + ((index * 17) % 45)}%` }} />
+												</span>
+											))
+										: monthly.map(m => (
+												<span key={m.key} className='x-ledger__bar-slot' title={`${m.label} · ${m.n} 篇`}>
+													<i style={{ height: `${Math.max(m.n > 0 ? 12 : 4, (m.n / monthMax) * 100)}%` }} />
+												</span>
+											))}
+								</div>
+								<div className='x-ledger__axis'>
+									<span>{monthly[0]?.label ?? ' '}</span>
+									<span>{monthly[11]?.label ?? ' '}</span>
+								</div>
+							</div>
+						</section>
+
+						<section className='x-rail-panel'>
+							<SectionHead compact seal='岁' kicker='Seasons' title='岁时' href='/archive' link='归档' />
+							<MonthCalendar dates={items.map(it => it.date)} onPick={goToDay} />
+						</section>
+
+						<section className='x-rail-panel'>
+							<SectionHead compact seal='音' kicker='Listening' title='听泉' href='/music' link='曲库' />
+							<InlinePlayer />
+						</section>
+					</aside>
+				</Reveal>
+			</div>
+
+			{big && (
+				<section className='x-section x-section--stories'>
+					<SectionHead seal='札' kicker='Recent Notes' title='近作手记' href='/blog' link='全部文章' />
+					<div className='x-stories'>
+						<Reveal delay={0.04}>
+							<Link href={`/blog/${big.slug}`} data-sfx='tap' className='x-story x-story--lead group'>
+								<div className='x-story__media'>
+									{big.cover ? (
+										<SmartImage
+											src={big.cover}
+											slug={big.slug}
+											alt={big.title}
+											sizes='(max-width: 768px) 100vw, 420px'
+											className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]'
+										/>
+									) : (
+										<div className='x-story__fallback' aria-hidden>
+											书
+										</div>
+									)}
+									<span className='x-story__stamp'>读</span>
+								</div>
+								<div className='x-story__copy'>
+									<div className='x-story__meta'>
+										{big.category && <span>{big.category}</span>}
+										<span>{dayjs(big.date).format('YYYY-MM-DD')}</span>
+									</div>
+									<h3>{big.title}</h3>
+									<p>{plainInline(big.summary)}</p>
+									<span className='x-story__cta'>
+										展卷细读
+										<ArrowRight className='h-3.5 w-3.5' />
+									</span>
+								</div>
 							</Link>
+						</Reveal>
+						<div className='x-story-list'>
+							{small.map((it, index) => (
+								<Reveal key={it.slug} delay={0.09 + index * 0.05}>
+									<Link href={`/blog/${it.slug}`} data-sfx='tap' className='x-story x-story--side group'>
+										<span className='x-story__number' aria-hidden>
+											{CN_NUM[index + 2]}
+										</span>
+										<div className='x-story__sidecopy'>
+											<div className='x-story__meta'>
+												<span>{dayjs(it.date).format('YYYY-MM-DD')}</span>
+												{it.category && <span>{it.category}</span>}
+											</div>
+											<h3>{it.title}</h3>
+											<p>{plainInline(it.summary)}</p>
+										</div>
+										<ArrowUpRight className='x-story__sidearrow h-4 w-4' />
+									</Link>
+								</Reveal>
+							))}
 						</div>
 					</div>
-				</div>
+				</section>
+			)}
+
+			<div className='x-split'>
+				{seriesGroups.length > 0 && (
+					<section className='x-section x-series'>
+						<SectionHead seal='卷' kicker='Collections' title='卷目' href='/series' link='全部系列' />
+						<div className='x-series-groups'>
+							{seriesGroups.map(([root, list]) => (
+								<div key={root} className='x-series-group'>
+									<div className='x-series-group__root'>
+										<span>{root}</span>
+										<small>{list.length} 卷</small>
+									</div>
+									<div className='x-series-group__links'>
+										{list.map(g => (
+											<Link key={g.slug} href={`/series/${encodeURIComponent(g.slug)}`} className='x-series-link group'>
+												<span className='x-series-link__mark' aria-hidden>
+													卷
+												</span>
+												<span className='x-series-link__copy'>
+													<strong>{g.name}</strong>
+													<small>
+														{g.items.length} 篇 · 最近 {dayjs(g.items[g.items.length - 1].date).format('M 月 D 日')}
+													</small>
+												</span>
+												<ChevronRight className='x-series-link__arrow h-3.5 w-3.5' />
+											</Link>
+										))}
+									</div>
+								</div>
+							))}
+						</div>
+					</section>
+				)}
+
+				<section className='x-section x-archive'>
+					<SectionHead seal='旧' kicker='Earlier' title='再往前' href='/archive' link='全部归档' />
+					<div className='x-archive-paper ink-card'>
+						<PostList items={rest} dense showTags={false} empty={loading ? '加载中…' : '还没有文章'} />
+					</div>
+				</section>
 			</div>
-		</>
+
+			{tags.length > 0 && (
+				<section className='x-section x-topics'>
+					<SectionHead seal='题' kicker='Topics' title='话题' />
+					<div className='x-tag-cloud'>
+						{tags.map(([t, n], index) => (
+							<Link key={t} href={`/blog/tag/${encodeURIComponent(t)}`} className='x-tag' data-featured={index < 5 ? 'true' : undefined}>
+								<span className='x-tag__hash'>#</span>
+								<span>{t}</span>
+								{n > 1 && <sup>{n}</sup>}
+							</Link>
+						))}
+					</div>
+				</section>
+			)}
+
+			<section className='x-section x-gallery'>
+				<SectionHead seal='画' kicker='Gallery' title='相册' href='/pictures' link={`全部 ${pictures.length} 帧`} />
+				<div className='x-gallery-grid'>
+					{(pictures as Array<{ id: string; description?: string; images: string[] }>).slice(0, 8).map((pic, index) => (
+						<Link
+							key={pic.id}
+							href='/pictures'
+							aria-label={pic.description || '相册'}
+							className='x-gallery-item group'
+							data-large={index === 0 || index === 5 ? 'true' : undefined}>
+							<SmartImage
+								src={pic.images[0]}
+								alt={pic.description || '相册'}
+								sizes={index === 0 || index === 5 ? '(max-width: 640px) 100vw, 580px' : '(max-width: 640px) 50vw, 300px'}
+								className='x-gallery-item__image'
+							/>
+							<span aria-hidden className='x-gallery-item__veil' />
+							<span className='x-gallery-item__index'>{String(index + 1).padStart(2, '0')}</span>
+							<span className='x-gallery-item__caption'>{pic.description || '墨海一帧'}</span>
+						</Link>
+					))}
+				</div>
+			</section>
+
+			<footer className='x-home__closing ink-card--dark'>
+				<div className='x-home__closing-copy'>
+					<span className='ink-kicker'>Colophon</span>
+					<h2>卷末 · 随意漫游</h2>
+					<p>订阅，或者随便逛逛。文字慢慢写，墨迹自然长。</p>
+				</div>
+				<div className='x-home__closing-links'>
+					<a href='/rss.xml' className='ink-btn ink-btn--glass x-home__footer-btn ink-btn--sm'>
+						RSS
+					</a>
+					<a href='https://github.com/InkStain258' target='_blank' rel='noreferrer' className='ink-btn ink-btn--glass x-home__footer-btn ink-btn--sm'>
+						GitHub
+					</a>
+					<Link href='/about' className='ink-btn ink-btn--glass x-home__footer-btn ink-btn--sm'>
+						关于本站
+					</Link>
+				</div>
+			</footer>
+		</div>
 	)
 }

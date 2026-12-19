@@ -109,7 +109,7 @@ function SearchInner() {
 				count={meta}
 			/>
 
-			<form onSubmit={submit} role='search' className='glass-1 mt-6 flex items-center gap-2 rounded-2xl px-4 py-2.5'>
+			<form onSubmit={submit} role='search' className='x-search-form ink-card mt-6 flex items-center gap-2 px-4 py-2.5'>
 				<SearchIcon className='text-secondary h-4 w-4 shrink-0' />
 				<input
 					autoFocus
@@ -117,7 +117,7 @@ function SearchInner() {
 					onChange={event => setText(event.target.value)}
 					placeholder='搜标题、标签、摘要或正文…'
 					aria-label='搜索关键词'
-					className='placeholder:text-secondary/70 min-w-0 flex-1 bg-transparent text-[14px] outline-none'
+					className='ink-field min-w-0 flex-1 text-[14px]'
 				/>
 				{loading ? <Loader2 className='text-secondary h-4 w-4 animate-spin' aria-label='检索中' /> : null}
 				<Button type='submit' variant='secondary' size='sm'>
@@ -128,7 +128,7 @@ function SearchInner() {
 			<div className='mt-6 space-y-2.5' aria-live='polite'>
 				{loading &&
 					Array.from({ length: 3 }, (_, index) => (
-						<div key={index} className='glass-1 rounded-xl px-4 py-4' aria-hidden>
+						<div key={index} className='ink-card px-4 py-4' aria-hidden>
 							<div className='skeleton-bar h-3 w-28' />
 							<div className='skeleton-bar mt-3 h-5 w-2/3' />
 							<div className='skeleton-bar mt-3 h-3 w-full' />
@@ -136,7 +136,7 @@ function SearchInner() {
 					))}
 
 				{!loading && error && (
-					<div className='glass-1 rounded-2xl'>
+					<div className='ink-card'>
 						<StateView kind='error' title='搜索暂时不可用' hint={error} action='重新搜索' onAction={() => void run(urlQuery)} />
 					</div>
 				)}
@@ -150,7 +150,7 @@ function SearchInner() {
 				{!loading &&
 					!error &&
 					hits.map(hit => (
-						<Link key={hit.s} href={`/blog/${hit.s}`} className='glass-1 hover:border-brand/40 group block rounded-xl px-4 py-3.5 transition-colors'>
+						<Link key={hit.s} href={`/blog/${hit.s}`} className='x-search-result ink-card group block px-4 py-3.5'>
 							<div className='text-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]'>
 								<span className='handwriting tabular-nums'>{dayjs(hit.d).format('YYYY-MM-DD')}</span>
 								{hit.c ? <span className='text-brand-ink/80'>{hit.c}</span> : null}
@@ -174,7 +174,7 @@ export default function SearchPage() {
 		<Suspense
 			fallback={
 				<PageShell width='reading'>
-					<div className='glass-1 rounded-2xl'>
+					<div className='ink-card'>
 						<StateView kind='loading' title='正在准备搜索…' />
 					</div>
 				</PageShell>

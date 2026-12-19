@@ -83,13 +83,9 @@ export function TiltSurface({ children, className, style, intensity = 6, spotlig
 				<span
 					aria-hidden
 					className={cn(
-						'pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 motion-reduce:hidden',
+						'x-spotlight pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300 motion-reduce:hidden',
 						active && pointerEnabled ? 'opacity-100' : 'opacity-0'
 					)}
-					style={{
-						background:
-							'radial-gradient(260px circle at var(--ink-spot-x, 50%) var(--ink-spot-y, 50%), color-mix(in srgb, var(--color-brand) 12%, transparent), transparent 72%)'
-					}}
 				/>
 			)}
 		</div>

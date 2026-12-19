@@ -14,25 +14,20 @@ type ButtonStyleOptions = {
 }
 
 const variantClass: Record<ButtonVariant, string> = {
-	primary: 'bg-brand border-[1.5px] border-brand text-white elev-1 hover:bg-brand/90',
-	secondary: 'glass-1 text-primary hover:border-brand/40 hover:text-brand-ink',
-	ghost: 'text-secondary hover:bg-brand/8 hover:text-brand-ink border border-transparent',
-	danger: 'border border-red-500/25 bg-red-500/10 text-red-600 hover:bg-red-500/15 dark:text-red-400'
+	primary: 'ink-btn--primary',
+	secondary: 'ink-btn--glass',
+	ghost: 'ink-btn--ghost',
+	danger: 'ink-btn--danger'
 }
 
 const sizeClass: Record<ButtonSize, string> = {
-	sm: 'h-8 rounded-lg px-3 text-[11.5px]',
-	md: 'h-10 rounded-xl px-4 text-[12.5px]',
-	icon: 'h-10 w-10 rounded-xl p-0'
+	sm: 'ink-btn--sm',
+	md: 'ink-btn--md',
+	icon: 'ink-btn--icon'
 }
 
 export function buttonClass({ variant = 'secondary', size = 'md', className }: ButtonStyleOptions = {}) {
-	return cn(
-		'inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transform-none',
-		variantClass[variant],
-		sizeClass[size],
-		className
-	)
+	return cn('ink-btn shrink-0 cursor-pointer motion-reduce:transform-none', variantClass[variant], sizeClass[size], className)
 }
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & ButtonStyleOptions & { children: ReactNode }

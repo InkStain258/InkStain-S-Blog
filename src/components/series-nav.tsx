@@ -22,8 +22,8 @@ export default function SeriesNav({ slug }: { slug: string }) {
 	const progress = Math.round(((index + 1) / total) * 100)
 
 	return (
-		<section className='mx-auto mt-16 w-full max-w-[760px] px-6 max-sm:px-4' aria-label='系列导航'>
-			<div className='glass-1 rounded-2xl px-5 py-4'>
+		<section className='x-seriesnav mx-auto mt-16 w-full max-w-[760px] px-6 max-sm:px-4' aria-label='系列导航'>
+			<div className='x-seriesnav__panel ink-card px-5 py-4'>
 				<div className='flex flex-wrap items-baseline justify-between gap-2'>
 					<div className='text-brand-ink flex items-center gap-1.5 text-[11px] tracking-[0.2em] uppercase'>
 						<Layers className='h-3.5 w-3.5' />
@@ -36,15 +36,13 @@ export default function SeriesNav({ slug }: { slug: string }) {
 
 				<h3 className='mt-2 text-[16px] font-medium'>{group.name}</h3>
 
-				<div className='bg-secondary/20 mt-3 h-1 w-full overflow-hidden rounded-full'>
-					<div className='bg-brand h-full rounded-full transition-[width] duration-500' style={{ width: `${Math.max(progress, 4)}%` }} />
+				<div className='x-seriesnav__track mt-3'>
+					<div className='x-seriesnav__fill' style={{ width: `${Math.max(progress, 4)}%` }} />
 				</div>
 
 				<div className='mt-4 grid gap-2 sm:grid-cols-2'>
 					{prev ? (
-						<Link
-							href={`/blog/${prev.slug}`}
-							className='border-border/60 hover:border-brand/40 group flex items-start gap-2 rounded-xl border px-3 py-2.5 transition-colors'>
+						<Link href={`/blog/${prev.slug}`} className='x-seriesnav__link group flex items-start gap-2 px-3 py-2.5'>
 							<ChevronLeft className='text-secondary mt-0.5 h-4 w-4 shrink-0 transition-transform group-hover:-translate-x-0.5' />
 							<div className='min-w-0'>
 								<div className='text-secondary text-[10.5px]'>上一篇</div>
@@ -56,9 +54,7 @@ export default function SeriesNav({ slug }: { slug: string }) {
 					)}
 
 					{next ? (
-						<Link
-							href={`/blog/${next.slug}`}
-							className='border-border/60 hover:border-brand/40 group flex items-start justify-between gap-2 rounded-xl border px-3 py-2.5 text-right transition-colors'>
+						<Link href={`/blog/${next.slug}`} className='x-seriesnav__link group flex items-start justify-between gap-2 px-3 py-2.5 text-right'>
 							<div className='min-w-0 flex-1'>
 								<div className='text-secondary text-[10.5px]'>下一篇</div>
 								<div className='group-hover:text-brand-ink mt-0.5 line-clamp-2 text-[12.5px] leading-snug transition-colors'>{next.title}</div>

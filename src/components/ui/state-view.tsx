@@ -48,12 +48,16 @@ export function StateView({
 	return (
 		<div
 			role={kind === 'error' ? 'alert' : 'status'}
-			className={cn('flex flex-col items-center justify-center text-center', dense ? 'gap-2 py-8' : 'gap-3 py-14', className)}>
-			<div className='text-secondary/60 grid h-11 w-11 place-items-center rounded-2xl border border-dashed'>
+			className={cn(
+				'ink-state flex flex-col items-center justify-center text-center',
+				dense ? 'gap-2 !border-0 !bg-transparent !py-8 !shadow-none' : 'gap-3 py-14',
+				className
+			)}>
+			<div className='ink-state__icon'>
 				<Icon className={cn('h-4.5 w-4.5', kind === 'loading' && 'animate-spin')} />
 			</div>
-			<div className='text-sm font-medium'>{title}</div>
-			{hint && <div className='text-secondary max-w-[40ch] text-[12px] leading-relaxed'>{hint}</div>}
+			<div className='font-display text-[15px] font-normal tracking-[0.06em]'>{title}</div>
+			{hint && <div className='text-secondary max-w-[42ch] text-[12px] leading-relaxed'>{hint}</div>}
 			{actionNode}
 		</div>
 	)

@@ -358,7 +358,7 @@ export default function BlogPage() {
 				}}
 			/>
 
-			<PageShell width='standard' className='flex flex-col items-center gap-6'>
+			<PageShell width='standard' className='x-page'>
 				{/* 页头：原来这一页没有 h1，读屏与搜索引擎都拿不到标题 */}
 				<PageHeader
 					eyebrow='Archive'
@@ -375,31 +375,21 @@ export default function BlogPage() {
 				/>
 
 				{/* 入口：分类 / 标签 / 系列 / 归档 */}
-				<motion.div
-					initial={{ opacity: 0, y: -6 }}
-					animate={{ opacity: 1, y: 0 }}
-					transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-					className='text-secondary flex items-center gap-1 text-[11.5px]'>
+				<nav className='x-rail' aria-label='文章入口'>
 					{[
 						{ href: '/series', label: '系列' },
 						{ href: '/archive', label: '归档' },
 						...(categoryTree.length ? [{ href: `/blog/category/${encodeURIComponent(categoryTree[0].name)}`, label: '分类' }] : []),
 						...(items[0]?.tags?.length ? [{ href: `/blog/tag/${encodeURIComponent(items[0].tags[0])}`, label: '标签' }] : [])
-					].map((l, i) => (
-						<span key={l.href} className='flex items-center gap-1'>
-							{i > 0 && <span className='opacity-30'>·</span>}
-							<Link href={l.href} className='hover:text-brand-ink transition-colors'>
-								{l.label}
-							</Link>
-						</span>
+					].map(l => (
+						<Link key={l.href} href={l.href} className='x-rail__item'>
+							{l.label}
+						</Link>
 					))}
-				</motion.div>
+				</nav>
 
 				{items.length > 0 && (
-					<motion.div
-						initial={{ opacity: 0, scale: 0.6 }}
-						animate={{ opacity: 1, scale: 1 }}
-						className='card btn-rounded relative mx-auto flex max-w-full items-center gap-1 overflow-x-auto p-1'>
+					<div className='x-seg-wrap ink-segmented' role='group' aria-label='文章分组方式'>
 						{[
 							{ value: 'day', label: '日' },
 							{ value: 'week', label: '周' },
@@ -407,17 +397,17 @@ export default function BlogPage() {
 							{ value: 'year', label: '年' },
 							...(enableCategories ? ([{ value: 'category', label: '分类' }] as const) : [])
 						].map(option => (
-							<motion.button
+							<button
 								key={option.value}
+								type='button'
+								aria-pressed={displayMode === option.value}
+								data-active={displayMode === option.value}
 								onClick={() => setDisplayMode(option.value as DisplayMode)}
-								className={cn(
-									'btn-rounded shrink-0 px-3 py-1.5 text-xs font-medium transition-all',
-									displayMode === option.value ? 'bg-brand elev-1 text-white' : 'text-secondary hover:text-brand-ink hover:bg-brand/8'
-								)}>
+								className='ink-segment x-segment'>
 								{option.label}
-							</motion.button>
+							</button>
 						))}
-					</motion.div>
+					</div>
 				)}
 
 				{groupKeys.map((groupKey, index) => {
@@ -435,11 +425,11 @@ export default function BlogPage() {
 					return (
 						<Fragment key={groupKey}>
 							{showRoot && (
-								<div className='mt-2 w-full'>
-									<h2 className='text-[17px] font-semibold tracking-tight'>{rootName}</h2>
-									<div className='text-secondary mt-1 text-[11.5px] tabular-nums'>
+								<div className='x-root-head'>
+									<h2 className='x-root-head__title'>{rootName}</h2>
+									<span className='ink-meta'>
 										{stat?.count ?? group.items.length} 篇 · {stat?.subs ?? 1} 个分类
-									</div>
+									</span>
 								</div>
 							)}
 							<motion.div
@@ -447,33 +437,23 @@ export default function BlogPage() {
 								initial={{ opacity: 0, scale: 0.95 }}
 								whileInView={{ opacity: 1, scale: 1 }}
 								transition={{ delay: INIT_DELAY / 2 }}
-								className='card card-content relative w-full space-y-6'>
-								<div className='mb-3 flex items-center justify-between gap-3'>
-									<div className='flex items-center gap-3'>
-										<div className='text-[13.5px] font-medium tracking-[0.01em]'>{subName}</div>
-										<div className='h-2 w-2 rounded-full bg-[#D9D9D9]'></div>
-										<div className='text-secondary text-sm'>{group.items.length} 篇文章</div>
+								className='x-group glass-1'>
+								<div className='x-group__head'>
+									<div className='x-group__identity'>
+										<span className='x-group__title'>{subName}</span>
+										<span className='ink-meta'>{group.items.length} 篇</span>
 									</div>
 									{editMode &&
 										(() => {
 											const groupAllSelected = group.items.every(item => selectedSlugs.has(item.slug))
 											return (
-												<motion.button
-													whileHover={{ scale: 1.05 }}
-													whileTap={{ scale: 0.95 }}
-													onClick={() => handleSelectGroup(groupKey)}
-													className={cn(
-														'rounded-lg border px-3 py-1 text-xs transition-colors',
-														groupAllSelected
-															? 'border-brand/40 bg-brand/10 text-brand-ink hover:bg-brand/20'
-															: 'text-secondary hover:border-brand/40 hover:text-brand-ink border-transparent bg-white/60 hover:bg-white/80'
-													)}>
+												<button type='button' onClick={() => handleSelectGroup(groupKey)} className='ink-btn ink-btn--sm ink-btn--glass'>
 													{groupAllSelected ? '取消全选' : '全选该分组'}
-												</motion.button>
+												</button>
 											)
 										})()}
 								</div>
-								<div className='space-y-2'>
+								<div className='x-post-list space-y-2'>
 									{group.items.map(it => {
 										const hasRead = isRead(it.slug)
 										const isSelected = selectedSlugs.has(it.slug)
@@ -486,31 +466,24 @@ export default function BlogPage() {
 												href={`/blog/${it.slug}`}
 												key={it.slug}
 												onClick={event => handleItemClick(event, it.slug)}
-												className={cn(
-													'group glass-1 relative block rounded-xl px-4 py-3.5 transition-all',
-													editMode ? cn('border', isSelected ? 'border-brand/60 bg-brand/5' : 'hover:border-brand/40') : 'hover:border-brand/40'
-												)}>
-												<div className='flex items-center gap-2'>
+												className={cn('x-post glass-1', editMode && 'x-post--editing')}
+												data-selected={isSelected}
+												data-read={hasRead}>
+												<div className='x-post__head'>
 													{editMode && (
-														<span
-															className={cn(
-																'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold',
-																isSelected ? 'border-brand bg-brand text-white' : 'border-[#D9D9D9] text-transparent'
-															)}>
+														<span className={cn('x-check', isSelected && 'x-check--active')}>
 															<Check />
 														</span>
 													)}
-													<span className='handwriting text-secondary text-[11.5px] tracking-wide tabular-nums'>{dayjs(it.date).format('MM-DD')}</span>
-													{hasRead && <span className='text-secondary/60 text-[10.5px]'>已读</span>}
+													<span className='x-post__date handwriting'>{dayjs(it.date).format('MM-DD')}</span>
+													{hasRead && <span className='x-post__read'>已读</span>}
 												</div>
 
-												<div className='group-hover:text-brand-ink mt-1.5 text-[17px] leading-snug font-semibold tracking-tight transition-colors'>
-													{it.title || it.slug}
-												</div>
+												<h3 className='x-post__title'>{it.title || it.slug}</h3>
 
 												{it.summary && <p className='text-secondary mt-1.5 line-clamp-2 text-[13px] leading-relaxed'>{plainInline(it.summary)}</p>}
 
-												<div className='text-secondary mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]'>
+												<div className='x-post__meta'>
 													{words > 0 && <span className='tabular-nums'>{words.toLocaleString('zh-CN')} 字</span>}
 													{words > 0 && <span className='tabular-nums'>约 {minutes} 分钟</span>}
 													{(it.tags || []).map(t => (
@@ -521,7 +494,7 @@ export default function BlogPage() {
 												</div>
 											</Link>
 										)
-									})}{' '}
+									})}
 								</div>
 							</motion.div>
 						</Fragment>
@@ -530,13 +503,11 @@ export default function BlogPage() {
 				{items.length > 0 && (
 					<div className='text-center'>
 						<motion.a
-							initial={{ opacity: 0, scale: 0.6 }}
-							animate={{ opacity: 1, scale: 1 }}
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
+							initial={{ opacity: 0, y: 10 }}
+							animate={{ opacity: 1, y: 0 }}
 							href='https://space.bilibili.com/510729504'
 							target='_blank'
-							className='card text-secondary static inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs'>
+							className='ink-btn ink-btn--md ink-btn--glass x-more'>
 							<BilibiliSVG className='h-4 w-4' />
 							更多
 						</motion.a>
@@ -549,7 +520,7 @@ export default function BlogPage() {
 				</div>
 
 				{editMode && (
-					<div className='bg-card border-backdrop elev-3 fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-wrap items-center justify-center gap-2 rounded-2xl border p-3 backdrop-blur-md sm:bottom-4'>
+					<div className='x-tool-dock ink-card--dark' role='toolbar' aria-label='文章编辑操作'>
 						{enableCategories && (
 							<Button variant='secondary' size='sm' onClick={() => setCategoryModalOpen(true)} disabled={saving}>
 								分类

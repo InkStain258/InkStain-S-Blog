@@ -30,40 +30,41 @@ export function BlogSidebar({ cover, summary, toc, slug, activeId, progress, res
 	const summaryInContent = siteContent.summaryInContent ?? false
 
 	return (
-		<div
-			className='scrollbar-none sticky flex max-h-[calc(100vh-3rem)] w-[200px] shrink-0 flex-col items-start gap-4 self-start overflow-y-auto pb-2 max-sm:hidden'
-			style={{ top: 24 }}>
-			{cover && (
-				<motion.div
-					initial={{ opacity: 0, scale: 0.8 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ delay: INIT_DELAY + ANIMATION_DELAY * 1 }}
-					className='glass-2 w-full rounded-xl p-3'>
-					<SmartImage src={cover} slug={slug} alt='cover' sizes='200px' className='h-auto w-full rounded-xl border object-cover' />
-				</motion.div>
-			)}
+		<motion.aside
+			initial={{ opacity: 0, x: 18 }}
+			animate={{ opacity: 1, x: 0 }}
+			transition={{ delay: INIT_DELAY, duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+			className='x-reading-cabinet scrollbar-none sticky max-h-[calc(100vh-3rem)] w-[240px] shrink-0 self-start overflow-y-auto max-sm:hidden'
+			style={{ top: 28 }}>
+			<div className='x-reading-cabinet__halo' aria-hidden />
 
-			{summary && !summaryInContent && (
-				<motion.div
-					initial={{ opacity: 0, scale: 0.8 }}
-					animate={{ opacity: 1, scale: 1 }}
-					transition={{ delay: INIT_DELAY + ANIMATION_DELAY * 2 }}
-					className='glass-2 w-full rounded-xl p-3 text-sm'>
-					<h2 className='text-secondary mb-2 font-medium'>摘要</h2>
-					<div className='text-secondary scrollbar-none max-h-[240px] cursor-text overflow-auto'>{plainInline(summary)}</div>
-				</motion.div>
-			)}
+			<div className='x-reading-cabinet__section x-reading-cabinet__section--cover'>
+				{cover && (
+					<motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: INIT_DELAY + ANIMATION_DELAY * 1 }}>
+						<SmartImage src={cover} slug={slug} alt='cover' sizes='240px' className='x-cabinet-cover' />
+					</motion.div>
+				)}
 
-			<BlogToc
-				toc={toc}
-				delay={INIT_DELAY + ANIMATION_DELAY * 3}
-				activeId={activeId}
-				progress={progress}
-				resume={resume}
-				onResume={onResume}
-			/>
+				{summary && !summaryInContent && (
+					<motion.div
+						initial={{ opacity: 0, y: 10 }}
+						animate={{ opacity: 1, y: 0 }}
+						transition={{ delay: INIT_DELAY + ANIMATION_DELAY * 2 }}
+						className='x-cabinet-digest'>
+						<div className='x-cabinet-digest__head'>
+							<span className='x-cabinet-label'>文摘</span>
+							<span className='x-cabinet-seal' aria-hidden />
+						</div>
+						<div className='x-cabinet-digest__body scrollbar-none max-h-[220px] cursor-text overflow-auto'>{plainInline(summary)}</div>
+					</motion.div>
+				)}
+			</div>
 
-			<LikeButton slug={slug} delay={(INIT_DELAY + ANIMATION_DELAY * 4) * 1000} />
-		</div>
+			<BlogToc toc={toc} delay={INIT_DELAY + ANIMATION_DELAY * 3} activeId={activeId} progress={progress} resume={resume} onResume={onResume} />
+
+			<div className='x-reading-cabinet__section x-reading-cabinet__section--like'>
+				<LikeButton slug={slug} delay={(INIT_DELAY + ANIMATION_DELAY * 4) * 1000} />
+			</div>
+		</motion.aside>
 	)
 }

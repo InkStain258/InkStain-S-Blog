@@ -32,7 +32,7 @@ export default function RelatedPosts({ slug, tags, category, title, limit = 3 }:
 	if (!list.length) return null
 
 	return (
-		<div className='mt-10'>
+		<div className='x-related mt-10'>
 			<div className='mb-3 flex items-center gap-3'>
 				<span className='text-secondary flex items-center gap-1.5 text-[11px] tracking-wider uppercase opacity-60'>
 					<Compass className='h-3 w-3' />
@@ -51,19 +51,15 @@ export default function RelatedPosts({ slug, tags, category, title, limit = 3 }:
 						viewport={{ once: true, margin: '-40px' }}
 						transition={{ delay: i * 0.05, duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
 						whileHover={{ y: -2 }}>
-						<Link
-							href={`/blog/${item.slug}`}
-							className='glass-1 glass-gloss hover:border-brand/35 flex h-full flex-col rounded-2xl p-3.5 transition-colors'>
+						<Link href={`/blog/${item.slug}`} className='x-related__card glass-gloss flex h-full flex-col p-3.5'>
 							<div className='text-secondary mb-1.5 flex flex-wrap items-center gap-1 text-[10px]'>
 								{reasons.map(r => (
-									<span key={r} className='bg-brand/10 text-brand-ink rounded-full px-1.5 py-0.5 leading-none'>
+									<span key={r} className='x-related__reason rounded-full px-1.5 py-0.5 leading-none'>
 										{r}
 									</span>
 								))}
 							</div>
-							<div className='group-hover:text-brand-ink line-clamp-2 text-[13px] leading-snug font-medium transition-colors'>
-								{item.title || item.slug}
-							</div>
+							<div className='group-hover:text-brand-ink line-clamp-2 text-[13px] leading-snug font-medium transition-colors'>{item.title || item.slug}</div>
 							<div className='text-secondary mt-auto pt-2 text-[10.5px] opacity-60'>{dayjs(item.date).format('YYYY-MM-DD')}</div>
 						</Link>
 					</motion.div>

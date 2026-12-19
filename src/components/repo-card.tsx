@@ -26,48 +26,41 @@ export function RepoCard({
 	className?: string
 }) {
 	return (
-		<a
-			href={url}
-			target='_blank'
-			rel='noreferrer noopener'
-			className={cn(
-				'glass-1 glass-gloss group hover:border-brand/40 flex h-full flex-col justify-between gap-5 rounded-2xl p-5 transition-[transform,border-color] duration-300 hover:-translate-y-0.5 motion-reduce:transform-none',
-				className
-			)}>
-			<div className='min-w-0'>
-				<div className='flex items-start justify-between gap-3'>
-					<div className='min-w-0'>
-						<div className='group-hover:text-brand-ink text-[14.5px] leading-[1.45] font-medium transition-colors'>{title}</div>
-						{subtitle && <div className='text-secondary mt-0.5 truncate text-[10.5px] opacity-70'>{subtitle}</div>}
+		<a href={url} target='_blank' rel='noreferrer noopener' className={cn('x-repo glass-1 group flex h-full flex-col justify-between gap-5 p-5', className)}>
+			<div className='x-repo__body min-w-0'>
+				<div className='x-repo__head'>
+					<div className='x-repo__copy min-w-0'>
+						<h3 className='x-repo__title'>{title}</h3>
+						{subtitle && <p className='x-repo__subtitle'>{subtitle}</p>}
 					</div>
 					{fork && (
-						<span className='text-secondary border-border/70 flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[9.5px] tracking-wide'>
+						<span className='ink-chip x-repo__fork'>
 							<GitFork className='h-2.5 w-2.5' />
 							fork
 						</span>
 					)}
 				</div>
-				{description && <p className='text-secondary mt-2 line-clamp-2 text-[12.5px] leading-[1.75]'>{description}</p>}
+				{description && <p className='x-repo__desc'>{description}</p>}
 				{topics.length > 0 && (
-					<div className='mt-3 flex flex-wrap gap-1.5'>
+					<div className='x-repo__topics'>
 						{topics.slice(0, 3).map(topic => (
-							<span key={topic} className='bg-brand/7 text-secondary rounded-full px-2 py-0.5 text-[10px]'>
+							<span key={topic} className='ink-chip'>
 								{topic}
 							</span>
 						))}
 					</div>
 				)}
 			</div>
-			<div className='text-secondary flex items-center justify-between text-[10.5px] tabular-nums'>
+			<div className='x-repo__meta'>
 				{language ? (
-					<span className='flex items-center gap-1.5'>
-						<span className='h-2 w-2 rounded-full' style={{ background: languageColor(language) }} />
+					<span className='x-repo__lang'>
+						<span className='x-repo__lang-dot' style={{ background: languageColor(language) }} />
 						{language}
 					</span>
 				) : (
 					<span />
 				)}
-				<span className='flex items-center gap-2.5'>
+				<span className='x-repo__stats'>
 					{stars > 0 && (
 						<span className='flex items-center gap-1'>
 							<Star className='h-3 w-3' />

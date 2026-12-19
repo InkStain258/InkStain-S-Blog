@@ -118,7 +118,7 @@ export default function LikeButton({ slug = 'inkstain', delay, className }: Like
 				onClick={handleLike}
 				data-sfx='none'
 				data-sfx-hover
-				className={clsx('card heartbeat-container relative overflow-visible rounded-full p-3', className)}>
+				className={clsx('x-like heartbeat-container relative overflow-visible rounded-full p-3', className)}>
 				<AnimatePresence>
 					{particles.map(particle => (
 						<motion.div
@@ -142,10 +142,7 @@ export default function LikeButton({ slug = 'inkstain', delay, className }: Like
 					<motion.span
 						initial={{ scale: 0.4 }}
 						animate={{ scale: 1 }}
-						className={cn(
-							'absolute -top-2 left-9 min-w-6 rounded-full px-1.5 py-1 text-center text-xs text-white tabular-nums',
-							liked ? 'bg-rose-400' : 'bg-gray-300'
-						)}>
+						className={cn('x-like__count absolute -top-2 left-9 min-w-6 rounded-full px-1.5 py-1 text-center text-xs tabular-nums', liked ? 'is-liked' : '')}>
 						{count}
 					</motion.span>
 				)}

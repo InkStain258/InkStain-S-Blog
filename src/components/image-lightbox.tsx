@@ -191,7 +191,7 @@ export default function ImageLightbox() {
 
 	return (
 		<div
-			className='fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-black/85 p-6 backdrop-blur-md'
+			className='x-lightbox fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden p-4 max-sm:p-3'
 			style={{ animation: 'lb-fade 220ms ease-out', cursor: dragging ? 'grabbing' : scale > 1 ? 'grab' : 'zoom-in' }}
 			role='dialog'
 			aria-modal='true'
@@ -228,7 +228,7 @@ export default function ImageLightbox() {
 				ref={imageRef}
 				alt=''
 				draggable={false}
-				className='elev-4 max-h-full max-w-full touch-pan-y rounded-xl select-none'
+				className='x-lightbox-image max-h-full max-w-full touch-pan-y select-none'
 				style={{
 					animation: 'lb-zoom 280ms cubic-bezier(0.2, 0.9, 0.3, 1)',
 					transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
@@ -313,26 +313,26 @@ export default function ImageLightbox() {
 					close()
 				}}
 				aria-label='关闭'
-				className='absolute top-6 right-6 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/25'>
+				className='x-lightbox-chip absolute top-6 right-6 grid h-11 w-11 place-items-center max-sm:top-4 max-sm:right-4'>
 				<X className='h-5 w-5' />
 			</button>
 
 			{/* 缩放控件 */}
 			<div
-				className='absolute top-6 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/45 px-2 py-1.5 text-white/85 backdrop-blur'
+				className='x-lightbox-chip x-lightbox-toolbar absolute top-6 left-1/2 flex -translate-x-1/2 items-center gap-1 max-sm:top-4'
 				onClick={e => e.stopPropagation()}>
-				<button type='button' onClick={() => zoomBy(0.8)} aria-label='缩小' className='grid h-8 w-8 place-items-center rounded-full hover:bg-white/15'>
+				<button type='button' onClick={() => zoomBy(0.8)} aria-label='缩小' className='x-lightbox-button grid h-8 w-8 place-items-center'>
 					<Minus className='h-4 w-4' />
 				</button>
-				<span className='w-12 text-center text-[11px] tabular-nums'>{Math.round(scale * 100)}%</span>
-				<button type='button' onClick={() => zoomBy(1.25)} aria-label='放大' className='grid h-8 w-8 place-items-center rounded-full hover:bg-white/15'>
+				<span className='x-lightbox-percent w-12 text-center text-[11px] tabular-nums'>{Math.round(scale * 100)}%</span>
+				<button type='button' onClick={() => zoomBy(1.25)} aria-label='放大' className='x-lightbox-button grid h-8 w-8 place-items-center'>
 					<Plus className='h-4 w-4' />
 				</button>
 				<button
 					type='button'
 					onClick={reset}
 					aria-label='复位'
-					className='grid h-8 w-8 place-items-center rounded-full hover:bg-white/15 disabled:opacity-30'
+					className='x-lightbox-button grid h-8 w-8 place-items-center disabled:opacity-32'
 					disabled={scale === 1 && offset.x === 0 && offset.y === 0}>
 					<RotateCcw className='h-3.5 w-3.5' />
 				</button>
@@ -347,7 +347,7 @@ export default function ImageLightbox() {
 							goto(-1)
 						}}
 						aria-label='上一张'
-						className='absolute top-1/2 left-4 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/25'>
+						className='x-lightbox-chip x-lightbox-nav absolute top-1/2 left-4 grid h-11 w-11 -translate-y-1/2 place-items-center max-sm:left-3'>
 						<svg viewBox='0 0 24 24' className='h-5 w-5' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round'>
 							<path d='M15 18l-6-6 6-6' />
 						</svg>
@@ -359,7 +359,7 @@ export default function ImageLightbox() {
 							goto(1)
 						}}
 						aria-label='下一张'
-						className='absolute top-1/2 right-4 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white backdrop-blur transition-colors hover:bg-white/25'>
+						className='x-lightbox-chip x-lightbox-nav absolute top-1/2 right-4 grid h-11 w-11 -translate-y-1/2 place-items-center max-sm:right-3'>
 						<svg viewBox='0 0 24 24' className='h-5 w-5' fill='none' stroke='currentColor' strokeWidth={2} strokeLinecap='round'>
 							<path d='M9 6l6 6-6 6' />
 						</svg>
@@ -367,7 +367,7 @@ export default function ImageLightbox() {
 				</>
 			)}
 
-			<div className='pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 rounded-full bg-black/40 px-4 py-1.5 text-center text-xs whitespace-nowrap text-white/70 backdrop-blur'>
+			<div className='x-lightbox-chip x-lightbox-caption pointer-events-none absolute bottom-6 left-1/2 z-10 -translate-x-1/2 px-4 py-1.5 text-center text-xs max-sm:bottom-4 max-sm:max-w-[calc(100vw-28px)] max-sm:whitespace-normal'>
 				{multi ? `第 ${curIdx + 1} / ${gallery.length} 张 · 方向键切换 · ` : ''}滚轮缩放 · 放大后拖拽移动 · 双击复位 · Esc 关闭
 			</div>
 		</div>

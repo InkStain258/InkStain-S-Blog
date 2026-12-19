@@ -45,7 +45,7 @@ export default function BackToTop() {
 					onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
 					aria-label='回到顶部'
 					title='回到顶部'
-					className='ink-pop-up glass-2 border-backdrop fixed right-6 bottom-24 z-40 grid place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none max-sm:right-4 max-sm:bottom-20'
+					className='x-backtop ink-pop-up fixed right-6 bottom-24 z-40 grid place-items-center rounded-full motion-reduce:transform-none max-sm:right-4 max-sm:bottom-20'
 					style={{ width: SIZE, height: SIZE }}>
 					<svg width={SIZE} height={SIZE} className='absolute inset-0 -rotate-90' aria-hidden>
 						<circle cx={SIZE / 2} cy={SIZE / 2} r={R} fill='none' stroke='currentColor' strokeWidth={STROKE} className='text-secondary/15' />
@@ -54,7 +54,7 @@ export default function BackToTop() {
 							cy={SIZE / 2}
 							r={R}
 							fill='none'
-							stroke='var(--color-brand)'
+							stroke='var(--x-gold-bright)'
 							strokeWidth={STROKE}
 							strokeLinecap='round'
 							strokeDasharray={CIRC}
@@ -62,7 +62,7 @@ export default function BackToTop() {
 							style={{ transition: 'stroke-dashoffset 120ms linear' }}
 						/>
 					</svg>
-					<ArrowUp className='text-brand-ink relative h-4 w-4' />
+					<ArrowUp className='relative h-4 w-4' />
 				</button>
 			)}
 		</>

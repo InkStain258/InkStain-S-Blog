@@ -64,12 +64,13 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 	const canEdit = isEditMode && isEditing
 
 	return (
-		<motion.div
-			initial={{ opacity: 0, scale: 0.6 }}
+		<motion.article
+			initial={{ opacity: 0, y: 12 }}
 			{...(maxSM ? { animate: { opacity: 1, scale: 1 } } : { whileInView: { opacity: 1, scale: 1 } })}
-			className='card relative block overflow-hidden'>
+			className={cn('x-share glass-1 relative block overflow-hidden')}
+			data-editing={isEditMode}>
 			{isEditMode && (
-				<div className='absolute top-3 right-3 z-10 flex gap-2'>
+				<div className='x-share__edit-strip absolute top-3 right-3 z-10 flex gap-2'>
 					{isEditing ? (
 						<>
 							<Button variant='ghost' size='sm' onClick={handleCancel}>
@@ -92,13 +93,13 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 				</div>
 			)}
 
-			<div>
-				<div className='mb-4 flex items-center gap-4'>
-					<div className='group relative'>
+			<div className='x-share__body'>
+				<div className='x-share__head mb-4'>
+					<div className='x-share__avatar-wrap group relative'>
 						<img
 							src={localShare.logo}
 							alt={localShare.name}
-							className={cn('h-16 w-16 rounded-xl object-cover', canEdit && 'cursor-pointer')}
+							className={cn('x-share__avatar h-16 w-16 object-cover', canEdit && 'cursor-pointer')}
 							onClick={() => canEdit && setShowLogoDialog(true)}
 						/>
 						{canEdit && (
@@ -112,7 +113,7 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 							contentEditable={canEdit}
 							suppressContentEditableWarning
 							onBlur={e => handleFieldChange('name', e.currentTarget.textContent || '')}
-							className={cn('group-hover:text-brand-ink text-lg font-bold transition-colors focus:outline-none', canEdit && 'cursor-text')}>
+							className={cn('x-share__title', canEdit && 'cursor-text')}>
 							{localShare.name}
 						</h3>
 						{canEdit ? (
@@ -120,15 +121,11 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 								contentEditable
 								suppressContentEditableWarning
 								onBlur={e => handleFieldChange('url', e.currentTarget.textContent || '')}
-								className='text-secondary mt-1 block max-w-[200px] cursor-text truncate text-xs focus:outline-none'>
+								className='x-share__input x-share__url'>
 								{localShare.url}
 							</div>
 						) : (
-							<a
-								href={localShare.url}
-								target='_blank'
-								rel='noopener noreferrer'
-								className='text-secondary hover:text-brand-ink mt-1 block max-w-[200px] truncate text-xs hover:underline'>
+							<a href={localShare.url} target='_blank' rel='noopener noreferrer' className='x-share__url'>
 								{localShare.url}
 							</a>
 						)}
@@ -141,18 +138,18 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 					<StarRating stars={localShare.stars} />
 				)}
 
-				<div className='mt-3 flex flex-wrap gap-1.5'>
+				<div className='x-share__tags'>
 					{canEdit ? (
 						<input
 							type='text'
 							value={localShare.tags.join(', ')}
 							onChange={e => handleTagsChange(e.target.value)}
 							placeholder='标签，用逗号分隔'
-							className='bg-bg/60 focus:border-brand/50 w-full rounded-lg border px-2 py-1.5 text-xs transition-colors outline-none'
+							className='x-share__input w-full'
 						/>
 					) : (
 						localShare.tags.map(tag => (
-							<span key={tag} className='bg-secondary/10 rounded-full px-2.5 py-0.5 text-xs'>
+							<span key={tag} className='ink-chip'>
 								{tag}
 							</span>
 						))
@@ -169,16 +166,12 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 							setExpanded(!expanded)
 						}
 					}}
-					className={cn(
-						'text-secondary mt-3 text-sm leading-relaxed transition-all duration-300 focus:outline-none',
-						canEdit ? 'cursor-text' : 'cursor-pointer',
-						!canEdit && (expanded ? 'line-clamp-none' : 'line-clamp-3')
-					)}>
+					className={cn('x-share__desc', canEdit && 'cursor-text', !canEdit && !expanded && 'x-share__desc--clamped')}>
 					{localShare.description}
 				</p>
 			</div>
 
 			{canEdit && showLogoDialog && <LogoUploadDialog currentLogo={localShare.logo} onClose={() => setShowLogoDialog(false)} onSubmit={handleLogoSubmit} />}
-		</motion.div>
+		</motion.article>
 	)
 }

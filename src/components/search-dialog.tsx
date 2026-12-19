@@ -19,7 +19,7 @@ function Highlight({ text, q }: { text: string; q: string }) {
 		<>
 			{parts.map((part, i) =>
 				part && part.toLowerCase() === needle.toLowerCase() ? (
-					<mark key={i} className='bg-brand/25 rounded-[3px] px-0.5 text-inherit'>
+					<mark key={i} className='x-search-highlight rounded-[3px] px-0.5'>
 						{part}
 					</mark>
 				) : (
@@ -147,7 +147,7 @@ export default function SearchDialog() {
 			{open && (
 				<div
 					onClick={() => setOpen(false)}
-					className='modal-veil ink-fade-in fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]'
+					className='modal-veil modal-veil--liquid ink-fade-in fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]'
 					style={{ animationDuration: '0.18s' }}>
 					<div
 						ref={dialogRef}
@@ -156,9 +156,9 @@ export default function SearchDialog() {
 						aria-label='站内搜索'
 						onKeyDown={trapFocus}
 						onClick={e => e.stopPropagation()}
-						className='ink-pop glass-overlay w-full max-w-[580px] overflow-hidden rounded-2xl'>
-						<div className='flex items-center gap-2.5 border-b px-4 py-3'>
-							<Search className='text-secondary h-4 w-4 shrink-0' />
+						className='x-search ink-dialog glass-overlay ink-pop'>
+						<div className='x-search-crown flex items-center gap-2.5 border-b px-4 py-3.5'>
+							<Search className='x-search-icon h-4 w-4 shrink-0' />
 							<input
 								ref={inputRef}
 								value={q}
@@ -175,34 +175,31 @@ export default function SearchDialog() {
 								aria-autocomplete='list'
 								aria-expanded={Boolean(q.trim())}
 								aria-activedescendant={hits[active] ? `${comboboxId}-${active}` : undefined}
-								className='placeholder:text-secondary/60 flex-1 bg-transparent text-[13.5px] outline-none'
+								className='x-search-input flex-1 bg-transparent text-[13.5px] outline-none'
 							/>
 							{q && (
-								<button type='button' onClick={() => setQ('')} aria-label='清空' className='text-secondary hover:text-primary'>
+								<button type='button' onClick={() => setQ('')} aria-label='清空' className='x-search-close'>
 									<X className='h-3.5 w-3.5' />
 								</button>
 							)}
 						</div>
 
-						<div id={comboboxId} role='listbox' aria-label='搜索结果' className='scrollbar-none max-h-[52vh] overflow-y-auto'>
-							{loading && <div className='text-secondary px-4 py-8 text-center text-[12px]'>搜索中…</div>}
+						<div id={comboboxId} role='listbox' aria-label='搜索结果' className='x-search-results scrollbar-none max-h-[52vh] overflow-y-auto'>
+							{loading && <div className='x-search-status px-4 py-8 text-center text-[12px]'>搜索中…</div>}
 
 							{!loading && loadError && (
-								<div className='text-secondary px-4 py-6 text-center text-[12px]'>
+								<div className='x-search-status px-4 py-6 text-center text-[12px]'>
 									搜索服务暂时不可用
-									<button
-										type='button'
-										onClick={() => setRetryToken(value => value + 1)}
-										className='text-brand-ink mt-2 rounded-full border px-3 py-1 text-[11px]'>
+									<button type='button' onClick={() => setRetryToken(value => value + 1)} className='x-search-retry mt-2 px-3 py-1 text-[11px]'>
 										重试
 									</button>
 								</div>
 							)}
 
 							{!loading && !q && (
-								<div className='text-secondary px-4 py-6 text-center text-[12px]'>
+								<div className='x-search-status px-4 py-6 text-center text-[12px]'>
 									输入关键词开始搜索
-									<div className='mt-2 text-[11px] opacity-60'>↑ ↓ 选择 · Enter 打开 · Esc 关闭</div>
+									<div className='x-search-hints mt-2 text-[11px] opacity-70'>↑ ↓ 选择 · Enter 打开 · Esc 关闭</div>
 								</div>
 							)}
 
@@ -217,23 +214,23 @@ export default function SearchDialog() {
 									role='option'
 									aria-selected={i === active}
 									onFocus={() => setActive(i)}
-									className={`block border-b px-4 py-3 transition-colors last:border-0 ${i === active ? 'bg-brand/8' : ''}`}>
+									className={`x-search-row block border-b px-4 py-3.5 transition-colors last:border-0 ${i === active ? 'is-active' : ''}`}>
 									<div className='flex items-center justify-between gap-3'>
-										<div className='text-[13px] font-medium'>
+										<div className='x-search-title text-[13px] font-medium'>
 											<Highlight text={h.t} q={q} />
 										</div>
-										<span className='text-secondary shrink-0 text-[10.5px] tabular-nums opacity-60'>{(h.d || '').slice(0, 10)}</span>
+										<span className='x-search-date shrink-0 text-[10.5px] tabular-nums opacity-70'>{(h.d || '').slice(0, 10)}</span>
 									</div>
-									<div className='text-secondary mt-1 line-clamp-1 text-[11.5px] opacity-75'>
+									<div className='x-search-snippet mt-1 line-clamp-1 text-[11.5px] opacity-78'>
 										<Highlight text={h.snippet} q={q} />
 									</div>
-									<div className='text-secondary mt-1 flex items-center gap-2 text-[10px] opacity-50'>
+									<div className='x-search-meta mt-1 flex items-center gap-2 text-[10px] opacity-58'>
 										{h.c && <span>{h.c}</span>}
 										{h.g.slice(0, 2).map(t => (
 											<span key={t}>#{t}</span>
 										))}
 										{i === active && (
-											<span className='ml-auto flex items-center gap-1'>
+											<span className='x-search-open ml-auto flex items-center gap-1'>
 												<CornerDownLeft className='h-2.5 w-2.5' />
 												打开
 											</span>
@@ -244,12 +241,12 @@ export default function SearchDialog() {
 						</div>
 
 						{!loading && !!hits.length && (
-							<div className='text-secondary flex items-center justify-between border-t px-4 py-2 text-[10.5px] opacity-55'>
+							<div className='x-search-foot flex items-center justify-between border-t px-4 py-2.5 text-[10.5px]'>
 								<span>{hits.length} 条结果</span>
-								<div className='flex items-center gap-3'>
+								<div className='x-search-foot-actions flex items-center gap-3'>
 									<span className='tabular-nums'>{took !== null ? `${took}ms` : ''}</span>
 									{/* 用 a 而不是 Link：整页跳转即可，弹窗随页面卸载 */}
-									<a href={`/search?q=${encodeURIComponent(q)}`} className='hover:text-brand-ink underline-offset-2 transition-colors hover:underline'>
+									<a href={`/search?q=${encodeURIComponent(q)}`} className='x-search-all underline-offset-2 transition-colors hover:underline'>
 										全部结果
 									</a>
 								</div>

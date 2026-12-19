@@ -15,33 +15,32 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 
 	const coverPreviewUrl = cover ? (cover.type === 'url' ? cover.url : cover.previewUrl) : null
 
-	const handleCoverDrop = async (e: React.DragEvent<HTMLDivElement>) => {
-		e.preventDefault()
+	const handleCoverDrop = async (event: React.DragEvent<HTMLDivElement>) => {
+		event.preventDefault()
 
 		// 处理从图片列表中拖入的情况
-		const md = e.dataTransfer.getData('text/markdown') || e.dataTransfer.getData('text/plain') || ''
-		const m = /!\[\]\(([^)]+)\)/.exec(md.trim())
-		if (m) {
-			const target = m[1]
-			let foundItem
+		const markdown = event.dataTransfer.getData('text/markdown') || event.dataTransfer.getData('text/plain') || ''
+		const match = /!\[\]\(([^)]+)\)/.exec(markdown.trim())
+		if (match) {
+			const target = match[1]
+			let foundImage
 
 			if (target.startsWith('local-image:')) {
 				const id = target.replace(/^local-image:/, '')
-				foundItem = images.find(it => it.id === id)
+				foundImage = images.find(item => item.id === id)
 			} else {
-				foundItem = images.find(it => it.type === 'url' && it.url === target)
+				foundImage = images.find(item => item.type === 'url' && item.url === target)
 			}
 
-			if (foundItem) {
-				setCover(foundItem)
+			if (foundImage) {
+				setCover(foundImage)
 				toast.success('已设置封面')
-
 				return
 			}
 		}
 
 		// 处理直接拖入文件的情况
-		const files = e.dataTransfer.files
+		const files = event.dataTransfer.files
 		if (files && files.length > 0) {
 			const imageFiles = Array.from(files).filter(file => file.type.startsWith('image/'))
 			if (imageFiles.length === 0) {
@@ -51,11 +50,9 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 
 			const resultImages = await addFiles(imageFiles as unknown as FileList)
 			if (resultImages && resultImages.length > 0) {
-				// 使用第一个图片作为封面
 				setCover(resultImages[0])
 				toast.success('已设置封面')
 			}
-			return
 		}
 	}
 
@@ -63,39 +60,36 @@ export function CoverSection({ delay = 0 }: CoverSectionProps) {
 		fileInputRef.current?.click()
 	}
 
-	const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-		const files = e.target.files
+	const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+		const files = event.target.files
 		if (!files || files.length === 0) return
 
 		const resultImages = await addFiles(files)
 		if (resultImages && resultImages.length > 0) {
-			// 使用第一个图片作为封面
 			setCover(resultImages[0])
 			toast.success('已设置封面')
 		}
 
-		// 重置 input 以便可以选择相同的文件
-		e.target.value = ''
+		event.target.value = ''
 	}
 
 	return (
-		<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }} className='card relative'>
-			<h2 className='text-sm'>封面</h2>
+		<motion.section initial={{ opacity: 0, scale: 0.92 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }} className='x-write-panel'>
+			<div className='x-panel-head'>
+				<h2 className='x-panel-title'>封面</h2>
+				<span className='x-panel-count'>拖入或点击</span>
+			</div>
+
 			<input ref={fileInputRef} type='file' aria-label='选择文件' accept='image/*' className='hidden' onChange={handleFileChange} />
-			<div
-				className='bg-card mt-3 h-[150px] overflow-hidden rounded-xl border'
-				onDragOver={e => {
-					e.preventDefault()
-				}}
-				onDrop={handleCoverDrop}>
+			<div className='x-cover-stage' onDragOver={event => event.preventDefault()} onDrop={handleCoverDrop}>
 				{!!coverPreviewUrl ? (
-					<img src={coverPreviewUrl} alt='cover preview' className='h-full w-full rounded-2xl object-cover' />
+					<img src={coverPreviewUrl} alt='封面预览' />
 				) : (
-					<div className='grid h-full w-full cursor-pointer place-items-center transition-colors hover:bg-white/60' onClick={handleClickUpload}>
-						<span className='text-3xl leading-none text-neutral-400'>+</span>
-					</div>
+					<button type='button' className='x-cover-placeholder' onClick={handleClickUpload}>
+						上传封面
+					</button>
 				)}
 			</div>
-		</motion.div>
+		</motion.section>
 	)
 }

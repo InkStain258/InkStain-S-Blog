@@ -49,7 +49,14 @@ export default function MusicPage() {
 			if (!response.ok) throw new Error(`HTTP ${response.status}`)
 			const data = await response.json()
 			if (!Array.isArray(data)) throw new Error('播放列表格式错误')
-			setTracks(data as Track[])
+			const list = data as Track[]
+			setTracks(list)
+			if (list.length && audioRef.current) {
+				audioRef.current.src = list[0].file
+				setCurrent(0)
+				setElapsed(0)
+				setDuration(list[0].duration ?? 0)
+			}
 		} catch (cause) {
 			if ((cause as Error)?.name === 'AbortError') return
 			setError('播放列表加载失败，请稍后重试。')
@@ -139,8 +146,11 @@ export default function MusicPage() {
 			/>
 
 			{activeTrack && (
-				<div className='glass-2 ink-fade-up mb-5 rounded-2xl p-4'>
-					<div className='flex items-center gap-4'>
+				<section className='x-music-player glass-2 ink-fade-up mb-5' data-playing={playing}>
+					<div className='x-music-player__body'>
+						<div className='x-music-player__disc' aria-hidden>
+							<Music2 className='h-5 w-5' />
+						</div>
 						<Button variant='ghost' size='icon' onClick={() => stepTrack(-1)} aria-label='上一首'>
 							<SkipBack className='h-4 w-4' />
 						</Button>
@@ -172,11 +182,11 @@ export default function MusicPage() {
 									if (audioRef.current) audioRef.current.currentTime = nextTime
 									setElapsed(nextTime)
 								}}
-								className='range-track mt-2 w-full'
+								className='x-range mt-2 w-full'
 							/>
 						</div>
 					</div>
-				</div>
+				</section>
 			)}
 
 			{loading && (
@@ -198,13 +208,12 @@ export default function MusicPage() {
 			{!loading && !error && tracks.length === 0 && <StateView kind='empty' title='播放列表为空' hint='往 public/music/bgm/playlist.json 里添加曲目后刷新。' />}
 
 			{!loading && tracks.length > 0 && (
-				<div className='space-y-2'>
+				<ul className='x-tracklist space-y-2'>
 					{tracks.map((track, index) => {
 						const active = current === index
 						return (
-							<div
-								key={track.file}
-								className={`glass-1 flex items-center gap-3 rounded-2xl p-3 transition-colors ${active ? 'border-brand/50' : 'hover:border-brand/25'}`}>
+							<li key={track.file} className='x-track glass-1'>
+								<span className='x-track__spine' aria-hidden />
 								<Button
 									variant={active ? 'primary' : 'secondary'}
 									size='icon'
@@ -222,30 +231,26 @@ export default function MusicPage() {
 									</div>
 								</div>
 
-								<span className='text-secondary hidden shrink-0 text-[11px] tabular-nums sm:inline'>{formatTime(track.duration)}</span>
-								<span className='border-brand/20 bg-brand/5 text-brand-ink hidden shrink-0 rounded-full border px-2 py-0.5 text-[10px] sm:inline'>
-									{licenseLabel(track.license)}
-								</span>
+								<span className='ink-meta x-track__time'>{formatTime(track.duration)}</span>
+								<span className='ink-chip x-track__license'>{licenseLabel(track.license)}</span>
 								{track.source && (
 									<a
 										href={track.source}
 										target='_blank'
 										rel='noreferrer'
-										className='text-secondary hover:text-brand-ink shrink-0 transition-colors'
+										className='x-track__link'
 										title='查看来源与授权'
 										aria-label={`${track.title} 的来源与授权`}>
 										<ExternalLink className='h-3.5 w-3.5' />
 									</a>
 								)}
-							</div>
+							</li>
 						)
 					})}
-				</div>
+				</ul>
 			)}
 
-			<p className='text-secondary mt-6 text-[11px] leading-relaxed opacity-70'>
-				所有曲目均来自 archive.org 的开放授权音频，作者信息与许可证见每行右侧链接。若你是权利人且不希望作品在此展示，请联系我删除。
-			</p>
+			<p className='x-footnote'>所有曲目均来自 archive.org 的开放授权音频，作者信息与许可证见每行右侧链接。若你是权利人且不希望作品在此展示，请联系我删除。</p>
 		</PageShell>
 	)
 }

@@ -18,7 +18,6 @@ import RelatedPosts from '@/components/related-posts'
 import MobileToc from '@/components/mobile-toc'
 import { BlogSidebar } from '@/components/blog-sidebar'
 import { useConfigStore } from '@/app/(home)/stores/config-store'
-import { Button } from '@/components/ui/button'
 
 type BlogPreviewProps = {
 	markdown: string
@@ -75,49 +74,48 @@ export function BlogPreview({ markdown, title, tags, date, summary, cover, slug,
 	}
 
 	return (
-		<div className='mx-auto flex max-w-[1140px] justify-center gap-6 px-6 pt-28 pb-12 max-sm:px-0'>
+		<div className='x-article-shell mx-auto flex justify-center gap-7 pt-28 pb-14 max-sm:gap-0 max-sm:px-0'>
 			<motion.article
 				initial={{ opacity: 0 }}
 				animate={{ opacity: 1 }}
 				transition={{ delay: INIT_DELAY }}
-				className='card card-content bg-article static flex-1 overflow-auto p-8'>
-				<div>
+				className='x-article-stage static flex-1 overflow-auto'>
+				<div className='x-article-stage__inner'>
 					{series && series.total > 1 && (
-						<Link
-							href={`/series/${encodeURIComponent(series.group.slug)}`}
-							className='text-secondary hover:border-brand/40 hover:text-brand-ink mx-auto mb-3 flex w-fit items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10.5px] transition-colors'>
+						<Link href={`/series/${encodeURIComponent(series.group.slug)}`} className='ink-chip mx-auto mb-4 flex w-fit items-center gap-1.5 px-3 py-1'>
 							<BookMarked className='h-3 w-3' />
 							{series.group.name} · 第 {series.index + 1} / {series.total} 篇
 						</Link>
 					)}
 
 					{/* 文章的 h1 只能是标题本身，正文标题已在渲染时降到 h2 */}
-					<h1 className='text-center text-2xl font-semibold'>{title}</h1>
-
-					<div className='text-secondary mt-4 flex flex-wrap items-center justify-center gap-3 px-8 text-center text-sm'>
-						{tags.map(t => (
-							<Link key={t} href={`/blog/tag/${encodeURIComponent(t)}`} className='hover:text-brand-ink transition-colors'>
-								#{t}
-							</Link>
-						))}
-					</div>
-
-					<div className='text-secondary mt-3 flex flex-wrap items-center justify-center gap-2 text-center text-sm'>
-						<span>{date}</span>
-						<span className='opacity-40'>·</span>
-						<span>{stats.chars.toLocaleString()} 字</span>
-						<span className='opacity-40'>·</span>
-						<span>约 {stats.minutes} 分钟</span>
+					<div className='x-article-head'>
+						<div className='ink-kicker x-article-head__kicker'>
+							<span>{date}</span>
+							<span>{stats.chars.toLocaleString()} 字</span>
+							<span>约 {stats.minutes} 分钟</span>
+						</div>
+						<h1 className='x-article-head__title'>{title}</h1>
+						{tags.length > 0 && (
+							<div className='x-article-head__tags'>
+								{tags.map(t => (
+									<Link key={t} href={`/blog/tag/${encodeURIComponent(t)}`} className='ink-chip'>
+										<span className='x-article-head__tag-hash'>#</span>
+										{t}
+									</Link>
+								))}
+							</div>
+						)}
 						{onEdit && (
-							<Button variant='ghost' size='sm' className='ml-1' onClick={onEdit}>
+							<button type='button' className='ink-btn ink-btn--sm ink-btn--glass x-article-head__edit' onClick={onEdit}>
 								编辑
-							</Button>
+							</button>
 						)}
 					</div>
 
-					{summary && summaryInContent && <div className='text-secondary mt-6 cursor-text text-center text-sm'>“{summary}”</div>}
+					{summary && summaryInContent && <div className='x-article-abstract cursor-text'>“{summary}”</div>}
 
-					<div className='prose mt-6 w-full cursor-text'>{content}</div>
+					<div className='prose x-prose w-full cursor-text'>{content}</div>
 
 					{slug && <PostNav slug={slug} />}
 					{slug && <RelatedPosts slug={slug} tags={tags} category={category} title={title} />}

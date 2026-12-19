@@ -29,14 +29,13 @@ function SoundToggle() {
 			title={enabled ? '关闭交互音效' : '开启交互音效'}
 			data-sfx='none'
 			data-hydrated={hydrated ? 'true' : 'false'}
-			className='site-dock-btn relative'>
+			className='x-dock__btn site-dock-btn relative'
+			data-label={enabled ? '静音' : '启声'}>
 			{enabled ? <Volume2 className='h-[17px] w-[17px]' /> : <VolumeX className='h-[17px] w-[17px] opacity-65' />}
-			<span
-				aria-hidden
-				className={`absolute right-2 bottom-2 h-1.5 w-1.5 rounded-full transition-all duration-300 ${
-					enabled ? 'bg-brand shadow-[0_0_8px_var(--color-brand)]' : 'bg-secondary/35'
-				}`}
-			/>
+			<span className='x-dock__char' aria-hidden>
+				声
+			</span>
+			<span aria-hidden className={`x-dock__status ${enabled ? 'is-on' : ''}`} />
 		</button>
 	)
 }
@@ -45,9 +44,20 @@ export default function SiteDock() {
 	const openSearch = () => window.dispatchEvent(new CustomEvent('inkstain:open-search'))
 
 	return (
-		<div className='site-dock glass-2 fixed top-3 right-3 z-50 flex items-center gap-1 rounded-2xl p-1 sm:top-4 sm:right-4' role='group' aria-label='站点控制'>
-			<button type='button' onClick={openSearch} aria-label='搜索' title='搜索（⌘/Ctrl + K）' data-sfx='none' className='site-dock-btn site-dock-search'>
+		<div className='x-dock fixed top-3 right-3 z-50 flex items-center sm:top-4 sm:right-4' role='group' aria-label='站点控制'>
+			<span aria-hidden className='x-dock__gem' />
+			<button
+				type='button'
+				onClick={openSearch}
+				aria-label='搜索'
+				title='搜索（⌘/Ctrl + K）'
+				data-sfx='none'
+				className='x-dock__btn site-dock-btn x-dock__search'
+				data-label='寻章'>
 				<Search className='h-[17px] w-[17px]' />
+				<span className='x-dock__char' aria-hidden>
+					寻
+				</span>
 			</button>
 			<SoundToggle />
 			<ThemeToggle />

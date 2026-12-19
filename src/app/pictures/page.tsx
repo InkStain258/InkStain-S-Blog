@@ -239,7 +239,7 @@ export default function Page() {
 				}}
 			/>
 
-			<PageShell width='standard' className='relative z-10 pb-0'>
+			<PageShell width='standard' className='x-page x-page--stage relative z-10 pb-0'>
 				<PageHeader
 					eyebrow='Pictures'
 					title='相册'
@@ -259,9 +259,9 @@ export default function Page() {
 
 			{pictures.length === 0 && (
 				<div className='relative z-10 mx-auto flex min-h-[45vh] max-w-[760px] items-center justify-center px-6'>
-					<div className='glass-1 w-full rounded-2xl p-6 text-center'>
-						<p className='text-sm font-medium'>还没有上传图片</p>
-						<p className='text-secondary mt-2 text-[12.5px] leading-relaxed'>进入编辑模式后即可上传，支持一次添加一组图片。</p>
+					<div className='x-empty glass-1 w-full p-6 text-center'>
+						<h2 className='x-empty__title'>还没有上传图片</h2>
+						<p className='x-empty__desc'>进入编辑模式后即可上传，支持一次添加一组图片。</p>
 						{!hideEditButton && !isEditMode && (
 							<Button variant='primary' size='sm' className='mt-4' onClick={() => setIsEditMode(true)}>
 								进入编辑
@@ -272,7 +272,7 @@ export default function Page() {
 			)}
 
 			{isEditMode && (
-				<div className='bg-card border-backdrop elev-3 fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-wrap items-center justify-center gap-2 rounded-2xl border p-3 backdrop-blur-md sm:bottom-4'>
+				<div className='x-tool-dock ink-card--dark' role='toolbar' aria-label='相册编辑操作'>
 					<Button variant='ghost' onClick={handleCancel} disabled={isSaving}>
 						取消
 					</Button>

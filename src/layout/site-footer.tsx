@@ -59,39 +59,36 @@ export default function SiteFooter() {
 	const year = mounted ? getSiteYear() : null
 
 	return (
-		<footer className='ink-fade-up relative z-10 mx-auto mt-16 w-full max-w-[1140px] px-6 pb-10 max-sm:px-4'>
+		<footer className='x-footer ink-fade-up relative z-10 mx-auto mt-16 w-full max-w-[1140px] px-6 pb-10 max-sm:px-4'>
 			<div className='relative'>
 				{/* ---------------- 展开态 ---------------- */}
-				<div
-					id='site-footer-panel'
-					hidden={!open}
-					className='bg-card ink-fade-up relative mb-2 overflow-hidden rounded-[28px] border shadow-[0_26px_70px_-30px_rgba(0,0,0,0.45)] backdrop-blur-md'>
-					<div className='h-[2px] w-full bg-gradient-to-r from-transparent via-[var(--color-brand)] to-transparent opacity-60' />
+				<div id='site-footer-panel' hidden={!open} className='x-footer__panel ink-card ink-card--dark ink-fade-up relative mb-3 overflow-hidden'>
+					<div className='x-footer__rule' />
 
 					<div className='grid gap-10 p-8 max-sm:p-6 sm:grid-cols-2 lg:grid-cols-4'>
 						{/* 品牌区 */}
 						<div className='lg:col-span-2'>
 							<div className='flex items-center gap-3'>
-								<Image src='/images/avatar.png' alt={name} width={48} height={48} className='ring-brand/30 h-12 w-12 rounded-full object-cover ring-2' />
+								<Image src='/images/avatar.png' alt={name} width={48} height={48} className='x-footer__avatar h-12 w-12 rounded-full object-cover' />
 								<div>
-									<div className='text-base font-semibold'>{name}</div>
-									<div className='text-secondary text-xs'>技术杂谈 · AGI / ACG / 文学文艺</div>
+									<div className='x-footer__name'>{name}</div>
+									<div className='x-footer__sub'>技术杂谈 · AGI / ACG / 文学文艺</div>
 								</div>
 							</div>
-							<p className='text-secondary mt-4 max-w-md text-sm leading-relaxed'>{description}</p>
+							<p className='x-footer__desc mt-4 max-w-md text-sm leading-relaxed'>{description}</p>
 
 							{/* 一言 */}
 							<button
 								type='button'
 								onClick={() => setQi(i => (i + 1) % QUOTES.length)}
 								title='换一句'
-								className='group border-brand/20 bg-brand/5 hover:bg-brand/10 mt-5 w-full max-w-md rounded-2xl border p-4 text-left transition-colors'>
+								className='x-footer__quote group mt-5 w-full max-w-md rounded-2xl p-4 text-left'>
 								<div className='text-sm leading-relaxed'>
-									<span className='text-brand-ink mr-1'>「</span>
+									<span className='x-footer__quote-mark mr-1'>「</span>
 									{mounted ? quote.text : QUOTES[0].text}
-									<span className='text-brand-ink ml-1'>」</span>
+									<span className='x-footer__quote-mark ml-1'>」</span>
 								</div>
-								<div className='text-secondary mt-2 flex items-center justify-between text-[11px]'>
+								<div className='x-footer__sub mt-2 flex items-center justify-between text-[11px]'>
 									<span>— {mounted ? quote.from : QUOTES[0].from}</span>
 									<span className='flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100'>
 										<RefreshCw className='h-3 w-3' />
@@ -103,11 +100,11 @@ export default function SiteFooter() {
 
 						{/* 导航 */}
 						<div>
-							<div className='mb-4 text-xs font-semibold tracking-wider uppercase opacity-50'>导航</div>
+							<div className='x-footer__heading mb-4'>导航</div>
 							<ul className='space-y-2.5'>
 								{NAV_LINKS.map(l => (
 									<li key={l.href}>
-										<Link href={l.href} className='text-secondary hover:text-brand-ink text-sm transition-colors'>
+										<Link href={l.href} className='x-footer__link text-sm'>
 											{l.label}
 										</Link>
 									</li>
@@ -117,7 +114,7 @@ export default function SiteFooter() {
 
 						{/* 连接 */}
 						<div>
-							<div className='mb-4 text-xs font-semibold tracking-wider uppercase opacity-50'>连接</div>
+							<div className='x-footer__heading mb-4'>连接</div>
 							<ul className='space-y-2.5'>
 								{socials.map(s => (
 									<li key={s.id}>
@@ -125,13 +122,13 @@ export default function SiteFooter() {
 											href={s.type === 'email' ? `mailto:${s.value}` : s.value}
 											target={s.type === 'email' ? undefined : '_blank'}
 											rel='noreferrer'
-											className='text-secondary hover:text-brand-ink text-sm transition-colors'>
+											className='x-footer__link text-sm'>
 											{s.label || (s.type === 'email' ? '邮箱' : s.type)}
 										</a>
 									</li>
 								))}
 								<li>
-									<a href='/rss.xml' className='text-secondary hover:text-brand-ink text-sm transition-colors'>
+									<a href='/rss.xml' className='x-footer__link text-sm'>
 										RSS 订阅
 									</a>
 								</li>
@@ -140,22 +137,22 @@ export default function SiteFooter() {
 					</div>
 
 					{/* 技术栈 */}
-					<div className='flex flex-wrap gap-2 px-8 pb-6 max-sm:px-6'>
+					<div className='x-footer__tech flex flex-wrap gap-2 px-8 pb-6 max-sm:px-6'>
 						{TECH.map(t => (
-							<span key={t} className='border-brand/15 bg-brand/5 text-secondary rounded-full border px-3 py-1 text-[11px]'>
+							<span key={t} className='x-footer__tech-chip'>
 								{t}
 							</span>
 						))}
 					</div>
 
 					{/* 版权栏 */}
-					<div className='border-t px-8 py-5 max-sm:px-6'>
-						<div className='text-secondary flex flex-col items-center justify-between gap-2 text-xs sm:flex-row'>
+					<div className='x-footer__legal px-8 py-5 max-sm:px-6'>
+						<div className='x-footer__sub flex flex-col items-center justify-between gap-2 text-xs sm:flex-row'>
 							<div>
 								© {year ?? '—'} {name} · 保留所有权利
 							</div>
 							<div className='flex items-center gap-3'>
-								<Link href='/guestbook/manage' className='hover:text-brand-ink flex items-center gap-1 transition-colors'>
+								<Link href='/guestbook/manage' className='x-footer__link flex items-center gap-1'>
 									<KeyRound className='h-3 w-3' />
 									留言审核
 								</Link>
@@ -181,7 +178,7 @@ export default function SiteFooter() {
 							onClick={() => setOpen(false)}
 							aria-expanded={open}
 							aria-controls='site-footer-panel'
-							className='text-secondary hover:text-brand-ink border-border/60 hover:border-brand/40 flex items-center gap-1 rounded-full border px-4 py-1.5 text-[11.5px] transition-colors'>
+							className='x-footer__close flex items-center gap-1 rounded-full px-4 py-1.5 text-[11.5px]'>
 							收起
 							<ChevronUp className='h-3.5 w-3.5 rotate-180' />
 						</button>
@@ -189,25 +186,22 @@ export default function SiteFooter() {
 				</div>
 
 				{/* ---------------- 收起态 ---------------- */}
-				<div hidden={open} className='bg-card flex h-14 items-center justify-between rounded-2xl border px-5 backdrop-blur-md'>
+				<div hidden={open} className='x-footer__bar ink-card ink-card--dark flex min-h-[58px] items-center justify-between px-5'>
 					<div className='flex min-w-0 items-center gap-3'>
-						<Image src='/images/avatar.png' alt={name} width={28} height={28} className='ring-brand/30 h-7 w-7 rounded-full object-cover ring-2' />
-						<span className='truncate text-[13px] font-medium'>{name}</span>
-						<span className='text-secondary hidden text-[11px] opacity-60 sm:inline'>© {year ?? '—'}</span>
+						<Image src='/images/avatar.png' alt={name} width={28} height={28} className='x-footer__avatar h-7 w-7 rounded-full object-cover' />
+						<span className='x-footer__name truncate text-[13px]'>{name}</span>
+						<span className='x-footer__sub hidden text-[11px] sm:inline'>© {year ?? '—'}</span>
 					</div>
 
 					<div className='flex shrink-0 items-center gap-3'>
-						<Link
-							href='/guestbook/manage'
-							title='留言审核'
-							className='text-secondary hover:text-brand-ink flex items-center gap-1 text-[11px] transition-colors'>
+						<Link href='/guestbook/manage' title='留言审核' className='x-footer__link flex items-center gap-1 text-[11px]'>
 							<KeyRound className='h-3.5 w-3.5' />
 							<span className='hidden sm:inline'>审核</span>
 						</Link>
-						<Link href='/blog' className='text-secondary hover:text-brand-ink hidden text-[11px] transition-colors sm:inline'>
+						<Link href='/blog' className='x-footer__link hidden text-[11px] sm:inline'>
 							博客
 						</Link>
-						<Link href='/guestbook' className='text-secondary hover:text-brand-ink hidden text-[11px] transition-colors sm:inline'>
+						<Link href='/guestbook' className='x-footer__link hidden text-[11px] sm:inline'>
 							留言板
 						</Link>
 						<button
@@ -215,7 +209,7 @@ export default function SiteFooter() {
 							onClick={() => setOpen(true)}
 							aria-expanded={open}
 							aria-controls='site-footer-panel'
-							className='text-secondary hover:text-brand-ink flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px] transition-colors'>
+							className='x-footer__expand flex items-center gap-1 rounded-lg px-1.5 py-1 text-[11px]'>
 							展开页脚
 							<ChevronUp className='h-3.5 w-3.5' />
 						</button>

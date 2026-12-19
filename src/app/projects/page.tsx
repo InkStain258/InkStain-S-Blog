@@ -103,10 +103,10 @@ export default async function Page() {
 	const list = merge(remote)
 
 	return (
-		<PageShell width='wide'>
+		<PageShell width='wide' className='x-page'>
 			<PageHeader eyebrow='Projects' title='我的项目' description='纯粹瞎玩，AI伟力罢了，鄙人就是个臭提需求的' count={`${list.length} 个`} className='mb-9' />
 
-			<div className='grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
+			<div className='x-project-grid grid gap-4 md:grid-cols-2 xl:grid-cols-3'>
 				{list.map(p => (
 					<RepoCard
 						key={p.url}

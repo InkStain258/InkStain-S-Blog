@@ -70,6 +70,7 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 
 	const triggerRef = useRef<HTMLButtonElement>(null)
 	const menuRef = useRef<HTMLDivElement>(null)
+	const [focusedIndex, setFocusedIndex] = useState(-1)
 
 	useEffect(() => setMounted(true), [])
 
@@ -106,14 +107,45 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 
 	useEffect(() => {
 		if (!open) return
+		setFocusedIndex(0)
 
 		const onDown = (e: MouseEvent) => {
 			const t = e.target as Node
 			if (triggerRef.current?.contains(t) || menuRef.current?.contains(t)) return
 			setOpen(false)
 		}
-		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') setOpen(false)
+		const onKey = (event: KeyboardEvent) => {
+			if (event.key === 'Escape') {
+				setOpen(false)
+				triggerRef.current?.focus()
+				return
+			}
+
+			if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End' && event.key !== 'Enter' && event.key !== ' ') {
+				return
+			}
+
+			event.preventDefault()
+			if (event.key === 'Home') {
+				setFocusedIndex(0)
+				return
+			}
+			if (event.key === 'End') {
+				setFocusedIndex(MD_TEMPLATES.length - 1)
+				return
+			}
+			if (event.key === 'ArrowDown') {
+				setFocusedIndex(index => Math.min(MD_TEMPLATES.length - 1, index + 1))
+				return
+			}
+			if (event.key === 'ArrowUp') {
+				setFocusedIndex(index => Math.max(0, index - 1))
+				return
+			}
+
+			onTemplate(MD_TEMPLATES[focusedIndex])
+			setOpen(false)
+			triggerRef.current?.focus()
 		}
 		// fixed 浮层不随滚动移动，一旦滚动就收起
 		const onScroll = () => setOpen(false)
@@ -128,10 +160,10 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 			window.removeEventListener('scroll', onScroll, true)
 			window.removeEventListener('resize', onScroll)
 		}
-	}, [open])
+	}, [open, focusedIndex, onTemplate])
 
 	const renderGroup = (items: Btn[]) => (
-		<div className='flex items-center gap-0.5'>
+		<div className='x-dock-group'>
 			{items.map(b => (
 				<button
 					key={b.action}
@@ -139,7 +171,7 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 					title={b.title}
 					onMouseDown={e => e.preventDefault()}
 					onClick={() => onAction(b.action)}
-					className='text-secondary hover:bg-brand/10 hover:text-brand-ink grid h-8 w-8 place-items-center rounded-lg transition-colors'>
+					className='x-editor-dock__btn'>
 					{b.icon}
 				</button>
 			))}
@@ -147,26 +179,25 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 	)
 
 	const menu = (
-		<div
-			ref={menuRef}
-			role='menu'
-			style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: MENU_WIDTH }}
-			className='ink-menu fixed z-[9999] overflow-hidden rounded-xl border border-black/10 elev-4 ring-1 ring-black/5 dark:border-white/15 dark:ring-white/10'>
-			<div className='text-secondary border-b border-black/5 px-3 py-1.5 text-[11px] font-medium tracking-wide dark:border-white/10'>预设模板</div>
+		<div ref={menuRef} role='menu' tabIndex={-1} style={{ top: pos?.top ?? -9999, left: pos?.left ?? -9999, width: MENU_WIDTH }} className='x-template-menu'>
+			<div className='x-template-head'>预设模板</div>
 			<div className='scrollbar-none max-h-[min(60vh,360px)] overflow-y-auto py-1'>
-				{MD_TEMPLATES.map(tpl => (
+				{MD_TEMPLATES.map((tpl, index) => (
 					<button
 						key={tpl.id}
 						type='button'
 						role='menuitem'
-						onMouseDown={e => e.preventDefault()}
+						onMouseDown={event => event.preventDefault()}
+						onMouseEnter={() => setFocusedIndex(index)}
+						onFocus={() => setFocusedIndex(index)}
 						onClick={() => {
 							onTemplate(tpl)
 							setOpen(false)
+							triggerRef.current?.focus()
 						}}
-						className='hover:bg-brand/10 block w-full px-3 py-2 text-left transition-colors'>
-						<div className='text-[13px] font-medium'>{tpl.name}</div>
-						<div className='text-secondary mt-0.5 text-[11px] leading-relaxed opacity-80'>{tpl.hint}</div>
+						className={`x-template-item ${index === focusedIndex ? 'is-focused' : ''}`}>
+						<strong>{tpl.name}</strong>
+						<span>{tpl.hint}</span>
 					</button>
 				))}
 			</div>
@@ -174,16 +205,16 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 	)
 
 	return (
-		<div className='mb-3 flex flex-wrap items-center gap-1 rounded-xl border bg-white/40 p-1.5 backdrop-blur-sm dark:bg-white/5'>
+		<div className='x-editor-dock'>
 			{renderGroup(GROUP_1)}
-			<span className='bg-secondary/20 mx-0.5 h-5 w-px' />
+			<span className='x-dock-rule' />
 			{renderGroup(GROUP_2)}
-			<span className='bg-secondary/20 mx-0.5 h-5 w-px' />
+			<span className='x-dock-rule' />
 			{renderGroup(GROUP_3)}
-			<span className='bg-secondary/20 mx-0.5 h-5 w-px' />
+			<span className='x-dock-rule' />
 			{renderGroup(GROUP_4)}
 
-			<span className='bg-secondary/20 mx-0.5 h-5 w-px' />
+			<span className='x-dock-rule' />
 
 			{/* 预设模板 */}
 			<button
@@ -193,9 +224,7 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 				aria-expanded={open}
 				onMouseDown={e => e.preventDefault()}
 				onClick={() => setOpen(v => !v)}
-				className={`flex h-8 items-center gap-1 rounded-lg px-2 text-xs transition-colors ${
-					open ? 'bg-brand/15 text-brand-ink' : 'text-secondary hover:bg-brand/10 hover:text-brand-ink'
-				}`}>
+				className='x-editor-dock__trigger'>
 				<FileText className='h-4 w-4' />
 				模板
 				<ChevronDown className={`h-3 w-3 transition-transform ${open ? 'rotate-180' : ''}`} />
@@ -203,13 +232,17 @@ export function EditorToolbar({ onAction, onTemplate, words, savedAt }: Props) {
 
 			{mounted && open && createPortal(menu, document.body)}
 
-			<div className='text-secondary ml-auto flex items-center gap-3 pr-1 text-[11px]'>
-				<span className='flex items-center gap-1 opacity-70'>
+			<div className='x-editor-dock__stats'>
+				<span className='x-dock-hint'>
 					<MousePointerClick className='h-3 w-3' />
-					拖拽图片到此处可插入
+					拖拽插图
 				</span>
-				<span>{words} 字</span>
-				{savedAt && <span className='text-brand-ink/70'>草稿已存 {savedAt}</span>}
+				<span className='ink-chip x-dock-chip'>{words} 字</span>
+				{savedAt && (
+					<span className='ink-chip x-dock-chip' data-active='true'>
+						草稿已存 {savedAt}
+					</span>
+				)}
 			</div>
 		</div>
 	)

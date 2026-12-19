@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import dayjs from 'dayjs'
 import { motion } from 'motion/react'
-import {  } from 'lucide-react'
+import {} from 'lucide-react'
 import type { BlogIndexItem } from '@/app/blog/types'
 import EmptyState from '@/components/empty-state'
 
@@ -28,28 +28,24 @@ export default function PostList({ items, showTags = true, prefix, empty = 'è¿™é
 	}
 
 	return (
-		<div className='divide-border/60 divide-y'>
+		<div className='x-timeline divide-border/60 divide-y'>
 			{items.map((it, i) => (
 				<motion.div
 					key={it.slug}
 					initial={{ opacity: 0, y: 6 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ delay: Math.min(i * 0.03, 0.3), duration: 0.35, ease: [0.22, 1, 0.36, 1] }}>
-					<Link href={`/blog/${it.slug}`} className={`group flex items-center gap-3 ${dense ? 'py-2' : 'py-3.5'}`}>
-						<span className={`text-secondary shrink-0 tabular-nums ${dense ? 'w-11 text-[11px]' : 'w-12 text-[12px]'}`}>
-							{prefix ? prefix(it, i) : dayjs(it.date).format('MM-DD')}
+					<Link href={`/blog/${it.slug}`} className='x-entry group'>
+						<span className='x-entry__date handwriting tabular-nums'>{prefix ? prefix(it, i) : dayjs(it.date).format('MM-DD')}</span>
+
+						<span className='x-entry__node' aria-hidden>
+							<span className='x-entry__dot' />
 						</span>
 
-						<span className='relative flex h-2 w-2 shrink-0 items-center justify-center'>
-							<span className='bg-secondary/50 group-hover:bg-brand h-[5px] w-[5px] rounded-full transition-all group-hover:h-3.5' />
-						</span>
-
-						<span className={`group-hover:text-brand-ink min-w-0 flex-1 font-medium transition-all group-hover:translate-x-1 max-sm:line-clamp-2 max-sm:leading-snug sm:truncate ${dense ? 'text-[12.5px]' : 'text-[13.5px]'}`}>
-							{it.title || it.slug}
-						</span>
+						<span className='x-entry__title'>{it.title || it.slug}</span>
 
 						{showTags && !dense && (
-							<span className='text-secondary flex shrink-0 items-center gap-2 text-[11px] max-sm:hidden'>
+							<span className='x-entry__tags'>
 								{(it.tags || []).slice(0, 2).map(t => (
 									<span key={t} className='opacity-60'>
 										#{t}
@@ -57,7 +53,6 @@ export default function PostList({ items, showTags = true, prefix, empty = 'è¿™é
 								))}
 							</span>
 						)}
-
 					</Link>
 				</motion.div>
 			))}

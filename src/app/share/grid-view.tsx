@@ -3,7 +3,6 @@
 import { useState, type ReactNode } from 'react'
 import { type LogoItem } from './components/logo-upload-dialog'
 import { ShareCard, type Share } from './components/share-card'
-import { Button } from '@/components/ui/button'
 import { PageHeader, PageShell } from '@/components/ui/page-shell'
 import { StateView } from '@/components/ui/state-view'
 import { Loader2 } from 'lucide-react'
@@ -32,33 +31,30 @@ export default function GridView({ shares, isEditMode = false, onUpdate, onDelet
 		<PageShell width='standard'>
 			<PageHeader eyebrow='Links' title='友链' description='大家走个面儿，多看看这些，比我的垃圾更有趣' count={`${shares.length} 个`} actions={headerAction} />
 
-			<div className='mb-8 space-y-4'>
-				<input
-					type='text'
-					placeholder='搜索资源...'
-					aria-label='搜索友链'
-					value={searchTerm}
-					onChange={e => setSearchTerm(e.target.value)}
-					className='bg-bg/60 focus:border-brand/50 w-full max-w-md rounded-xl border px-3.5 py-2.5 text-[12.5px] transition-colors outline-none'
-				/>
+			<div className='x-toolbar glass-2 mb-8'>
+				<div className='x-toolbar__search'>
+					<input type='text' placeholder='搜索资源...' aria-label='搜索友链' value={searchTerm} onChange={e => setSearchTerm(e.target.value)} />
+				</div>
 
-				<div className='flex flex-wrap justify-start gap-2'>
-					<Button variant={selectedTag === 'all' ? 'primary' : 'ghost'} size='sm' onClick={() => setSelectedTag('all')}>
+				<div className='x-toolbar__tags'>
+					<button type='button' className='ink-chip x-tag-btn' data-active={selectedTag === 'all'} onClick={() => setSelectedTag('all')}>
 						全部
-					</Button>
+					</button>
 					{allTags.map(tag => (
-						<Button key={tag} variant={selectedTag === tag ? 'primary' : 'ghost'} size='sm' onClick={() => setSelectedTag(tag)}>
+						<button key={tag} type='button' className='ink-chip x-tag-btn' data-active={selectedTag === tag} onClick={() => setSelectedTag(tag)}>
 							{tag}
-						</Button>
+						</button>
 					))}
 				</div>
 			</div>
 
-			<div className='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
+			<ul className='x-card-grid grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
 				{filteredShares.map(share => (
-					<ShareCard key={share.url} share={share} isEditMode={isEditMode} onUpdate={onUpdate} onDelete={() => onDelete?.(share)} />
+					<li key={share.url}>
+						<ShareCard share={share} isEditMode={isEditMode} onUpdate={onUpdate} onDelete={() => onDelete?.(share)} />
+					</li>
 				))}
-			</div>
+			</ul>
 
 			{filteredShares.length === 0 && <StateView kind='empty' title='没有找到相关资源' hint='换个关键词或分类试试。' />}
 		</PageShell>

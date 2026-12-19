@@ -34,9 +34,7 @@ export default function SeriesIndexPage() {
 							initial={{ opacity: 0, y: 14 }}
 							animate={{ opacity: 1, y: 0 }}
 							transition={{ delay: 0.06 + i * 0.05, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}>
-							<Link
-								href={`/series/${encodeURIComponent(g.slug)}`}
-								className='card group hover:border-brand/35 relative block w-full px-6 py-5 transition-colors'>
+							<Link href={`/series/${encodeURIComponent(g.slug)}`} className='x-series-index-card ink-card group relative block w-full px-6 py-5'>
 								<div className='flex items-center justify-between gap-4'>
 									<div className='min-w-0'>
 										<div className='group-hover:text-brand-ink flex items-center gap-2 text-[15px] font-semibold transition-colors'>
@@ -48,7 +46,7 @@ export default function SeriesIndexPage() {
 											共 {g.items.length} 篇 · 最近更新 {dayjs(last.date).format('YYYY-MM-DD')}
 										</div>
 									</div>
-									<div className='text-brand-ink shrink-0 text-2xl leading-none font-semibold tabular-nums opacity-80'>{g.items.length}</div>
+									<div className='x-series-index-count'>{g.items.length}</div>
 								</div>
 								<div className='bg-brand/8 mt-4 h-1 overflow-hidden rounded-full'>
 									<div className='from-brand to-brand-secondary h-full w-full rounded-full bg-gradient-to-r opacity-70' />

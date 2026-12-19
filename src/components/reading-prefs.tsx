@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Type, X } from 'lucide-react'
+import { SlidersHorizontal, X } from 'lucide-react'
 
 type Prefs = { size: number; leading: number; font: 'sans' | 'serif' | 'system'; width: number }
 
@@ -72,7 +72,7 @@ export default function ReadingPrefs() {
 
 	if (!hasProse) return null
 
-	const Row = ({ label }: { label: string }) => <div className='text-secondary mb-1.5 text-[10.5px] tracking-wider opacity-60'>{label}</div>
+	const Row = ({ label }: { label: string }) => <div className='x-prefs-label'>{label}</div>
 
 	return (
 		<>
@@ -83,8 +83,8 @@ export default function ReadingPrefs() {
 				aria-label='阅读设置'
 				aria-haspopup='dialog'
 				aria-expanded={open}
-				className='glass-2 text-secondary hover:text-brand-ink fixed right-6 bottom-40 z-40 grid h-11 w-11 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none max-sm:right-4'>
-				<Type className='h-4 w-4' />
+				className='x-prefs-trigger fixed right-6 bottom-40 z-40 grid h-11 w-11 place-items-center max-sm:right-4'>
+				<SlidersHorizontal className='h-4 w-4' />
 			</button>
 
 			{open && (
@@ -92,16 +92,19 @@ export default function ReadingPrefs() {
 					id='reading-prefs-panel'
 					role='dialog'
 					aria-label='阅读设置'
-					className='ink-pop-up glass-overlay fixed right-4 bottom-[16.5rem] z-40 max-h-[calc(100vh-300px)] w-[228px] overflow-y-auto rounded-2xl p-3.5'>
-					<div className='mb-3 flex items-center justify-between'>
-						<span className='text-[12px] font-medium'>阅读设置</span>
-						<button type='button' onClick={() => setOpen(false)} aria-label='收起' className='text-secondary hover:text-primary'>
+					className='x-prefs-panel ink-pop-up glass-overlay fixed right-4 bottom-[16.5rem] z-40 max-h-[calc(100vh-300px)] w-[320px] overflow-y-auto'>
+					<div className='x-prefs-head mb-4 flex items-center justify-between'>
+						<div className='x-prefs-title-wrap'>
+							<span className='x-prefs-title'>阅读设置</span>
+							<span className='x-prefs-subtitle'>按阅读偏好保存</span>
+						</div>
+						<button type='button' onClick={() => setOpen(false)} aria-label='收起' className='x-prefs-close'>
 							<X className='h-3.5 w-3.5' />
 						</button>
 					</div>
 
 					<Row label='字号' />
-					<div role='radiogroup' aria-label='字号' className='mb-3 flex items-center gap-1'>
+					<div role='radiogroup' aria-label='字号' className='ink-segmented x-prefs-segment mb-3'>
 						{[
 							{ v: 15, l: '小' },
 							{ v: 16, l: '标准' },
@@ -115,14 +118,15 @@ export default function ReadingPrefs() {
 								role='radio'
 								aria-checked={p.size === o.v}
 								onClick={() => update({ size: o.v })}
-								className={`flex-1 rounded-lg py-1.5 text-[10.5px] transition-colors ${p.size === o.v ? 'bg-brand text-white' : 'text-secondary hover:text-brand-ink border'}`}>
+								className='ink-segment x-prefs-segment-item flex-1'
+								data-active={p.size === o.v}>
 								{o.l}
 							</button>
 						))}
 					</div>
 
 					<Row label='行距' />
-					<div role='radiogroup' aria-label='行距' className='mb-3 flex items-center gap-1'>
+					<div role='radiogroup' aria-label='行距' className='ink-segmented x-prefs-segment mb-3'>
 						{[
 							{ v: 1.7, l: '紧' },
 							{ v: 1.85, l: '适中' },
@@ -135,14 +139,15 @@ export default function ReadingPrefs() {
 								role='radio'
 								aria-checked={p.leading === o.v}
 								onClick={() => update({ leading: o.v })}
-								className={`flex-1 rounded-lg py-1.5 text-[10.5px] transition-colors ${p.leading === o.v ? 'bg-brand text-white' : 'text-secondary hover:text-brand-ink border'}`}>
+								className='ink-segment x-prefs-segment-item flex-1'
+								data-active={p.leading === o.v}>
 								{o.l}
 							</button>
 						))}
 					</div>
 
 					<Row label='字体' />
-					<div role='radiogroup' aria-label='字体' className='mb-3 flex items-center gap-1'>
+					<div role='radiogroup' aria-label='字体' className='x-prefs-fonts mb-3'>
 						{FONTS.map(f => (
 							<button
 								key={f.id}
@@ -151,14 +156,18 @@ export default function ReadingPrefs() {
 								aria-checked={p.font === f.id}
 								onClick={() => update({ font: f.id })}
 								style={{ fontFamily: f.css || undefined }}
-								className={`flex-1 rounded-lg py-1.5 text-[11px] transition-colors ${p.font === f.id ? 'bg-brand text-white' : 'text-secondary hover:text-brand-ink border'}`}>
-								{f.label}
+								className='x-prefs-font-item'
+								data-active={p.font === f.id}>
+								<span className='x-prefs-font-preview' style={{ fontFamily: f.css || undefined }}>
+									玄玉
+								</span>
+								<span className='x-prefs-font-label'>{f.label}</span>
 							</button>
 						))}
 					</div>
 
 					<Row label='版心宽度' />
-					<div role='radiogroup' aria-label='版心宽度' className='flex items-center gap-1'>
+					<div role='radiogroup' aria-label='版心宽度' className='ink-segmented x-prefs-segment'>
 						{[
 							{ v: 640, l: '窄' },
 							{ v: 760, l: '标准' },
@@ -170,13 +179,14 @@ export default function ReadingPrefs() {
 								role='radio'
 								aria-checked={p.width === o.v}
 								onClick={() => update({ width: o.v })}
-								className={`flex-1 rounded-lg py-1.5 text-[10.5px] transition-colors ${p.width === o.v ? 'bg-brand text-white' : 'text-secondary hover:text-brand-ink border'}`}>
+								className='ink-segment x-prefs-segment-item flex-1'
+								data-active={p.width === o.v}>
 								{o.l}
 							</button>
 						))}
 					</div>
 
-					<p className='text-secondary mt-3 text-[10px] leading-relaxed opacity-50'>设置存在本地，只影响你的浏览器。</p>
+					<p className='x-prefs-note'>设置存在本地，只影响你的浏览器。</p>
 				</div>
 			)}
 		</>

@@ -5,14 +5,14 @@
 		"username": "InkStain"
 	},
 	"theme": {
-		"colorBrand": "#22b9aa",
-		"colorPrimary": "#17383c",
-		"colorSecondary": "#536872",
-		"colorBrandSecondary": "#e4b65c",
-		"colorBg": "#eef5f2",
-		"colorBorder": "#ffffffc7",
-		"colorCard": "#ffffff78",
-		"colorArticle": "#ffffffd4"
+		"colorBrand": "#0e8c7b",
+		"colorPrimary": "#0e2725",
+		"colorSecondary": "#4b6460",
+		"colorBrandSecondary": "#bd9147",
+		"colorBg": "#e4f0eb",
+		"colorBorder": "#ffffff94",
+		"colorCard": "#faf9f294",
+		"colorArticle": "#fdfbf4e6"
 	},
 	"backgroundColors": ["#f7da3987", "#8fdbe9", "#fffef8"],
 	"artImages": [

@@ -6,7 +6,9 @@ import Link from 'next/link'
 import { Send, Loader2, MessageSquareQuote, Clock3, ShieldCheck, Sparkles, CornerDownRight, Crown } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { StateView } from '@/components/ui/state-view'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
 import { DialogModal } from '@/components/dialog-modal'
+import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { INIT_DELAY } from '@/consts'
 import { playSound } from '@/lib/sound-effects'
@@ -243,24 +245,15 @@ export default function GuestbookPage() {
 	)
 
 	return (
-		<div className='mx-auto w-full max-w-[860px] px-6 pt-24 pb-16 max-sm:px-4'>
-			<motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: INIT_DELAY }} className='text-center'>
-				<span className='border-brand/25 bg-brand/10 text-brand-ink mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium'>
-					<Sparkles className='h-3 w-3' />
-					无需登录，留个名字就行
-				</span>
-				<h1 className='text-2xl font-semibold tracking-tight'>
-					留<span className='text-linear'>言</span>板
-				</h1>
-				<p className='text-secondary mx-auto mt-2 max-w-[440px] text-[13px] leading-relaxed'>聊聊嘛</p>
-			</motion.header>
+		<PageShell width='reading' className='x-page'>
+			<PageHeader eyebrow='Guestbook' title='留言板' description='无需登录，留个名字就行。' count={loading ? '…' : `${total} 条`} />
 
 			{/* 表单 */}
 			<motion.div
 				initial={{ opacity: 0, y: 14 }}
 				animate={{ opacity: 1, y: 0 }}
 				transition={{ delay: INIT_DELAY + 0.08 }}
-				className='bg-card elev-1 mt-8 rounded-[28px] border p-5 backdrop-blur-md'>
+				className='x-composer glass-2 mt-8 p-5'>
 				<div className='flex flex-col gap-3 sm:flex-row'>
 					<input
 						value={name}
@@ -268,7 +261,7 @@ export default function GuestbookPage() {
 						maxLength={24}
 						aria-label='昵称（可留空）'
 						placeholder='昵称（可留空，默认「匿名」）'
-						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] transition-colors outline-none'
+						className='x-field flex-1'
 					/>
 					<input
 						value={contact}
@@ -276,7 +269,7 @@ export default function GuestbookPage() {
 						maxLength={64}
 						aria-label='联系方式（邮箱或主页，可选）'
 						placeholder='邮箱 / 主页（可选，不公开）'
-						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] transition-colors outline-none'
+						className='x-field flex-1'
 					/>
 				</div>
 
@@ -287,7 +280,7 @@ export default function GuestbookPage() {
 						rows={4}
 						aria-label='留言内容'
 						placeholder='想说的话…'
-						className='bg-bg/60 focus:border-brand/50 w-full resize-none rounded-xl border px-3.5 py-3 pb-8 text-[13px] leading-relaxed transition-colors outline-none'
+						className='x-field x-composer__textarea'
 					/>
 					<span className='text-secondary pointer-events-none absolute right-3 bottom-2.5 text-[10px] tabular-nums'>{content.length}/600</span>
 				</div>
@@ -305,13 +298,10 @@ export default function GuestbookPage() {
 							</span>
 						)}
 					</div>
-					<button
-						onClick={submit}
-						disabled={sending || cooldown > 0 || !configured}
-						className='bg-brand hover:bg-brand/90 elev-1 inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-[13px] font-medium text-white transition-all active:scale-95 disabled:cursor-not-allowed disabled:opacity-45'>
+					<Button variant='primary' onClick={submit} disabled={sending || cooldown > 0 || !configured} className='x-composer__submit'>
 						{sending ? <Loader2 className='h-3.5 w-3.5 animate-spin' /> : <Send className='h-3.5 w-3.5' />}
 						提交留言
-					</button>
+					</Button>
 				</div>
 
 				{!configured && (
@@ -322,12 +312,12 @@ export default function GuestbookPage() {
 			</motion.div>
 
 			{/* 列表 */}
-			<div className='mt-10 flex items-center gap-3'>
-				<h2 className='flex items-center gap-1.5 text-sm font-medium'>
+			<div className='x-guestbook-head'>
+				<h2 className='x-guestbook-head__title'>
 					<MessageSquareQuote className='text-brand-ink h-4 w-4' />
 					大家说
 				</h2>
-				<span id='guestbook-list-status' aria-live='polite' className='text-secondary text-[11px]'>
+				<span id='guestbook-list-status' aria-live='polite' className='ink-meta'>
 					{loading ? '加载中…' : loadState === 'error' ? '加载失败' : `共 ${total} 条`}
 				</span>
 				<div className='from-border h-px flex-1 bg-gradient-to-r to-transparent' />
@@ -348,7 +338,7 @@ export default function GuestbookPage() {
 
 			{isEmpty && <StateView kind='empty' className='mt-8' title='还没有留言' hint='来做第一个吧。' />}
 
-			<div className='mt-4 grid gap-3'>
+			<div className='x-message-list mt-4'>
 				<AnimatePresence initial={false}>
 					{roots.map((m, i) => {
 						const replies = childrenOf(m.id)
@@ -359,20 +349,20 @@ export default function GuestbookPage() {
 								animate={{ opacity: 1, y: 0 }}
 								exit={{ opacity: 0, y: -8 }}
 								transition={{ delay: Math.min(i * 0.04, 0.3) }}
-								className='bg-card group hover:border-brand/30 rounded-2xl border p-4 transition-colors'>
+								className='x-message glass-1'>
 								<div className='flex items-start gap-3'>
 									<span
-										className='elev-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-[13px] font-semibold text-white'
-										style={{ backgroundColor: m.isOwner ? '#2fcbe7' : avatarColor(m.name) }}>
+										className={cn('x-avatar grid h-9 w-9 shrink-0 place-items-center text-[13px] font-semibold', m.isOwner && 'x-avatar--owner')}
+										style={{ backgroundColor: avatarColor(m.name) }}>
 										{(m.isOwner ? 'i' : m.name.slice(0, 1)).toUpperCase()}
 									</span>
 									<div className='min-w-0 flex-1'>
 										{renderBody(m)}
 
 										{replies.length > 0 && (
-											<div className='border-border/60 mt-2.5 space-y-2 border-l pl-3'>
+											<div className='x-thread mt-2.5'>
 												{replies.map(r => (
-													<div key={r.id} className='rounded-xl bg-black/[0.02] px-3 py-2 dark:bg-white/[0.02]'>
+													<div key={r.id} className='x-thread__reply'>
 														<div className='flex items-baseline gap-2'>
 															<span className='text-[12px] font-medium'>{r.isOwner ? 'inkstain' : r.name}</span>
 															{r.isOwner && <OwnerBadge />}
@@ -391,7 +381,7 @@ export default function GuestbookPage() {
 													setReplyTo(replyTo === m.id ? null : m.id)
 													setReplyText('')
 												}}
-												className='text-secondary hover:text-brand-ink text-[11px] transition-colors'>
+												className='ink-btn ink-btn--sm ink-btn--ghost'>
 												{replyTo === m.id ? '取消' : '回复'}
 											</button>
 											{adminKey && (
@@ -403,7 +393,7 @@ export default function GuestbookPage() {
 										</div>
 
 										{replyTo === m.id && (
-											<div className='mt-2'>
+											<div className='x-reply mt-2'>
 												<textarea
 													value={replyText}
 													onChange={e => setReplyText(e.target.value)}
@@ -411,17 +401,13 @@ export default function GuestbookPage() {
 													maxLength={500}
 													aria-label='回复内容'
 													placeholder={adminKey ? '以 inkstain 身份回复，发布后立即显示' : '回复这条（审核后显示）'}
-													className='bg-bg/60 focus:border-brand/50 w-full resize-y rounded-xl border px-3 py-2 text-[12.5px] leading-relaxed outline-none'
+													className='x-field x-reply__field'
 												/>
 												<div className='mt-1.5 flex justify-end'>
-													<button
-														type='button'
-														onClick={() => sendReply(m.id)}
-														disabled={replySending}
-														className='bg-brand inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium text-white disabled:opacity-60'>
+													<Button variant='primary' size='sm' onClick={() => sendReply(m.id)} disabled={replySending} className='x-reply__submit'>
 														{replySending ? <Loader2 className='h-3 w-3 animate-spin' /> : <Send className='h-3 w-3' />}
 														{adminKey ? '以博主发布' : '回复'}
-													</button>
+													</Button>
 												</div>
 											</div>
 										)}
@@ -469,15 +455,15 @@ export default function GuestbookPage() {
 				</div>
 			</DialogModal>
 
-			<p className='text-secondary mt-10 flex items-center justify-center gap-3 text-[11px]'>
+			<p className='x-footer'>
 				<Link href='/guestbook/manage' className='hover:text-brand-ink transition-colors'>
 					管理
 				</Link>
 				<span className='opacity-30'>·</span>
-				<button type='button' onClick={() => setAdminDialogOpen(true)} aria-expanded={adminDialogOpen} className='hover:text-brand-ink transition-colors'>
+				<button type='button' onClick={() => setAdminDialogOpen(true)} aria-expanded={adminDialogOpen} className='x-footer__btn'>
 					{adminKey ? '站长身份已解锁' : '我是站长'}
 				</button>
 			</p>
-		</div>
+		</PageShell>
 	)
 }

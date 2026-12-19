@@ -32,25 +32,23 @@ export default function RandomRoam() {
 	}
 
 	return (
-		<div className='fixed right-6 bottom-[13.5rem] z-40 max-sm:right-4 max-sm:bottom-[13.5rem]'>
+		<div className='x-roam fixed right-6 bottom-[13.5rem] z-40 max-sm:right-4 max-sm:bottom-[13.5rem]'>
 			<button
 				type='button'
 				onClick={roam}
 				aria-label='随机看一篇'
 				title='随机看一篇'
-				className='glass-2 border-backdrop group relative grid h-11 w-11 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none'>
+				className='x-roam__btn group relative grid h-11 w-11 place-items-center rounded-full motion-reduce:transform-none'>
 				<span className={spinning ? 'spin-once inline-block' : 'inline-block'}>
-					<Dices className='text-brand-ink h-4.5 w-4.5' />
+					<Dices className='h-4.5 w-4.5' />
 				</span>
-				<span className='border-brand/20 bg-card elev-2 pointer-events-none absolute right-full mr-2 hidden rounded-lg border px-2 py-1 text-[11px] whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 sm:block'>
+				<span className='x-roam__tip pointer-events-none absolute right-full mr-2 hidden px-2 py-1 text-[11px] whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 sm:block'>
 					随机看一篇
 				</span>
 			</button>
 
 			{spinning && (
-				<span
-					className='ink-pop-up text-secondary bg-card border-backdrop elev-2 absolute right-full mr-2 hidden rounded-lg border px-2 py-1 text-[11px] whitespace-nowrap sm:block'
-					style={{ bottom: 0 }}>
+				<span className='x-roam__tip ink-pop-up absolute right-full mr-2 hidden px-2 py-1 text-[11px] whitespace-nowrap sm:block' style={{ bottom: 0 }}>
 					掷骰中…
 				</span>
 			)}

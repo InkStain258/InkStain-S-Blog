@@ -186,10 +186,12 @@ export default function ArticleComments({ slug }: { slug: string }) {
 	const childrenOf = (id: string) => visibleItems.filter(c => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
 	return (
-		<section className='mx-auto mt-14 w-full max-w-[760px] px-1'>
-			<div className='mb-4 flex items-center justify-between'>
-				<h2 className='flex items-center gap-2 text-[15px] font-semibold'>
-					<MessageSquare className='text-brand-ink h-4 w-4' />
+		<section className='x-comments mx-auto mt-14 w-full max-w-[760px] px-1'>
+			<div className='x-comments__head mb-4 flex items-center justify-between'>
+				<h2 className='flex items-center gap-2 text-[16px]'>
+					<span className='ink-seal x-comments__seal'>
+						<MessageSquare className='h-4 w-4' />
+					</span>
 					说两句
 					<span className='text-secondary text-[11px] font-normal opacity-60'>{items.length ? `${items.length} 条` : '还没有评论'}</span>
 				</h2>
@@ -200,7 +202,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 			</div>
 
 			{/* 输入区 */}
-			<div className='glass-1 rounded-2xl p-4'>
+			<div className='x-comments__form ink-card p-4'>
 				<div className='flex gap-2.5'>
 					<input
 						value={name}
@@ -209,7 +211,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 						aria-label='昵称（可留空）'
 						placeholder='昵称（可留空）'
 						maxLength={24}
-						className='bg-bg/60 focus:border-brand/50 w-[142px] rounded-xl border px-3 py-2 text-[12px] outline-none max-sm:w-[110px]'
+						className='ink-field w-[142px] px-3 py-2 text-[12px] max-sm:w-[110px]'
 					/>
 					<div className='flex-1' />
 				</div>
@@ -223,7 +225,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 					aria-describedby='article-comment-status'
 					rows={3}
 					maxLength={800}
-					className='bg-bg/60 focus:border-brand/50 mt-2.5 w-full resize-y rounded-xl border px-3 py-2.5 text-[12.5px] leading-relaxed outline-none'
+					className='ink-field mt-2.5 w-full resize-y px-3 py-2.5 text-[12.5px] leading-relaxed'
 				/>
 
 				{/* 蜜罐，正常用户看不到 */}
@@ -239,11 +241,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 
 				<div className='mt-3 flex items-center justify-between gap-3'>
 					<span className='text-secondary text-[10.5px] opacity-55'>最多 800 字 · 同一 IP 30 秒一次</span>
-					<button
-						type='button'
-						onClick={submit}
-						disabled={sending || !configured}
-						className='bg-brand inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60'>
+					<button type='button' onClick={submit} disabled={sending || !configured} className='ink-btn ink-btn--primary ink-btn--sm'>
 						{sending ? <Loader2 className='h-3.5 w-3.5 animate-spin' /> : <Send className='h-3.5 w-3.5' />}
 						发送
 					</button>
@@ -290,7 +288,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 				{roots.map(c => {
 					const replies = childrenOf(c.id)
 					return (
-						<motion.div key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className='glass-1 rounded-2xl px-4 py-3'>
+						<motion.div key={c.id} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className='x-comment ink-card px-4 py-3'>
 							<div className='flex items-baseline gap-2'>
 								<span className='text-[12.5px] font-medium'>{c.isOwner ? 'inkstain' : c.name || '匿名'}</span>
 								{c.isOwner && <OwnerBadge />}
@@ -298,7 +296,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 							</div>
 							<p className='text-secondary mt-1.5 text-[12.5px] leading-relaxed whitespace-pre-wrap'>{c.content}</p>
 							{c.reply?.content && (
-								<div className='border-brand/40 mt-2.5 rounded-xl border-l-2 pl-3'>
+								<div className='x-comment__reply mt-2.5 rounded-xl pl-3'>
 									<div className='text-brand-ink flex items-center gap-1 text-[10.5px]'>
 										<CornerDownRight className='h-3 w-3' />
 										inkstain
@@ -310,9 +308,9 @@ export default function ArticleComments({ slug }: { slug: string }) {
 
 							{/* 子回复 */}
 							{replies.length > 0 && (
-								<div className='border-border/60 mt-2.5 space-y-2 border-l pl-3'>
+								<div className='x-comment__thread mt-2.5 space-y-2 pl-3'>
 									{replies.map(r => (
-										<div key={r.id} className='rounded-xl bg-black/[0.02] px-3 py-2 dark:bg-white/[0.02]'>
+										<div key={r.id} className='x-comment__child rounded-xl px-3 py-2'>
 											<div className='flex items-baseline gap-2'>
 												<span className='text-[12px] font-medium'>{r.isOwner ? 'inkstain' : r.name || '匿名'}</span>
 												{r.isOwner && <OwnerBadge />}
@@ -352,14 +350,10 @@ export default function ArticleComments({ slug }: { slug: string }) {
 										maxLength={500}
 										aria-label='回复内容'
 										placeholder={adminKey ? '以 inkstain 身份回复，发布后立即显示' : '回复这条（审核后显示）'}
-										className='bg-bg/60 focus:border-brand/50 w-full resize-y rounded-xl border px-3 py-2 text-[12px] leading-relaxed outline-none'
+										className='ink-field w-full resize-y px-3 py-2 text-[12px] leading-relaxed'
 									/>
 									<div className='mt-1.5 flex justify-end'>
-										<button
-											type='button'
-											onClick={() => sendReply(c.id)}
-											disabled={replySending}
-											className='bg-brand inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-medium text-white disabled:opacity-60'>
+										<button type='button' onClick={() => sendReply(c.id)} disabled={replySending} className='ink-btn ink-btn--primary ink-btn--sm'>
 											{replySending ? <Loader2 className='h-3 w-3 animate-spin' /> : <Send className='h-3 w-3' />}
 											{adminKey ? '以博主发布' : '回复'}
 										</button>

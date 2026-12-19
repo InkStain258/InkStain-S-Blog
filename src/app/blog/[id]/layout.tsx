@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Script from 'next/script'
 import blogIndex from '@/../public/blogs/index.json'
 import type { BlogIndexItem } from '@/app/blog/types'
 import { SITE_URL, absUrl } from '@/lib/site-url'
@@ -68,13 +69,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 	}
 }
 
-export default async function BlogPostLayout({
-	children,
-	params
-}: {
-	children: React.ReactNode
-	params: Promise<{ id: string }>
-}) {
+export default async function BlogPostLayout({ children, params }: { children: React.ReactNode; params: Promise<{ id: string }> }) {
 	const { id } = await params
 	const post = findPost(id)
 
@@ -100,7 +95,7 @@ export default async function BlogPostLayout({
 
 	return (
 		<>
-			<script type='application/ld+json' dangerouslySetInnerHTML={{ __html: jsonLdText }} />
+			<Script id='blog-posting-jsonld' type='application/ld+json' strategy='beforeInteractive' dangerouslySetInnerHTML={{ __html: jsonLdText }} />
 			{children}
 		</>
 	)

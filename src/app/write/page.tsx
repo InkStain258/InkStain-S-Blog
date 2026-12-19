@@ -54,13 +54,15 @@ export default function WritePage() {
 	return isPreview ? (
 		<WritePreview form={form} coverPreviewUrl={coverPreviewUrl} onClose={closePreview} />
 	) : (
-		<>
-			<div className='flex h-full justify-center gap-6 px-6 pt-24 pb-12'>
-				<WriteEditor />
-				<WriteSidebar />
+		<div className='x-write-shell'>
+			<div className='x-write-canvas'>
+				<div className='x-write-grid'>
+					<WriteEditor />
+					<WriteSidebar />
+				</div>
 			</div>
 
 			<WriteActions />
-		</>
+		</div>
 	)
 }

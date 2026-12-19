@@ -204,7 +204,7 @@ const FloatingImage = ({
 					animate={{ opacity: 1 }}
 					transition={{ duration: 0.3 }}
 					style={{ zIndex: TOP_Z_INDEX }}
-					className='bg-card fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl'
+					className='x-photo-zoom-veil fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl'
 				/>
 			)}
 			<motion.div
@@ -287,10 +287,9 @@ const FloatingImage = ({
 							}
 				}
 				transition={{ type: 'tween', ease: 'easeOut' }}
-				className={cn(
-					'group elev-4 pointer-events-auto absolute origin-center -translate-1/2 cursor-pointer transition-[scale]',
-					!isEditMode && !isZoomed && 'hover:scale-105'
-				)}>
+				className={cn('x-photo pointer-events-auto absolute origin-center -translate-1/2 cursor-pointer', !isEditMode && !isZoomed && 'hover:scale-105')}
+				data-zoomed={isZoomed}>
+				<span className='x-photo__frame' aria-hidden />
 				<motion.img
 					src={url}
 					onLoad={event => {
@@ -298,7 +297,7 @@ const FloatingImage = ({
 						setOriginalSize({ width: img.naturalWidth, height: img.naturalHeight })
 					}}
 					draggable={false}
-					className={cn('h-full w-full object-cover select-none')}
+					className='x-photo__media'
 				/>
 				{isEditMode && !isZoomed && (
 					<motion.button
@@ -311,7 +310,7 @@ const FloatingImage = ({
 						onMouseUp={e => {
 							e.stopPropagation()
 						}}
-						className='elev-3 absolute -top-2 -right-2 rounded-full bg-red-500 p-1.5 transition-opacity hover:bg-red-600 max-sm:opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
+						className='x-photo__delete absolute -top-2 -right-2 p-1.5 transition-opacity'
 						style={{ zIndex: 1 }}>
 						<svg xmlns='http://www.w3.org/2000/svg' className='h-3 w-3 text-white' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
 							<path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M6 18L18 6M6 6l12 12' />
@@ -325,7 +324,7 @@ const FloatingImage = ({
 					drag
 					dragConstraints={maxSM ? undefined : constraintsRef}
 					dragMomentum={false}
-					className='glass-1 absolute min-h-[150px] w-[200px] cursor-pointer rounded-2xl p-5'
+					className='x-caption glass-2 absolute min-h-[150px] w-[220px] cursor-pointer p-5'
 					style={{
 						zIndex: TOP_Z_INDEX + 1,
 						right: 12,
@@ -333,8 +332,8 @@ const FloatingImage = ({
 					}}
 					initial={{ opacity: 0, scale: 0.4 }}
 					animate={{ opacity: 1, scale: 1 }}>
-					<div className='text-secondary mb-2 text-xs'>{formatUploadedAt(uploadedAt)}</div>
-					<div className='text-sm'>{description}</div>
+					<span className='ink-meta x-caption__time'>{formatUploadedAt(uploadedAt)}</span>
+					<p className='x-caption__text'>{description}</p>
 				</motion.div>
 			)}
 		</>

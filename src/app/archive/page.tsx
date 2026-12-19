@@ -32,17 +32,14 @@ export default function ArchivePage() {
 			/>
 
 			{years.length > 1 && (
-				<div className='mt-5 flex flex-wrap gap-2'>
+				<nav className='x-year-rail' aria-label='按年份跳转'>
 					{years.map(([year, list]) => (
-						<a
-							key={year}
-							href={`#y-${year}`}
-							className='glass-1 text-secondary hover:border-brand/40 hover:text-brand-ink rounded-full px-3 py-1 text-[11.5px] transition-colors'>
-							{year}
-							<span className='ml-1 opacity-50'>{list.length}</span>
+						<a key={year} href={`#y-${year}`} className='x-year-rail__item ink-chip'>
+							<span className='x-year-rail__year handwriting'>{year}</span>
+							<sup className='x-year-rail__count'>{list.length}</sup>
 						</a>
 					))}
-				</div>
+				</nav>
 			)}
 
 			<div className='mt-9 space-y-6'>
@@ -62,14 +59,10 @@ export default function ArchivePage() {
 				)}
 
 				{years.map(([year, list], index) => (
-					<section
-						key={year}
-						id={`y-${year}`}
-						className='glass-1 ink-fade-up card-content relative w-full scroll-mt-24 rounded-[20px] px-6 py-4'
-						style={{ animationDelay: `${0.04 + index * 0.04}s` }}>
-						<div className='mb-1 flex items-baseline justify-between'>
-							<h2 className='text-[17px] font-medium tracking-wide'>{year} 年</h2>
-							<span className='text-secondary text-[11px]'>{list.length} 篇</span>
+					<section key={year} id={`y-${year}`} className='x-year glass-1' style={{ animationDelay: `${0.04 + index * 0.04}s` }}>
+						<div className='x-year__head'>
+							<h2 className='x-year__title handwriting'>{year} 年</h2>
+							<span className='ink-meta'>{list.length} 篇</span>
 						</div>
 						<PostList items={list} />
 					</section>

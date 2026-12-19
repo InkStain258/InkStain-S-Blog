@@ -61,7 +61,7 @@ export default function MonthCalendar({ dates, onPick }: Props) {
 
 	if (!dates.length || !month) {
 		return (
-			<div className='glass-1 rounded-xl px-3 py-3' role='status' aria-label='发文日历加载中'>
+			<div className='x-calendar x-calendar--loading' role='status' aria-label='发文日历加载中'>
 				<div className='skeleton-bar mx-auto h-4 w-28' />
 				<div className='mt-3 grid grid-cols-7 gap-1.5'>
 					{Array.from({ length: 35 }, (_, index) => (
@@ -75,43 +75,30 @@ export default function MonthCalendar({ dates, onPick }: Props) {
 	const countThisMonth = cells.filter(c => c.inMonth && c.has).length
 
 	return (
-		<div className='glass-1 rounded-xl px-3 py-3'>
-			<div className='flex items-center justify-between'>
-				<button
-					type='button'
-					aria-label='上个月'
-					onClick={() => setPicked(cursor.subtract(1, 'month').format('YYYY-MM'))}
-					className='text-secondary hover:text-brand-ink grid h-6 w-6 place-items-center rounded-md transition-colors'>
+		<div className='x-calendar'>
+			<div className='x-calendar__head'>
+				<button type='button' aria-label='上个月' onClick={() => setPicked(cursor.subtract(1, 'month').format('YYYY-MM'))} className='x-calendar__nav'>
 					<ChevronLeft className='h-3.5 w-3.5' />
 				</button>
-				<div className='flex items-baseline gap-2'>
-					<span className='handwriting text-[13px] tracking-wide'>{cursor.format('YYYY 年 M 月')}</span>
-					{countThisMonth > 0 && <span className='text-secondary text-[10px] tabular-nums'>{countThisMonth} 篇</span>}
+				<div className='x-calendar__month'>
+					<span>{cursor.format('YYYY 年 M 月')}</span>
+					{countThisMonth > 0 && <small>{countThisMonth} 篇</small>}
 				</div>
-				<button
-					type='button'
-					aria-label='下个月'
-					onClick={() => setPicked(cursor.add(1, 'month').format('YYYY-MM'))}
-					className='text-secondary hover:text-brand-ink grid h-6 w-6 place-items-center rounded-md transition-colors'>
+				<button type='button' aria-label='下个月' onClick={() => setPicked(cursor.add(1, 'month').format('YYYY-MM'))} className='x-calendar__nav'>
 					<ChevronRight className='h-3.5 w-3.5' />
 				</button>
 			</div>
 
-			<div className='text-secondary mt-2 grid grid-cols-7 gap-1 text-center text-[9.5px]'>
+			<div className='x-calendar__week'>
 				{WEEK.map(w => (
 					<span key={w}>{w}</span>
 				))}
 			</div>
 
-			<div className='mt-1 grid grid-cols-7 gap-1'>
+			<div className='x-calendar__grid'>
 				{cells.map(c => {
 					const isToday = c.day === today
-					const base = 'handwriting relative grid aspect-square place-items-center rounded-md text-[10.5px] transition-all'
-					const cls = !c.inMonth
-						? `${base} text-secondary/25`
-						: c.has
-							? `${base} bg-brand/15 text-brand-ink font-medium cursor-pointer hover:bg-brand/25`
-							: `${base} text-secondary/70`
+					const cls = `x-calendar__day ${!c.inMonth ? 'is-out' : ''} ${c.has ? 'has-post cursor-pointer' : ''} ${isToday ? 'is-today' : ''}`
 					return (
 						<button
 							key={c.day}
@@ -121,8 +108,7 @@ export default function MonthCalendar({ dates, onPick }: Props) {
 							aria-label={`${c.day}${c.has ? ' 有文章' : ''}`}
 							className={cls}>
 							{dayjs(c.day).date()}
-							{c.has && <span className='bg-brand absolute bottom-[3px] h-[3px] w-[3px] rounded-full' />}
-							{isToday && <span className='border-brand-ink/50 pointer-events-none absolute inset-0 rounded-md border' />}
+							{c.has && <i aria-hidden />}
 						</button>
 					)
 				})}

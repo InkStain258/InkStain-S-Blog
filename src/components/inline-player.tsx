@@ -64,7 +64,9 @@ export default function InlinePlayer() {
 			a.pause()
 			setPlaying(false)
 		} else {
-			a.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+			a.play()
+				.then(() => setPlaying(true))
+				.catch(() => setPlaying(false))
 		}
 	}, [playing])
 
@@ -91,10 +93,15 @@ export default function InlinePlayer() {
 	}
 
 	return (
-		<div className='glass-1 flex items-center gap-2.5 rounded-2xl px-3 py-3 max-sm:gap-2 max-sm:px-2.5'>
+		<div className='x-player flex items-center gap-2.5 max-sm:gap-2 max-sm:px-2.5'>
 			{/* 封面位：没有封面就用图标镇住，别留空洞 */}
-			<span className='bg-brand/10 text-brand-ink grid h-9 w-9 shrink-0 place-items-center rounded-xl'>
+			<span className='x-player__cover grid h-10 w-10 shrink-0 place-items-center'>
 				<Music2 className='h-4 w-4' />
+				<span className={playing ? 'x-player__waves is-playing' : 'x-player__waves'} aria-hidden>
+					<i />
+					<i />
+					<i />
+				</span>
 			</span>
 
 			<div className='min-w-0 flex-1'>
@@ -114,12 +121,19 @@ export default function InlinePlayer() {
 					onKeyDown={e => {
 						const a = audioRef.current
 						if (!a) return
-						if (e.key === 'ChevronRight') a.currentTime = Math.min(a.duration || 0, a.currentTime + 5)
-						if (e.key === 'ChevronLeft') a.currentTime = Math.max(0, a.currentTime - 5)
+						if (e.key === 'ArrowRight') {
+							e.preventDefault()
+							a.currentTime = Math.min(a.duration || 0, a.currentTime + 5)
+						}
+						if (e.key === 'ArrowLeft') {
+							e.preventDefault()
+							a.currentTime = Math.max(0, a.currentTime - 5)
+						}
 					}}
-					className='group mt-1.5 cursor-pointer py-1'>
-					<div className='bg-border/60 h-[3px] w-full overflow-hidden rounded-full'>
-						<div className='bg-brand h-full rounded-full transition-[width] duration-150' style={{ width: `${progress}%` }} />
+					className='x-player__track group mt-1.5 py-1'>
+					<div className='x-player__rail'>
+						<div className='x-player__progress' style={{ width: `${progress}%` }} />
+						<div className='x-player__thumb' style={{ left: `${progress}%` }} />
 					</div>
 				</div>
 
@@ -134,17 +148,13 @@ export default function InlinePlayer() {
 			</div>
 
 			<div className='flex shrink-0 items-center gap-0.5 max-sm:gap-0'>
-				<button type='button' aria-label='上一首' onClick={() => step(-1)} className='text-secondary hover:text-brand-ink grid h-8 w-8 place-items-center rounded-lg transition-colors max-sm:hidden'>
+				<button type='button' aria-label='上一首' onClick={() => step(-1)} className='x-player__control x-player__control--side max-sm:hidden'>
 					<SkipBack className='h-3.5 w-3.5' />
 				</button>
-				<button
-					type='button'
-					aria-label={playing ? '暂停' : '播放'}
-					onClick={toggle}
-					className='bg-brand grid h-9 w-9 place-items-center rounded-full text-white transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none'>
+				<button type='button' aria-label={playing ? '暂停' : '播放'} onClick={toggle} className='x-player__control x-player__control--main'>
 					{playing ? <Pause className='h-4 w-4' /> : <Play className='h-4 w-4 translate-x-[1px]' />}
 				</button>
-				<button type='button' aria-label='下一首' onClick={() => step(1)} className='text-secondary hover:text-brand-ink grid h-8 w-8 place-items-center rounded-lg transition-colors max-sm:hidden'>
+				<button type='button' aria-label='下一首' onClick={() => step(1)} className='x-player__control x-player__control--side max-sm:hidden'>
 					<SkipForward className='h-3.5 w-3.5' />
 				</button>
 			</div>

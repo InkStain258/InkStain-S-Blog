@@ -1,4 +1,8 @@
 import '@/styles/globals.css'
+import '@/styles/xuanli.css'
+import '@/styles/xuanli-reading.css'
+import '@/styles/xuanli-write.css'
+import '@/styles/xuanli-pages.css'
 
 import type { Metadata, Viewport } from 'next'
 import { SITE_URL } from '@/lib/site-url'
@@ -60,8 +64,8 @@ export const viewport: Viewport = {
 	initialScale: 1,
 	viewportFit: 'cover',
 	themeColor: [
-		{ media: '(prefers-color-scheme: light)', color: '#eef5f2' },
-		{ media: '(prefers-color-scheme: dark)', color: '#070c1a' }
+		{ media: '(prefers-color-scheme: light)', color: '#e4f0eb' },
+		{ media: '(prefers-color-scheme: dark)', color: '#071419' }
 	],
 	colorScheme: 'light dark'
 }

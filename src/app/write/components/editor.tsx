@@ -1,6 +1,4 @@
-import { motion } from 'motion/react'
 import { useWriteStore } from '../stores/write-store'
-import { INIT_DELAY } from '@/consts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { runMdAction, type MdAction } from '@/lib/md-insert'
 import type { MdTemplate } from '@/lib/md-templates'
@@ -15,30 +13,30 @@ export function WriteEditor() {
 
 	/** 统一的写回入口：更新文本并在下一帧恢复选区 */
 	const apply = (next: string, selStart: number, selEnd: number) => {
-		const ta = textareaRef.current
+		const textarea = textareaRef.current
 		updateForm({ md: next })
-		if (!ta) return
+		if (!textarea) return
 		requestAnimationFrame(() => {
-			ta.focus()
-			ta.setSelectionRange(selStart, selEnd)
+			textarea.focus()
+			textarea.setSelectionRange(selStart, selEnd)
 		})
 	}
 
 	const handleAction = (action: MdAction) => {
-		const ta = textareaRef.current
-		if (!ta) return
-		runMdAction(action, ta, apply)
+		const textarea = textareaRef.current
+		if (!textarea) return
+		runMdAction(action, textarea, apply)
 	}
 
-	const handleTemplate = (tpl: MdTemplate) => {
-		const ta = textareaRef.current
+	const handleTemplate = (template: MdTemplate) => {
+		const textarea = textareaRef.current
 		const current = form.md || ''
 		const prefix = current && !current.endsWith('\n\n') ? (current.endsWith('\n') ? '\n' : '\n\n') : ''
-		const next = current + prefix + tpl.body
+		const next = current + prefix + template.body
 		updateForm({ md: next })
 		requestAnimationFrame(() => {
-			ta?.focus()
-			ta?.setSelectionRange(next.length, next.length)
+			textarea?.focus()
+			textarea?.setSelectionRange(next.length, next.length)
 		})
 	}
 
@@ -67,37 +65,37 @@ export function WriteEditor() {
 		return () => clearTimeout(timer)
 	}, [form])
 
-	const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+	const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
 		const textarea = textareaRef.current
 		if (!textarea) return
 
-		if (e.ctrlKey || e.metaKey) {
-			if (e.key === 'b') {
-				e.preventDefault()
+		if (event.ctrlKey || event.metaKey) {
+			if (event.key === 'b') {
+				event.preventDefault()
 				runMdAction('bold', textarea, apply)
 				return
 			}
-			if (e.key === 'i') {
-				e.preventDefault()
+			if (event.key === 'i') {
+				event.preventDefault()
 				runMdAction('italic', textarea, apply)
 				return
 			}
-			if (e.key === 'k') {
-				e.preventDefault()
+			if (event.key === 'k') {
+				event.preventDefault()
 				runMdAction('link', textarea, apply)
 				return
 			}
-			if (e.key === 's') {
-				e.preventDefault()
+			if (event.key === 's') {
+				event.preventDefault()
 				return
 			}
 		}
 
 		// Tab / Shift+Tab 缩进
-		if (e.key === 'Tab') {
-			e.preventDefault()
+		if (event.key === 'Tab') {
+			event.preventDefault()
 			const { selectionStart, selectionEnd, value } = textarea
-			if (!e.shiftKey) {
+			if (!event.shiftKey) {
 				apply(value.slice(0, selectionStart) + '\t' + value.slice(selectionEnd), selectionStart + 1, selectionStart + 1)
 			} else {
 				const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
@@ -109,34 +107,34 @@ export function WriteEditor() {
 		}
 
 		// Enter 自动延续列表
-		if (e.key === 'Enter' && !e.shiftKey) {
+		if (event.key === 'Enter' && !event.shiftKey) {
 			const { selectionStart, value } = textarea
 			const lineStart = value.lastIndexOf('\n', selectionStart - 1) + 1
 			const line = value.slice(lineStart, selectionStart)
-			const m = line.match(/^(\s*)(- \[[ xX]\] |[-*+] |\d+\. )/)
-			if (m) {
-				const [, indent, marker] = m
+			const marker = line.match(/^(\s*)(- \[[ xX]\] |[-*+] |\d+\. )/)
+			if (marker) {
+				const [, indent, token] = marker
 				// 空列表项回车则结束列表
-				if (line.trim() === marker.trim()) {
-					e.preventDefault()
+				if (line.trim() === token.trim()) {
+					event.preventDefault()
 					apply(value.slice(0, lineStart) + '\n' + value.slice(selectionStart), lineStart + 1, lineStart + 1)
 					return
 				}
-				e.preventDefault()
-				const nextMarker = /^\d+\. $/.test(marker) ? `${parseInt(marker) + 1}. ` : marker
+				event.preventDefault()
+				const nextMarker = /^\d+\. $/.test(token) ? `${parseInt(token) + 1}. ` : token
 				const insert = `\n${indent}${nextMarker}`
 				apply(value.slice(0, selectionStart) + insert + value.slice(selectionStart), selectionStart + insert.length, selectionStart + insert.length)
 			}
 		}
 	}
 
-	const handlePaste = async (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
-		const items = e.clipboardData.items
+	const handlePaste = async (event: React.ClipboardEvent<HTMLTextAreaElement>) => {
+		const items = event.clipboardData.items
 		if (!items) return
 
 		const imageFiles: File[] = []
-		for (let i = 0; i < items.length; i++) {
-			const item = items[i]
+		for (let index = 0; index < items.length; index++) {
+			const item = items[index]
 			if (item.type.startsWith('image/')) {
 				const file = item.getAsFile()
 				if (file) imageFiles.push(file)
@@ -144,81 +142,68 @@ export function WriteEditor() {
 		}
 
 		if (imageFiles.length > 0) {
-			e.preventDefault()
+			event.preventDefault()
 			await insertImages(imageFiles)
 		}
 	}
 
 	const insertImages = async (files: File[]) => {
-		const ta = textareaRef.current
+		const textarea = textareaRef.current
 		const resultImages = await addFiles(files).catch(() => [])
-		if (!resultImages?.length || !ta) return
+		if (!resultImages?.length || !textarea) return
 		const markdowns = resultImages.map(item => (item.type === 'url' ? `![](${item.url})` : `![](local-image:${item.id})`)).join('\n')
-		const { selectionStart, selectionEnd, value } = ta
+		const { selectionStart, selectionEnd, value } = textarea
 		const prefix = value && !value.endsWith('\n') ? '\n' : ''
 		const text = prefix + markdowns + '\n'
 		apply(value.slice(0, selectionStart) + text + value.slice(selectionEnd), selectionStart + text.length, selectionStart + text.length)
 	}
 
-	const handleDrop = async (e: React.DragEvent<HTMLTextAreaElement>) => {
-		const files = Array.from(e.dataTransfer.files || []).filter(f => f.type.startsWith('image/'))
+	const handleDrop = async (event: React.DragEvent<HTMLTextAreaElement>) => {
+		const files = Array.from(event.dataTransfer.files || []).filter(file => file.type.startsWith('image/'))
 		if (!files.length) return
-		e.preventDefault()
+		event.preventDefault()
 		setDragging(false)
 		await insertImages(files)
 	}
 
 	return (
-		<motion.div
-			initial={{ opacity: 0, scale: 0.8 }}
-			animate={{ opacity: 1, scale: 1 }}
-			transition={{ delay: INIT_DELAY }}
-			className='bg-card flex min-h-[800px] w-[800px] flex-col rounded-[40px] border p-6 shadow'>
-			<div className='mb-3 flex gap-3'>
-				<input
-					type='text'
-					placeholder='标题'
-					className='bg-card flex-1 rounded-lg border px-3 py-2 text-sm'
-					value={form.title}
-					onChange={e => updateForm({ title: e.target.value })}
-				/>
+		<section className='x-paper'>
+			<div className='x-title-grid p-5'>
+				<input type='text' placeholder='标题' className='x-title-field' value={form.title} onChange={event => updateForm({ title: event.target.value })} />
 				<input
 					type='text'
 					placeholder='slug（xx-xx）'
-					className='bg-card w-[200px] rounded-lg border px-3 py-2 text-sm'
+					className='x-slug-field'
 					value={form.slug}
-					onChange={e => updateForm({ slug: e.target.value })}
+					onChange={event => updateForm({ slug: event.target.value })}
 				/>
 			</div>
 
-			<EditorToolbar onAction={handleAction} onTemplate={handleTemplate} words={words} savedAt={savedAt} />
+			<div className='x-paper-head'>
+				<EditorToolbar onAction={handleAction} onTemplate={handleTemplate} words={words} savedAt={savedAt} />
+			</div>
 
-			<div className='relative flex-1'>
+			<div className='x-paper-body'>
 				<textarea
 					ref={textareaRef}
 					placeholder='Markdown 内容'
-					className={`bg-card h-[600px] w-full resize-none rounded-xl border p-4 text-sm transition-shadow ${
-						dragging ? 'ring-brand/60 ring-2' : ''
-					}`}
+					className={`x-editor-textarea ${dragging ? 'is-dragging' : ''}`}
 					value={form.md}
-					onChange={e => updateForm({ md: e.target.value })}
+					onChange={event => updateForm({ md: event.target.value })}
 					onKeyDown={handleKeyDown}
 					onPaste={handlePaste}
-					onDragOver={e => {
-						if (Array.from(e.dataTransfer.items || []).some(i => i.kind === 'file')) {
-							e.preventDefault()
+					onDragOver={event => {
+						if (Array.from(event.dataTransfer.items || []).some(item => item.kind === 'file')) {
+							event.preventDefault()
 							setDragging(true)
 						}
 					}}
 					onDragLeave={() => setDragging(false)}
 					onDrop={handleDrop}
 				/>
-				{dragging && (
-					<div className='border-brand/60 bg-brand/5 text-brand-ink pointer-events-none absolute inset-0 grid place-items-center rounded-xl border-2 border-dashed text-sm'>
-						松开即可插入图片
-					</div>
-				)}
+
+				{dragging && <div className='x-editor-drop'>松开即可插入图片</div>}
 			</div>
-		</motion.div>
+		</section>
 	)
 }

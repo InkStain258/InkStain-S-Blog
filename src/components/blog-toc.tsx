@@ -2,7 +2,7 @@
 
 import clsx from 'clsx'
 import { motion } from 'motion/react'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, ChevronRight } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 
 type TocItem = {
@@ -44,31 +44,23 @@ export function BlogToc({ toc, delay = 0, activeId = '', progress = 0, resume, o
 	}, [activeId])
 
 	const head = (
-		<div className='mb-2 flex items-baseline justify-between gap-2'>
-			<h2 className='text-secondary font-medium'>目录</h2>
-			<span className='text-brand-ink text-[10.5px] tabular-nums opacity-80'>{percent}%</span>
+		<div className='x-toc-head'>
+			<h2 className='x-cabinet-label'>目录</h2>
+			<span className='x-toc-percent'>{percent}%</span>
 		</div>
 	)
 
 	if (toc.length === 0) {
 		return (
-			<motion.div
-				initial={{ opacity: 0, scale: 0.8 }}
-				animate={{ opacity: 1, scale: 1 }}
-				transition={{ delay }}
-				className='glass-2 w-full rounded-xl p-3 text-sm'>
+			<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }} className='x-toc-ink x-toc-ink--empty'>
 				{head}
-				<div className='text-secondary'>暂无</div>
+				<div className='x-toc-empty'>暂无</div>
 			</motion.div>
 		)
 	}
 
 	return (
-		<motion.div
-			initial={{ opacity: 0, scale: 0.8 }}
-			animate={{ opacity: 1, scale: 1 }}
-			transition={{ delay }}
-			className='glass-2 glass-gloss w-full rounded-xl p-3 text-sm'>
+		<motion.div initial={{ opacity: 0, scale: 0.8 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay }} className='x-toc-ink'>
 			{head}
 
 			{resume && resume.id !== activeId && (
@@ -78,19 +70,20 @@ export function BlogToc({ toc, delay = 0, activeId = '', progress = 0, resume, o
 						document.getElementById(resume.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 						onResume?.()
 					}}
-					className='text-secondary hover:border-brand/40 hover:text-brand-ink mb-2 flex w-full items-center gap-1.5 rounded-lg border border-dashed px-2 py-1 text-left text-[10.5px] transition-colors'>
+					className='x-resume-capsule mb-3 flex w-full items-center gap-2 px-3 py-2 text-left'>
 					<Bookmark className='h-3 w-3 shrink-0' />
 					<span className='truncate'>上次读到 · {resume.text}</span>
+					<ChevronRight className='x-resume-arrow h-3 w-3 shrink-0' />
 				</button>
 			)}
 
-			<div ref={listRef} className='scrollbar-none relative max-h-[300px] overflow-auto pr-1'>
+			<div ref={listRef} className='x-toc-scroll scrollbar-none relative max-h-[310px] overflow-auto'>
 				<div className='relative'>
 					{/* 轨道 */}
-					<div className='bg-border pointer-events-none absolute top-0 bottom-0 w-px' style={{ left: RAIL_LEFT }} />
+					<div className='x-toc-rail pointer-events-none absolute top-0 bottom-0' style={{ left: RAIL_LEFT }} />
 					{/* 已读进度 */}
 					<div
-						className='from-brand to-brand-secondary pointer-events-none absolute top-0 w-px bg-gradient-to-b'
+						className='x-toc-rail-progress pointer-events-none absolute top-0'
 						style={{ left: RAIL_LEFT, height: `${percent}%`, transition: 'height 150ms linear' }}
 					/>
 
@@ -105,18 +98,9 @@ export function BlogToc({ toc, delay = 0, activeId = '', progress = 0, resume, o
 									}}
 									href={`#${item.id}`}
 									aria-current={active ? 'location' : undefined}
-									className={clsx(
-										'relative block py-[3px] text-[12.5px] leading-snug transition-colors',
-										active ? 'text-brand-ink font-medium' : 'text-secondary hover:text-brand-ink'
-									)}
+									className={clsx('x-toc-item relative block leading-snug', active && 'is-active')}
 									style={{ paddingLeft: 14 + (item.level - 1) * 8 }}>
-									<span
-										className={clsx(
-											'absolute top-[0.68em] h-1.5 w-1.5 rounded-full transition-all',
-											active ? 'bg-brand scale-125' : 'bg-secondary/35'
-										)}
-										style={{ left: RAIL_LEFT - 3 }}
-									/>
+									<span className={clsx('x-toc-node absolute transition-all', active && 'is-active')} style={{ left: RAIL_LEFT - 3 }} />
 									{item.text}
 								</a>
 							)
@@ -125,7 +109,7 @@ export function BlogToc({ toc, delay = 0, activeId = '', progress = 0, resume, o
 				</div>
 			</div>
 
-			<div className='border-border/60 text-secondary mt-2 flex items-center justify-between border-t pt-2 text-[10.5px]'>
+			<div className='x-toc-foot'>
 				<span className='tabular-nums'>{activeIndex >= 0 ? `第 ${activeIndex + 1} / ${toc.length} 节` : `共 ${toc.length} 节`}</span>
 				<span className='opacity-60'>点击跳转</span>
 			</div>

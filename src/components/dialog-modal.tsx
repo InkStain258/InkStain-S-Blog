@@ -78,19 +78,21 @@ export function DialogModal({ open, onClose, children, className, disableCloseOn
 		<AnimatePresence>
 			{open && (
 				<motion.div
-					initial={{ opacity: 0 }}
-					animate={{ opacity: 1 }}
-					exit={{ opacity: 0 }}
-					className={'modal-veil fixed inset-0 z-50 flex items-center justify-center p-4'}
+					initial={{ opacity: 0, scale: 1.01 }}
+					animate={{ opacity: 1, scale: 1 }}
+					exit={{ opacity: 0, scale: 1.01 }}
+					transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+					className={'modal-veil modal-veil--liquid fixed inset-0 z-50 flex items-center justify-center p-4'}
 					onClick={disableCloseOnOverlay ? undefined : onClose}>
 					<motion.div
 						ref={dialogRef}
 						role='dialog'
 						aria-modal='true'
-						initial={{ opacity: 0, scale: 0.8, y: 20 }}
-						animate={{ opacity: 1, scale: 1, y: 0 }}
-						exit={{ opacity: 0, scale: 0.8, y: 20 }}
-						className={cn('static', className)}
+						initial={{ opacity: 0, scale: 0.96, y: 18, filter: 'blur(7px)' }}
+						animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
+						exit={{ opacity: 0, scale: 0.97, y: 12, filter: 'blur(5px)' }}
+						transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+						className={cn('ink-dialog x-dialog static', className)}
 						onClick={e => e.stopPropagation()}
 						onKeyDown={event => {
 							if (event.key !== 'Tab') return
