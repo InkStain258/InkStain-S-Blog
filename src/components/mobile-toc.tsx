@@ -109,10 +109,7 @@ export default function MobileToc({ toc, activeId = '', progress = 0, resume, on
 						</div>
 
 						<div className='bg-border/60 relative mb-3 h-[2px] w-full shrink-0 overflow-hidden rounded-full'>
-							<div
-								className='from-brand to-brand-secondary h-full bg-gradient-to-r'
-								style={{ width: `${percent}%`, transition: 'width 150ms linear' }}
-							/>
+							<div className='from-brand to-brand-secondary h-full bg-gradient-to-r' style={{ width: `${percent}%`, transition: 'width 150ms linear' }} />
 						</div>
 
 						{resume && resume.id !== activeId && (
@@ -165,7 +162,7 @@ export default function MobileToc({ toc, activeId = '', progress = 0, resume, on
 				onClick={() => setOpen(true)}
 				aria-expanded={open}
 				aria-haspopup='dialog'
-				className='glass-2 text-secondary fixed bottom-6 left-5 z-40 flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[11.5px]'>
+				className='glass-2 text-secondary fixed bottom-[calc(5.75rem+env(safe-area-inset-bottom))] left-4 z-40 flex h-11 items-center gap-1.5 rounded-full px-3.5 text-[11.5px]'>
 				<List className='h-3.5 w-3.5' />
 				目录
 				<span className='text-brand-ink tabular-nums opacity-80'>{percent}%</span>

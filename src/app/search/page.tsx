@@ -1,20 +1,14 @@
 'use client'
 
-import { Suspense, useCallback, useEffect, useMemo, useState } from 'react'
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import dayjs from 'dayjs'
-import { ChevronLeft, Loader2, Search as SearchIcon } from 'lucide-react'
+import { Loader2, Search as SearchIcon } from 'lucide-react'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
+import { StateView } from '@/components/ui/state-view'
+import { Button } from '@/components/ui/button'
 
-/**
- * 独立搜索结果页。
- *
- * 弹窗适合「随手查一下」，但结果多了看不全、也没法分享或后退回来。
- * 这里把同一份 /api/search 的结果铺开成列表，URL 带 ?q=，可以收藏、可以粘给别人。
- *
- * 因为要读 useSearchParams，整页必须包在 Suspense 里（Next 16 的构建要求）。
- */
-// 服务端为了压体积，字段名都用单字母：s=slug t=title d=date c=category g=tags
 type Hit = {
 	s: string
 	t: string
@@ -27,101 +21,140 @@ type Hit = {
 
 function SearchInner() {
 	const router = useRouter()
-	const sp = useSearchParams()
-	const urlQ = sp.get('q') ?? ''
-	const [text, setText] = useState(urlQ)
+	const searchParams = useSearchParams()
+	const urlQuery = searchParams.get('q') ?? ''
+	const [text, setText] = useState(urlQuery)
 	const [hits, setHits] = useState<Hit[]>([])
 	const [total, setTotal] = useState(0)
-	const [loading, setLoading] = useState(false)
 	const [took, setTook] = useState<number | null>(null)
+	const [loading, setLoading] = useState(false)
+	const [error, setError] = useState<string | null>(null)
+	const requestRef = useRef(0)
 
-	useEffect(() => setText(urlQ), [urlQ])
+	useEffect(() => setText(urlQuery), [urlQuery])
 
-	const run = useCallback(async (q: string) => {
-		const query = q.trim()
+	const run = useCallback(async (queryText: string, signal?: AbortSignal) => {
+		const query = queryText.trim()
+		const requestId = ++requestRef.current
 		if (!query) {
 			setHits([])
 			setTotal(0)
 			setTook(null)
+			setError(null)
+			setLoading(false)
 			return
 		}
+
 		setLoading(true)
+		setError(null)
 		try {
-			const r = await fetch(`/api/search?q=${encodeURIComponent(query)}`)
-			const data = (await r.json()) as { hits?: Hit[]; total?: number; took?: number }
+			const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { signal })
+			if (!response.ok) throw new Error(`HTTP ${response.status}`)
+			const data = (await response.json()) as { hits?: Hit[]; total?: number; took?: number }
+			if (requestId !== requestRef.current) return
 			setHits(data.hits ?? [])
-			setTotal(data.total ?? (data.hits?.length || 0))
+			setTotal(data.total ?? data.hits?.length ?? 0)
 			setTook(typeof data.took === 'number' ? data.took : null)
-		} catch {
+		} catch (cause) {
+			if ((cause as Error)?.name === 'AbortError' || requestId !== requestRef.current) return
 			setHits([])
 			setTotal(0)
+			setTook(null)
+			setError('搜索服务暂时没有响应，请稍后重试。')
 		} finally {
-			setLoading(false)
+			if (requestId === requestRef.current) setLoading(false)
 		}
 	}, [])
 
 	useEffect(() => {
-		void run(urlQ)
-	}, [urlQ, run])
+		const controller = new AbortController()
+		void run(urlQuery, controller.signal)
+		return () => controller.abort()
+	}, [urlQuery, run])
 
-	const submit = (e: React.FormEvent) => {
-		e.preventDefault()
-		const q = text.trim()
-		if (q) router.push(`/search?q=${encodeURIComponent(q)}`)
+	const submit = (event: React.FormEvent) => {
+		event.preventDefault()
+		const query = text.trim()
+		if (!query) {
+			router.push('/search')
+			return
+		}
+		if (query === urlQuery.trim()) {
+			void run(query)
+			return
+		}
+		router.push(`/search?q=${encodeURIComponent(query)}`)
 	}
 
 	const meta = useMemo(() => {
-		if (!urlQ.trim()) return ''
+		if (!urlQuery.trim()) return '等待输入'
 		if (loading) return '检索中…'
+		if (error) return '请求失败'
 		const parts = [`${total} 条结果`]
 		if (took !== null) parts.push(`${took} ms`)
 		return parts.join(' · ')
-	}, [urlQ, loading, total, took])
+	}, [urlQuery, loading, error, total, took])
+
+	const hasQuery = Boolean(urlQuery.trim())
 
 	return (
-		<div className='mx-auto w-full max-w-[1460px] px-6 pt-24 pb-24 max-sm:px-4 lg:pl-[330px]'>
-			<div className='max-w-[820px]'>
-				<Link href='/blog' className='text-secondary hover:text-brand-ink inline-flex items-center gap-1.5 text-xs transition-colors'>
-					<ChevronLeft className='h-3.5 w-3.5' />
-					返回博客
-				</Link>
+		<PageShell width='reading'>
+			<PageHeader
+				back={{ href: '/blog', label: '返回博客' }}
+				eyebrow='Search'
+				title='搜索'
+				description='标题、标签、摘要与正文一起检索；也可以按 ⌘ / Ctrl + K 随时唤起。'
+				count={meta}
+			/>
 
-				<div className='mt-4 flex items-end justify-between gap-4'>
-					<div>
-						<div className='text-brand-ink mb-1.5 text-[10.5px] tracking-[0.3em] uppercase'>Search</div>
-						<h1 className='text-[32px] leading-tight font-semibold'>搜索</h1>
+			<form onSubmit={submit} role='search' className='glass-1 mt-6 flex items-center gap-2 rounded-2xl px-4 py-2.5'>
+				<SearchIcon className='text-secondary h-4 w-4 shrink-0' />
+				<input
+					autoFocus
+					value={text}
+					onChange={event => setText(event.target.value)}
+					placeholder='搜标题、标签、摘要或正文…'
+					aria-label='搜索关键词'
+					className='placeholder:text-secondary/70 min-w-0 flex-1 bg-transparent text-[14px] outline-none'
+				/>
+				{loading ? <Loader2 className='text-secondary h-4 w-4 animate-spin' aria-label='检索中' /> : null}
+				<Button type='submit' variant='secondary' size='sm'>
+					搜索
+				</Button>
+			</form>
+
+			<div className='mt-6 space-y-2.5' aria-live='polite'>
+				{loading &&
+					Array.from({ length: 3 }, (_, index) => (
+						<div key={index} className='glass-1 rounded-xl px-4 py-4' aria-hidden>
+							<div className='skeleton-bar h-3 w-28' />
+							<div className='skeleton-bar mt-3 h-5 w-2/3' />
+							<div className='skeleton-bar mt-3 h-3 w-full' />
+						</div>
+					))}
+
+				{!loading && error && (
+					<div className='glass-1 rounded-2xl'>
+						<StateView kind='error' title='搜索暂时不可用' hint={error} action='重新搜索' onAction={() => void run(urlQuery)} />
 					</div>
-					<div className='text-secondary text-[11.5px] tabular-nums'>{meta}</div>
-				</div>
+				)}
 
-				<form onSubmit={submit} className='glass-1 mt-6 flex items-center gap-2 rounded-2xl px-4 py-2.5'>
-					<SearchIcon className='text-secondary h-4 w-4 shrink-0' />
-					<input
-						autoFocus
-						value={text}
-						onChange={e => setText(e.target.value)}
-						placeholder='搜标题、标签、摘要或正文…'
-						aria-label='搜索关键词'
-						className='placeholder:text-secondary/70 min-w-0 flex-1 bg-transparent text-[14px] outline-none'
-					/>
-					{loading ? <Loader2 className='text-secondary h-4 w-4 animate-spin' /> : null}
-					<button type='submit' className='bg-brand/15 text-brand-ink hover:bg-brand/25 rounded-lg px-3 py-1.5 text-[11.5px] transition-colors'>
-						搜索
-					</button>
-				</form>
+				{!loading && !error && hasQuery && hits.length === 0 && (
+					<StateView kind='empty' title={`没有找到「${urlQuery}」`} hint='换个更短的词试试，或只保留两三个关键字。' action='去归档翻翻' href='/archive' />
+				)}
 
-				<div className='mt-6 space-y-2.5'>
-					{hits.map(hit => (
-						<Link
-							key={hit.s}
-							href={`/blog/${hit.s}`}
-							className='glass-1 hover:border-brand/40 group block rounded-xl px-4 py-3.5 transition-colors'>
+				{!loading && !error && !hasQuery && <StateView kind='empty' title='输入关键词开始搜索' hint='支持标题、标签、分类、摘要和正文；结果会按相关度排序。' />}
+
+				{!loading &&
+					!error &&
+					hits.map(hit => (
+						<Link key={hit.s} href={`/blog/${hit.s}`} className='glass-1 hover:border-brand/40 group block rounded-xl px-4 py-3.5 transition-colors'>
 							<div className='text-secondary flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11px]'>
 								<span className='handwriting tabular-nums'>{dayjs(hit.d).format('YYYY-MM-DD')}</span>
 								{hit.c ? <span className='text-brand-ink/80'>{hit.c}</span> : null}
-								{(hit.g || []).slice(0, 3).map(t => (
-									<span key={t} className='text-secondary/80'>
-										#{t}
+								{(hit.g || []).slice(0, 3).map(tag => (
+									<span key={tag} className='text-secondary/80'>
+										#{tag}
 									</span>
 								))}
 							</div>
@@ -129,24 +162,21 @@ function SearchInner() {
 							{hit.snippet ? <p className='text-secondary mt-1 line-clamp-2 text-[12.5px] leading-relaxed'>{hit.snippet}</p> : null}
 						</Link>
 					))}
-
-					{!loading && urlQ.trim() && hits.length === 0 ? (
-						<div className='text-secondary py-16 text-center text-sm'>
-							没有找到「{urlQ}」
-							<div className='mt-2 text-[11.5px]'>换个更短的词试试，比如只搜两个字的主题</div>
-						</div>
-					) : null}
-
-					{!urlQ.trim() ? <div className='text-secondary py-16 text-center text-sm'>输入关键词开始搜索 · 也可以在任意页按 ⌘K</div> : null}
-				</div>
 			</div>
-		</div>
+		</PageShell>
 	)
 }
 
 export default function SearchPage() {
 	return (
-		<Suspense fallback={<div className='text-secondary py-32 text-center text-sm'>加载中…</div>}>
+		<Suspense
+			fallback={
+				<PageShell width='reading'>
+					<div className='glass-1 rounded-2xl'>
+						<StateView kind='loading' title='正在准备搜索…' />
+					</div>
+				</PageShell>
+			}>
 			<SearchInner />
 		</Suspense>
 	)

@@ -24,6 +24,9 @@ import { Check } from 'lucide-react'
 import { BlogCoverHoverPreview, useBlogCoverHover } from './components/blog-cover-hover'
 import { CategoryModal } from './components/category-modal'
 import { pathsFromTree } from '@/lib/categories'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
+import { StateView } from '@/components/ui/state-view'
+import { Button } from '@/components/ui/button'
 
 type DisplayMode = 'day' | 'week' | 'month' | 'year' | 'category'
 
@@ -235,7 +238,10 @@ export default function BlogPage() {
 				if (item.slug !== slug) return item
 				const nextCategory = (category || '').trim()
 				if (!nextCategory) return { ...item, category: undefined, categoryPath: undefined }
-				const path = nextCategory.split('/').map(x => x.trim()).filter(Boolean)
+				const path = nextCategory
+					.split('/')
+					.map(x => x.trim())
+					.filter(Boolean)
 				return { ...item, category: path[path.length - 1], categoryPath: path.length > 1 ? path : undefined }
 			})
 		)
@@ -338,7 +344,8 @@ export default function BlogPage() {
 		<>
 			<input
 				ref={keyInputRef}
-				type='file' aria-label='选择文件'
+				type='file'
+				aria-label='选择文件'
 				accept='.pem'
 				className='hidden'
 				onChange={async e => {
@@ -348,25 +355,28 @@ export default function BlogPage() {
 				}}
 			/>
 
-			<div className='flex flex-col items-center justify-center gap-6 px-6 pt-24 max-sm:pt-24'>
+			<PageShell width='standard' className='flex flex-col items-center gap-6'>
 				{/* 页头：原来这一页没有 h1，读屏与搜索引擎都拿不到标题 */}
-				<header className='ink-fade-up w-full max-w-[840px]'>
-					<div className='border-border/60 flex items-center justify-between border-b pb-3'>
-						<span className='text-brand-ink text-[10.5px] tracking-[0.3em] uppercase'>Archive</span>
-						<span className='text-secondary text-[10.5px] tabular-nums opacity-55'>{loading ? '…' : `${items.length} 篇`}</span>
-					</div>
-					<h1 className='mt-5 text-[27px] leading-[1.3] font-semibold tracking-[-0.015em] max-sm:text-[23px]'>全部文章</h1>
-					<p className='text-secondary mt-2 max-w-[520px] text-[12.5px] leading-[1.9] opacity-80'>
-						一锅出，大杂烩，尽情地享受吧
-					</p>
-				</header>
+				<PageHeader
+					eyebrow='Archive'
+					title='全部文章'
+					description='一锅出，大杂烩，尽情地享受吧'
+					count={loading ? '…' : `${items.length} 篇`}
+					actions={
+						!editMode && !hideEditButton ? (
+							<Button variant='secondary' onClick={toggleEditMode}>
+								编辑
+							</Button>
+						) : undefined
+					}
+				/>
 
 				{/* 入口：分类 / 标签 / 系列 / 归档 */}
 				<motion.div
 					initial={{ opacity: 0, y: -6 }}
 					animate={{ opacity: 1, y: 0 }}
 					transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-					className='text-secondary flex items-center gap-1 text-[11.5px] max-sm:hidden'>
+					className='text-secondary flex items-center gap-1 text-[11.5px]'>
 					{[
 						{ href: '/series', label: '系列' },
 						{ href: '/archive', label: '归档' },
@@ -386,7 +396,7 @@ export default function BlogPage() {
 					<motion.div
 						initial={{ opacity: 0, scale: 0.6 }}
 						animate={{ opacity: 1, scale: 1 }}
-						className='card btn-rounded relative mx-auto flex items-center gap-1 p-1 max-sm:hidden'>
+						className='card btn-rounded relative mx-auto flex max-w-full items-center gap-1 overflow-x-auto p-1'>
 						{[
 							{ value: 'day', label: '日' },
 							{ value: 'week', label: '周' },
@@ -396,12 +406,10 @@ export default function BlogPage() {
 						].map(option => (
 							<motion.button
 								key={option.value}
-								whileHover={{ scale: 1.05 }}
-								whileTap={{ scale: 0.95 }}
 								onClick={() => setDisplayMode(option.value as DisplayMode)}
 								className={cn(
-									'btn-rounded px-3 py-1.5 text-xs font-medium transition-all',
-									displayMode === option.value ? 'bg-brand text-white elev-1' : 'text-secondary hover:text-brand-ink hover:bg-white/60'
+									'btn-rounded shrink-0 px-3 py-1.5 text-xs font-medium transition-all',
+									displayMode === option.value ? 'bg-brand elev-1 text-white' : 'text-secondary hover:text-brand-ink hover:bg-brand/8'
 								)}>
 								{option.label}
 							</motion.button>
@@ -424,100 +432,95 @@ export default function BlogPage() {
 					return (
 						<Fragment key={groupKey}>
 							{showRoot && (
-								<div className='mt-2 w-full max-w-[840px]'>
+								<div className='mt-2 w-full'>
 									<h2 className='text-[17px] font-semibold tracking-tight'>{rootName}</h2>
 									<div className='text-secondary mt-1 text-[11.5px] tabular-nums'>
 										{stat?.count ?? group.items.length} 篇 · {stat?.subs ?? 1} 个分类
 									</div>
 								</div>
 							)}
-						<motion.div
-							onMouseLeave={cancelCoverPreview}
-							initial={{ opacity: 0, scale: 0.95 }}
-							whileInView={{ opacity: 1, scale: 1 }}
-							transition={{ delay: INIT_DELAY / 2 }}
-							className='card card-content relative w-full max-w-[840px] space-y-6'>
-							<div className='mb-3 flex items-center justify-between gap-3'>
-								<div className='flex items-center gap-3'>
-									<div className='text-[13.5px] font-medium tracking-[0.01em]'>{subName}</div>
-									<div className='h-2 w-2 rounded-full bg-[#D9D9D9]'></div>
-									<div className='text-secondary text-sm'>{group.items.length} 篇文章</div>
+							<motion.div
+								onMouseLeave={cancelCoverPreview}
+								initial={{ opacity: 0, scale: 0.95 }}
+								whileInView={{ opacity: 1, scale: 1 }}
+								transition={{ delay: INIT_DELAY / 2 }}
+								className='card card-content relative w-full space-y-6'>
+								<div className='mb-3 flex items-center justify-between gap-3'>
+									<div className='flex items-center gap-3'>
+										<div className='text-[13.5px] font-medium tracking-[0.01em]'>{subName}</div>
+										<div className='h-2 w-2 rounded-full bg-[#D9D9D9]'></div>
+										<div className='text-secondary text-sm'>{group.items.length} 篇文章</div>
+									</div>
+									{editMode &&
+										(() => {
+											const groupAllSelected = group.items.every(item => selectedSlugs.has(item.slug))
+											return (
+												<motion.button
+													whileHover={{ scale: 1.05 }}
+													whileTap={{ scale: 0.95 }}
+													onClick={() => handleSelectGroup(groupKey)}
+													className={cn(
+														'rounded-lg border px-3 py-1 text-xs transition-colors',
+														groupAllSelected
+															? 'border-brand/40 bg-brand/10 text-brand-ink hover:bg-brand/20'
+															: 'text-secondary hover:border-brand/40 hover:text-brand-ink border-transparent bg-white/60 hover:bg-white/80'
+													)}>
+													{groupAllSelected ? '取消全选' : '全选该分组'}
+												</motion.button>
+											)
+										})()}
 								</div>
-								{editMode &&
-									(() => {
-										const groupAllSelected = group.items.every(item => selectedSlugs.has(item.slug))
+								<div className='space-y-2'>
+									{group.items.map(it => {
+										const hasRead = isRead(it.slug)
+										const isSelected = selectedSlugs.has(it.slug)
+										const words = (it as { words?: number }).words || 0
+										const minutes = Math.max(1, Math.ceil(words / 400))
 										return (
-											<motion.button
-												whileHover={{ scale: 1.05 }}
-												whileTap={{ scale: 0.95 }}
-												onClick={() => handleSelectGroup(groupKey)}
+											<Link
+												onMouseEnter={() => onCoverLinkMouseEnter(it.cover)}
+												onMouseLeave={cancelCoverPreview}
+												href={`/blog/${it.slug}`}
+												key={it.slug}
+												onClick={event => handleItemClick(event, it.slug)}
 												className={cn(
-													'rounded-lg border px-3 py-1 text-xs transition-colors',
-													groupAllSelected
-														? 'border-brand/40 bg-brand/10 text-brand-ink hover:bg-brand/20'
-														: 'text-secondary hover:border-brand/40 hover:text-brand-ink border-transparent bg-white/60 hover:bg-white/80'
+													'group glass-1 relative block rounded-xl px-4 py-3.5 transition-all',
+													editMode ? cn('border', isSelected ? 'border-brand/60 bg-brand/5' : 'hover:border-brand/40') : 'hover:border-brand/40'
 												)}>
-												{groupAllSelected ? '取消全选' : '全选该分组'}
-											</motion.button>
+												<div className='flex items-center gap-2'>
+													{editMode && (
+														<span
+															className={cn(
+																'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold',
+																isSelected ? 'border-brand bg-brand text-white' : 'border-[#D9D9D9] text-transparent'
+															)}>
+															<Check />
+														</span>
+													)}
+													<span className='handwriting text-secondary text-[11.5px] tracking-wide tabular-nums'>{dayjs(it.date).format('MM-DD')}</span>
+													{hasRead && <span className='text-secondary/60 text-[10.5px]'>已读</span>}
+												</div>
+
+												<div className='group-hover:text-brand-ink mt-1.5 text-[17px] leading-snug font-semibold tracking-tight transition-colors'>
+													{it.title || it.slug}
+												</div>
+
+												{it.summary && <p className='text-secondary mt-1.5 line-clamp-2 text-[13px] leading-relaxed'>{plainInline(it.summary)}</p>}
+
+												<div className='text-secondary mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]'>
+													{words > 0 && <span className='tabular-nums'>{words.toLocaleString('zh-CN')} 字</span>}
+													{words > 0 && <span className='tabular-nums'>约 {minutes} 分钟</span>}
+													{(it.tags || []).map(t => (
+														<span key={t} className='text-brand-ink/60'>
+															#{t}
+														</span>
+													))}
+												</div>
+											</Link>
 										)
-									})()}
-							</div>
-							<div className='space-y-2'>
-								{group.items.map(it => {
-									const hasRead = isRead(it.slug)
-									const isSelected = selectedSlugs.has(it.slug)
-									const words = (it as { words?: number }).words || 0
-									const minutes = Math.max(1, Math.ceil(words / 400))
-									return (
-										<Link
-											onMouseEnter={() => onCoverLinkMouseEnter(it.cover)}
-											onMouseLeave={cancelCoverPreview}
-											href={`/blog/${it.slug}`}
-											key={it.slug}
-											onClick={event => handleItemClick(event, it.slug)}
-											className={cn(
-												'group glass-1 relative block rounded-xl px-4 py-3.5 transition-all',
-												editMode
-													? cn('border', isSelected ? 'border-brand/60 bg-brand/5' : 'hover:border-brand/40')
-													: 'hover:border-brand/40'
-											)}>
-											<div className='flex items-center gap-2'>
-												{editMode && (
-													<span
-														className={cn(
-															'flex h-4 w-4 shrink-0 items-center justify-center rounded-full border text-[10px] font-semibold',
-															isSelected ? 'border-brand bg-brand text-white' : 'border-[#D9D9D9] text-transparent'
-														)}>
-														<Check />
-													</span>
-												)}
-												<span className='handwriting text-secondary text-[11.5px] tracking-wide tabular-nums'>
-													{dayjs(it.date).format('MM-DD')}
-												</span>
-												{hasRead && <span className='text-secondary/60 text-[10.5px]'>已读</span>}
-											</div>
-
-											<div className='mt-1.5 text-[17px] leading-snug font-semibold tracking-tight transition-colors group-hover:text-brand-ink'>
-												{it.title || it.slug}
-											</div>
-
-											{it.summary && (
-												<p className='text-secondary mt-1.5 line-clamp-2 text-[13px] leading-relaxed'>{plainInline(it.summary)}</p>
-											)}
-
-											<div className='text-secondary mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11.5px]'>
-												{words > 0 && <span className='tabular-nums'>{words.toLocaleString('zh-CN')} 字</span>}
-												{words > 0 && <span className='tabular-nums'>约 {minutes} 分钟</span>}
-												{(it.tags || []).map(t => (
-													<span key={t} className='text-brand-ink/60'>
-														#{t}
-													</span>
-												))}
-											</div>
-										</Link>
-									)
-								})}							</div>
-						</motion.div>
+									})}{' '}
+								</div>
+							</motion.div>
 						</Fragment>
 					)
 				})}
@@ -536,83 +539,49 @@ export default function BlogPage() {
 						</motion.a>
 					</div>
 				)}
-			</div>
 
-			<div className='pt-12'>
-				{!loading && items.length === 0 && <div className='text-secondary py-6 text-center text-sm'>暂无文章</div>}
-				{loading && <div className='text-secondary py-6 text-center text-sm'>加载中...</div>}
-			</div>
+				<div className='pt-8'>
+					{!loading && items.length === 0 && <StateView kind='empty' title='暂无文章' hint='可能文章被隐藏，或索引还没生成。' />}
+					{loading && <StateView kind='loading' title='加载文章索引…' />}
+				</div>
 
-			<motion.div
-				initial={{ opacity: 0, scale: 0.6 }}
-				animate={{ opacity: 1, scale: 1 }}
-				className='absolute top-4 right-6 flex items-center gap-3 max-sm:hidden'>
-				{editMode ? (
-					<>
+				{editMode && (
+					<div className='bg-card border-backdrop elev-3 fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-wrap items-center justify-center gap-2 rounded-2xl border p-3 backdrop-blur-md sm:bottom-4'>
 						{enableCategories && (
-							<motion.button
-								whileHover={{ scale: 1.05 }}
-								whileTap={{ scale: 0.95 }}
-								onClick={() => setCategoryModalOpen(true)}
-								disabled={saving}
-								className='rounded-xl border bg-white/60 px-4 py-2 text-sm transition-colors hover:bg-white/80'>
+							<Button variant='secondary' size='sm' onClick={() => setCategoryModalOpen(true)} disabled={saving}>
 								分类
-							</motion.button>
+							</Button>
 						)}
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleCancel}
-							disabled={saving}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm'>
+						<Button variant='ghost' size='sm' onClick={handleCancel} disabled={saving}>
 							取消
-						</motion.button>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={selectedCount === editableItems.length ? handleDeselectAll : handleSelectAll}
-							className='rounded-xl border bg-white/60 px-4 py-2 text-sm transition-colors hover:bg-white/80'>
+						</Button>
+						<Button variant='secondary' size='sm' onClick={selectedCount === editableItems.length ? handleDeselectAll : handleSelectAll}>
 							{selectedCount === editableItems.length ? '取消全选' : '全选'}
-						</motion.button>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleDeleteSelected}
-							disabled={selectedCount === 0}
-							className='rounded-xl border border-red-200 bg-red-50 px-4 py-2 text-sm text-red-600 transition-colors disabled:opacity-60'>
-							删除(已选:{selectedCount}篇)
-						</motion.button>
-						<motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={handleSaveClick} disabled={saving} className='brand-btn px-6'>
+						</Button>
+						<Button variant='danger' size='sm' onClick={handleDeleteSelected} disabled={selectedCount === 0}>
+							删除({selectedCount})
+						</Button>
+						<Button variant='primary' size='sm' onClick={handleSaveClick} disabled={saving}>
 							{saving ? '保存中...' : buttonText}
-						</motion.button>
-					</>
-				) : (
-					!hideEditButton && (
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={toggleEditMode}
-							className='bg-card rounded-xl border px-6 py-2 text-sm backdrop-blur-sm transition-colors hover:bg-white/80'>
-							编辑
-						</motion.button>
-					)
+						</Button>
+					</div>
 				)}
-			</motion.div>
 
-			<BlogCoverHoverPreview preview={hoverCoverPreview} position={mousePosition} />
+				<BlogCoverHoverPreview preview={hoverCoverPreview} position={mousePosition} />
 
-			<CategoryModal
-				open={categoryModalOpen}
-				onClose={() => setCategoryModalOpen(false)}
-				categoryList={categoryList}
-				newCategory={newCategory}
-				onNewCategoryChange={setNewCategory}
-				onAddCategory={handleAddCategory}
-				onRemoveCategory={handleRemoveCategory}
-				onReorderCategories={handleReorderCategories}
-				editableItems={editableItems}
-				onAssignCategory={handleAssignCategory}
-			/>
+				<CategoryModal
+					open={categoryModalOpen}
+					onClose={() => setCategoryModalOpen(false)}
+					categoryList={categoryList}
+					newCategory={newCategory}
+					onNewCategoryChange={setNewCategory}
+					onAddCategory={handleAddCategory}
+					onRemoveCategory={handleRemoveCategory}
+					onReorderCategories={handleReorderCategories}
+					editableItems={editableItems}
+					onAssignCategory={handleAssignCategory}
+				/>
+			</PageShell>
 		</>
 	)
 }

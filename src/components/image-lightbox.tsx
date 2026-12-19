@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Minus, Plus, RotateCcw, X } from 'lucide-react'
 
 const MIN_SCALE = 1
@@ -16,24 +16,42 @@ export default function ImageLightbox() {
 	const [scale, setScale] = useState(1)
 	const [offset, setOffset] = useState({ x: 0, y: 0 })
 	const dragRef = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null)
+	const triggerRef = useRef<HTMLElement | null>(null)
+	const lightboxRef = useRef<HTMLDivElement>(null)
+	const imageRef = useRef<HTMLImageElement>(null)
+	const pointerState = useRef<{ id: number; x: number; y: number } | null>(null)
+	const pointers = useRef(new Map<number, { x: number; y: number }>())
+	const pinchState = useRef<{ distance: number; scale: number } | null>(null)
 
-	const reset = () => {
+	const reset = useCallback(() => {
 		setScale(1)
 		setOffset({ x: 0, y: 0 })
-	}
+	}, [])
 
-	const close = () => {
+	const getGallery = useCallback(() => {
+		return [...document.querySelectorAll<HTMLImageElement>('.prose img')].filter(i => i.naturalWidth >= 120)
+	}, [])
+
+	const goToImage = useCallback(
+		(target: HTMLImageElement) => {
+			setSrc(target.currentSrc || target.src)
+			reset()
+		},
+		[reset]
+	)
+
+	const close = useCallback(() => {
 		setSrc(null)
 		reset()
-	}
+	}, [])
 
-	const zoomBy = (factor: number) => {
+	const zoomBy = useCallback((factor: number) => {
 		setScale(s => {
 			const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s * factor))
 			if (next === 1) setOffset({ x: 0, y: 0 })
 			return next
 		})
-	}
+	}, [])
 
 	useEffect(() => {
 		const onClick = (e: MouseEvent) => {
@@ -44,6 +62,7 @@ export default function ImageLightbox() {
 			// 内容图才放大，图标/表情/加载失败图跳过
 			if (img.naturalWidth < 120) return
 			e.preventDefault()
+			triggerRef.current = target
 			setSrc(img.currentSrc || img.src)
 		}
 		document.addEventListener('click', onClick)
@@ -53,10 +72,19 @@ export default function ImageLightbox() {
 	useEffect(() => {
 		if (!src) return
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape') close()
-			else if (e.key === '+' || e.key === '=') zoomBy(1.25)
-			else if (e.key === '-' || e.key === '_') zoomBy(0.8)
-			else if (e.key === '0') reset()
+			if (e.key === 'Escape') {
+				e.preventDefault()
+				close()
+			} else if (e.key === '+' || e.key === '=') {
+				e.preventDefault()
+				zoomBy(1.25)
+			} else if (e.key === '-' || e.key === '_') {
+				e.preventDefault()
+				zoomBy(0.8)
+			} else if (e.key === '0') {
+				e.preventDefault()
+				reset()
+			}
 		}
 		const prevOverflow = document.body.style.overflow
 		document.body.style.overflow = 'hidden'
@@ -65,7 +93,7 @@ export default function ImageLightbox() {
 			document.body.style.overflow = prevOverflow
 			window.removeEventListener('keydown', onKey)
 		}
-	}, [src])
+	}, [close, reset, src, zoomBy])
 
 	// ← / → 在同篇文章的正文图之间切换（跳过小图标与加载失败的图）
 	useEffect(() => {
@@ -85,8 +113,8 @@ export default function ImageLightbox() {
 			return imgs[(cur + dir + imgs.length) % imgs.length]
 		}
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key !== 'ChevronLeft' && e.key !== 'ChevronRight') return
-			const target = step(e.key === 'ChevronRight' ? 1 : -1)
+			if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+			const target = step(e.key === 'ArrowRight' ? 1 : -1)
 			if (!target) return
 			e.preventDefault()
 			setSrc(target.currentSrc || target.src)
@@ -94,6 +122,16 @@ export default function ImageLightbox() {
 		}
 		window.addEventListener('keydown', onKey)
 		return () => window.removeEventListener('keydown', onKey)
+	}, [reset, src])
+
+	useEffect(() => {
+		if (!src) return
+		const previous = document.activeElement as HTMLElement | null
+		const focusable = lightboxRef.current?.querySelector<HTMLElement>('[data-autofocus]')
+		focusable?.focus({ preventScroll: true })
+		return () => {
+			;(triggerRef.current || previous)?.focus?.({ preventScroll: true })
+		}
 	}, [src])
 
 	// 缩放时用 wheel 需要 passive: false 才能阻止页面滚动
@@ -101,13 +139,29 @@ export default function ImageLightbox() {
 		if (!src) return
 		const onWheel = (e: WheelEvent) => {
 			e.preventDefault()
-			zoomBy(e.deltaY < 0 ? 1.12 : 0.89)
+			const factor = e.deltaY < 0 ? 1.12 : 0.89
+			zoomBy(factor)
 		}
 		window.addEventListener('wheel', onWheel, { passive: false })
 		return () => window.removeEventListener('wheel', onWheel)
-	}, [src])
+	}, [src, zoomBy])
 
 	if (!src) return null
+
+	const changeImage = (dir: 1 | -1) => {
+		const gallery = getGallery()
+		const norm = (u: string) => {
+			try {
+				return new URL(u, location.href).pathname
+			} catch {
+				return u
+			}
+		}
+		const curIdx = gallery.findIndex(i => norm(i.currentSrc || i.src) === norm(src))
+		if (curIdx < 0) return
+		const target = gallery[(curIdx + dir + gallery.length) % gallery.length]
+		if (target) goToImage(target)
+	}
 
 	const dragging = !!dragRef.current
 
@@ -133,6 +187,24 @@ export default function ImageLightbox() {
 		<div
 			className='fixed inset-0 z-[9999] flex items-center justify-center overflow-hidden bg-black/85 p-6 backdrop-blur-md'
 			style={{ animation: 'lb-fade 220ms ease-out', cursor: dragging ? 'grabbing' : scale > 1 ? 'grab' : 'zoom-in' }}
+			role='dialog'
+			aria-modal='true'
+			aria-label='图片预览'
+			ref={lightboxRef}
+			onKeyDown={e => {
+				if (e.key !== 'Tab') return
+				const nodes = [...(lightboxRef.current?.querySelectorAll<HTMLElement>('button:not([disabled])') || [])]
+				if (!nodes.length) return
+				const first = nodes[0]
+				const last = nodes[nodes.length - 1]
+				if (!e.shiftKey && document.activeElement === last) {
+					e.preventDefault()
+					first.focus()
+				} else if (e.shiftKey && (document.activeElement === first || document.activeElement === lightboxRef.current)) {
+					e.preventDefault()
+					last.focus()
+				}
+			}}
 			onClick={close}
 			onPointerMove={e => {
 				const d = dragRef.current
@@ -147,9 +219,10 @@ export default function ImageLightbox() {
 			}}>
 			<img
 				src={src}
+				ref={imageRef}
 				alt=''
 				draggable={false}
-				className='elev-4 max-h-full max-w-full rounded-xl select-none'
+				className='elev-4 max-h-full max-w-full touch-pan-y rounded-xl select-none'
 				style={{
 					animation: 'lb-zoom 280ms cubic-bezier(0.2, 0.9, 0.3, 1)',
 					transform: `translate3d(${offset.x}px, ${offset.y}px, 0) scale(${scale})`,
@@ -162,14 +235,73 @@ export default function ImageLightbox() {
 					else setScale(2.2)
 				}}
 				onPointerDown={e => {
+					pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+					if (pointers.current.size === 2) {
+						const [a, b] = [...pointers.current.values()]
+						pinchState.current = { distance: Math.hypot(a.x - b.x, a.y - b.y), scale }
+						dragRef.current = null
+						return
+					}
+					if (pointers.current.size > 1) return
 					if (scale <= 1) return
 					e.stopPropagation()
 					dragRef.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y }
+					e.currentTarget.setPointerCapture(e.pointerId)
+				}}
+				onPointerMove={e => {
+					if (!pointers.current.has(e.pointerId)) return
+					pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
+
+					if (pointers.current.size === 2 && pinchState.current) {
+						const [a, b] = [...pointers.current.values()]
+						const distance = Math.hypot(a.x - b.x, a.y - b.y)
+						if (pinchState.current.distance > 0) {
+							const factor = distance / pinchState.current.distance
+							setScale(Math.min(MAX_SCALE, Math.max(MIN_SCALE, pinchState.current.scale * factor)))
+						}
+						return
+					}
+
+					const d = dragRef.current
+					if (!d) return
+					setOffset({ x: d.ox + (e.clientX - d.x), y: d.oy + (e.clientY - d.y) })
+				}}
+				onPointerUp={e => {
+					pointers.current.delete(e.pointerId)
+					if (pointers.current.size < 2) pinchState.current = null
+					if (!pointers.current.size) dragRef.current = null
+				}}
+				onPointerCancel={e => {
+					pointers.current.delete(e.pointerId)
+					pinchState.current = null
+					dragRef.current = null
+				}}
+				onTouchStart={e => {
+					if (pointers.current.size !== 1 || e.touches.length !== 1) return
+					const touch = e.touches[0]
+					pointerState.current = { id: touch.identifier, x: touch.clientX, y: touch.clientY }
+				}}
+				onTouchMove={e => {
+					const start = pointerState.current
+					if (!start || e.touches.length !== 1) return
+					const touch = Array.from(e.touches).find(t => t.identifier === start.id)
+					if (!touch) return
+					const dx = touch.clientX - start.x
+					const dy = touch.clientY - start.y
+					if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+						e.preventDefault()
+						pointerState.current = null
+						changeImage(dx < 0 ? 1 : -1)
+					}
+				}}
+				onTouchEnd={() => {
+					pointerState.current = null
 				}}
 			/>
 
 			<button
 				type='button'
+				data-autofocus
 				onClick={e => {
 					e.stopPropagation()
 					close()

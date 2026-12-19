@@ -18,11 +18,10 @@ export async function loadBlog(slug: string): Promise<LoadedBlog> {
 
 	// Load config.json
 	let config: BlogConfig = {}
-	let configRes = await fetch(`/blogs/${encodeURIComponent(slug)}/config.json`).catch(() => null)
-	if (!configRes || !configRes.ok) {
-		configRes = await fetch(`/blogs/${encodeURIComponent(slug)}/config.json`)
-	}
-	if (configRes.ok) {
+	const loadConfig = async () => fetch(`/blogs/${encodeURIComponent(slug)}/config.json`, { cache: 'no-store' }).catch(() => null)
+	let configRes = await loadConfig()
+	if (!configRes || !configRes.ok) configRes = await loadConfig()
+	if (configRes?.ok) {
 		try {
 			config = await configRes.json()
 		} catch {
@@ -31,12 +30,11 @@ export async function loadBlog(slug: string): Promise<LoadedBlog> {
 	}
 
 	// Load index.md
-	let mdRes = await fetch(`/blogs/${encodeURIComponent(slug)}/index.md`).catch(() => null)
-	if (!mdRes || !mdRes.ok) {
-		mdRes = await fetch(`/blogs/${encodeURIComponent(slug)}/index.md`)
-	}
-	if (!mdRes.ok) {
-		throw new Error('Blog not found')
+	const loadMarkdown = async () => fetch(`/blogs/${encodeURIComponent(slug)}/index.md`, { cache: 'no-store' }).catch(() => null)
+	let mdRes = await loadMarkdown()
+	if (!mdRes || !mdRes.ok) mdRes = await loadMarkdown()
+	if (!mdRes?.ok) {
+		throw new Error(mdRes?.status === 404 ? '文章不存在' : '文章加载失败，请稍后重试')
 	}
 	const markdown = await mdRes.text()
 

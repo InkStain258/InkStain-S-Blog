@@ -32,7 +32,7 @@ export default function RandomRoam() {
 	}
 
 	return (
-		<div className='fixed right-6 bottom-40 z-40 max-sm:right-4 max-sm:bottom-36'>
+		<div className='fixed right-6 bottom-[13.5rem] z-40 max-sm:right-4 max-sm:bottom-[13.5rem]'>
 			<button
 				type='button'
 				onClick={roam}
@@ -42,7 +42,7 @@ export default function RandomRoam() {
 				<span className={spinning ? 'spin-once inline-block' : 'inline-block'}>
 					<Dices className='text-brand-ink h-4.5 w-4.5' />
 				</span>
-				<span className='border-brand/20 bg-card pointer-events-none absolute right-full mr-2 hidden rounded-lg border px-2 py-1 text-[11px] whitespace-nowrap opacity-0 elev-2 transition-opacity group-hover:opacity-100 sm:block'>
+				<span className='border-brand/20 bg-card elev-2 pointer-events-none absolute right-full mr-2 hidden rounded-lg border px-2 py-1 text-[11px] whitespace-nowrap opacity-0 transition-opacity group-hover:opacity-100 sm:block'>
 					随机看一篇
 				</span>
 			</button>

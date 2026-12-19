@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react'
 import dayjs from 'dayjs'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { getSiteDateKey } from '@/lib/site-time'
 
 type Props = {
 	/** ISO 日期字符串数组（文章发布日期） */
@@ -20,21 +21,25 @@ const WEEK = ['一', '二', '三', '四', '五', '六', '日']
 export default function MonthCalendar({ dates, onPick }: Props) {
 	const published = useMemo(() => new Set(dates.map(d => dayjs(d).format('YYYY-MM-DD'))), [dates])
 
-	// 最近发文的月份，没有就退回当前月
+	// 最近发文的月份。数据没到时先保持同样的骨架，不把构建期/浏览器当前月写进 HTML。
 	const latestMonth = useMemo(() => {
-		if (!dates.length) return dayjs().format('YYYY-MM')
-		return dates.map(d => dayjs(d).format('YYYY-MM')).sort().at(-1) as string
+		if (!dates.length) return ''
+		return dates
+			.map(d => dayjs(d).format('YYYY-MM'))
+			.sort()
+			.at(-1) as string
 	}, [dates])
 
 	// 用「手动翻页」状态包一层：数据是 SWR 异步到的，items 一开始是空数组，
 	// 如果直接把 latestMonth 当 state 初始值，会永久锁在「当前月」这个空页上。
 	const [picked, setPicked] = useState<string | null>(null)
 	const month = picked ?? latestMonth
-	const cursor = dayjs(`${month}-01`)
-	const today = dayjs().format('YYYY-MM-DD')
+	const cursor = dayjs(month ? `${month}-01` : '1970-01-01')
+	const today = getSiteDateKey()
 
 	// 周一开头的日历格：前面补齐上月末、后面补齐下月初
 	const cells = useMemo(() => {
+		if (!month) return []
 		const start = cursor.startOf('month')
 		const lead = (start.day() + 6) % 7
 		const daysInMonth = cursor.daysInMonth()
@@ -52,7 +57,20 @@ export default function MonthCalendar({ dates, onPick }: Props) {
 			list.push({ day: d.format('YYYY-MM-DD'), inMonth: false, has: published.has(d.format('YYYY-MM-DD')) })
 		}
 		return list
-	}, [cursor, published])
+	}, [month, cursor, published])
+
+	if (!dates.length || !month) {
+		return (
+			<div className='glass-1 rounded-xl px-3 py-3' role='status' aria-label='发文日历加载中'>
+				<div className='skeleton-bar mx-auto h-4 w-28' />
+				<div className='mt-3 grid grid-cols-7 gap-1.5'>
+					{Array.from({ length: 35 }, (_, index) => (
+						<div key={index} className='skeleton-bar aspect-square rounded-md' />
+					))}
+				</div>
+			</div>
+		)
+	}
 
 	const countThisMonth = cells.filter(c => c.inMonth && c.has).length
 
@@ -88,8 +106,7 @@ export default function MonthCalendar({ dates, onPick }: Props) {
 			<div className='mt-1 grid grid-cols-7 gap-1'>
 				{cells.map(c => {
 					const isToday = c.day === today
-					const base =
-						'handwriting relative grid aspect-square place-items-center rounded-md text-[10.5px] transition-all'
+					const base = 'handwriting relative grid aspect-square place-items-center rounded-md text-[10.5px] transition-all'
 					const cls = !c.inMonth
 						? `${base} text-secondary/25`
 						: c.has

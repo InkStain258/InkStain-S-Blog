@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '@/lib/utils'
@@ -18,6 +18,8 @@ interface DialogModalProps {
 
 export function DialogModal({ open, onClose, children, className, disableCloseOnOverlay = false, lockScroll = true, closeOnEsc = true }: DialogModalProps) {
 	const [mounted, setMounted] = useState(false)
+	const dialogRef = useRef<HTMLDivElement>(null)
+	const previousFocusRef = useRef<HTMLElement | null>(null)
 
 	useEffect(() => {
 		setMounted(true)
@@ -45,6 +47,24 @@ export function DialogModal({ open, onClose, children, className, disableCloseOn
 		}
 	}, [closeOnEsc, onClose, open])
 
+	useEffect(() => {
+		if (!open) return
+		previousFocusRef.current = document.activeElement as HTMLElement | null
+		const timer = window.setTimeout(() => {
+			const root = dialogRef.current
+			if (!root) return
+			const firstField = root.querySelector<HTMLElement>(
+				'input:not([type="hidden"]):not([disabled]), textarea:not([disabled]), select:not([disabled]), [autofocus]'
+			)
+			const firstControl = root.querySelector<HTMLElement>('button:not([disabled]), a[href]')
+			;(firstField || firstControl)?.focus({ preventScroll: true })
+		}, 30)
+		return () => {
+			window.clearTimeout(timer)
+			previousFocusRef.current?.focus?.({ preventScroll: true })
+		}
+	}, [open])
+
 	if (!mounted) return null
 
 	return createPortal(
@@ -54,14 +74,35 @@ export function DialogModal({ open, onClose, children, className, disableCloseOn
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
-					className={'fixed inset-0 z-50 flex items-center justify-center bg-card p-4 backdrop-blur-xl'}
+					className={'bg-card fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl'}
 					onClick={disableCloseOnOverlay ? undefined : onClose}>
 					<motion.div
+						ref={dialogRef}
+						role='dialog'
+						aria-modal='true'
 						initial={{ opacity: 0, scale: 0.8, y: 20 }}
 						animate={{ opacity: 1, scale: 1, y: 0 }}
 						exit={{ opacity: 0, scale: 0.8, y: 20 }}
 						className={cn('static', className)}
-						onClick={e => e.stopPropagation()}>
+						onClick={e => e.stopPropagation()}
+						onKeyDown={event => {
+							if (event.key !== 'Tab') return
+							const controls = [
+								...(dialogRef.current?.querySelectorAll<HTMLElement>(
+									'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled])'
+								) ?? [])
+							]
+							if (!controls.length) return
+							const first = controls[0]
+							const last = controls[controls.length - 1]
+							if (!event.shiftKey && document.activeElement === last) {
+								event.preventDefault()
+								first.focus()
+							} else if (event.shiftKey && document.activeElement === first) {
+								event.preventDefault()
+								last.focus()
+							}
+						}}>
 						{children}
 					</motion.div>
 				</motion.div>

@@ -18,15 +18,16 @@ type Comment = {
 const ADMIN_KEY = 'inkstain:admin_key'
 
 function OwnerBadge() {
-	return (
-		<span className='bg-brand/12 text-brand-ink rounded-full px-1.5 py-[1px] text-[9.5px] font-medium tracking-wide'>博主</span>
-	)
+	return <span className='bg-brand/12 text-brand-ink rounded-full px-1.5 py-[1px] text-[9.5px] font-medium tracking-wide'>博主</span>
 }
 
 /** 匿名评论：不登录、不依赖 Gitalk，走 GitHub Issues 审核队列 */
 export default function ArticleComments({ slug }: { slug: string }) {
 	const [items, setItems] = useState<Comment[]>([])
 	const [loading, setLoading] = useState(true)
+	const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
+	const [configured, setConfigured] = useState(true)
+	const [reloadToken, setReloadToken] = useState(0)
 	const [name, setName] = useState('')
 	const [content, setContent] = useState('')
 	const [site, setSite] = useState('') // 蜜罐
@@ -37,20 +38,41 @@ export default function ArticleComments({ slug }: { slug: string }) {
 	const [replySending, setReplySending] = useState(false)
 	const [adminKey, setAdminKey] = useState('')
 	const tipTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+	const abortRef = useRef<AbortController | null>(null)
+
+	const loadComments = async () => {
+		setLoading(true)
+		setLoadState('loading')
+		try {
+			abortRef.current?.abort()
+			const ac = new AbortController()
+			abortRef.current = ac
+			const r = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`, { signal: ac.signal, cache: 'no-store' })
+			const d = await r.json()
+			if (!r.ok) throw new Error(d?.error || '读取失败')
+			setItems(Array.isArray(d?.items) ? d.items : [])
+			setConfigured(d?.configured !== false)
+			setLoadState('ready')
+		} catch (error) {
+			if (error instanceof DOMException && error.name === 'AbortError') return
+			setLoadState('error')
+		} finally {
+			setLoading(false)
+		}
+	}
 
 	useEffect(() => {
-		let alive = true
-		fetch(`/api/comments?slug=${encodeURIComponent(slug)}`)
-			.then(r => r.json())
-			.then(d => {
-				if (alive) setItems(Array.isArray(d?.items) ? d.items : [])
-			})
-			.catch(() => {})
-			.finally(() => alive && setLoading(false))
 		return () => {
-			alive = false
+			abortRef.current?.abort()
 		}
-	}, [slug])
+	}, [])
+
+	useEffect(() => {
+		void loadComments()
+		return () => {
+			abortRef.current?.abort()
+		}
+	}, [slug, reloadToken])
 
 	// 记住上次用的昵称（按 IP，服务端只回昵称）
 	useEffect(() => {
@@ -139,8 +161,16 @@ export default function ArticleComments({ slug }: { slug: string }) {
 		}
 	}
 
-	const roots = useMemo(() => items.filter(c => !c.parentId), [items])
-	const childrenOf = (id: string) => items.filter(c => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+	const visibleItems = useMemo(() => {
+		const validIds = new Set(items.map(item => item.id))
+		return items.filter(item => {
+			if (item.parentId && !validIds.has(item.parentId)) return false
+			return true
+		})
+	}, [items])
+
+	const roots = useMemo(() => visibleItems.filter(c => !c.parentId), [visibleItems])
+	const childrenOf = (id: string) => visibleItems.filter(c => c.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
 	return (
 		<section className='mx-auto mt-14 w-full max-w-[760px] px-1'>
@@ -161,21 +191,26 @@ export default function ArticleComments({ slug }: { slug: string }) {
 				<div className='flex gap-2.5'>
 					<input
 						value={name}
+						type='text'
 						onChange={e => setName(e.target.value)}
+						aria-label='昵称（可留空）'
 						placeholder='昵称（可留空）'
 						maxLength={24}
-						className='bg-bg/60 w-[142px] rounded-xl border px-3 py-2 text-[12px] outline-none focus:border-brand/50 max-sm:w-[110px]'
+						className='bg-bg/60 focus:border-brand/50 w-[142px] rounded-xl border px-3 py-2 text-[12px] outline-none max-sm:w-[110px]'
 					/>
 					<div className='flex-1' />
 				</div>
 
 				<textarea
 					value={content}
+					id='article-comment-content'
+					aria-label='评论内容'
 					onChange={e => setContent(e.target.value)}
 					placeholder='想聊的、想问的、指正的，都行。'
+					aria-describedby='article-comment-status'
 					rows={3}
 					maxLength={800}
-					className='bg-bg/60 mt-2.5 w-full resize-y rounded-xl border px-3 py-2.5 text-[12.5px] leading-relaxed outline-none focus:border-brand/50'
+					className='bg-bg/60 focus:border-brand/50 mt-2.5 w-full resize-y rounded-xl border px-3 py-2.5 text-[12.5px] leading-relaxed outline-none'
 				/>
 
 				{/* 蜜罐，正常用户看不到 */}
@@ -194,32 +229,49 @@ export default function ArticleComments({ slug }: { slug: string }) {
 					<button
 						type='button'
 						onClick={submit}
-						disabled={sending}
+						disabled={sending || !configured}
 						className='bg-brand inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-[12px] font-medium text-white transition-opacity hover:opacity-90 disabled:opacity-60'>
 						{sending ? <Loader2 className='h-3.5 w-3.5 animate-spin' /> : <Send className='h-3.5 w-3.5' />}
 						发送
 					</button>
 				</div>
 
-				<AnimatePresence>
-					{tip && (
-						<motion.div
-							initial={{ opacity: 0, y: -4 }}
-							animate={{ opacity: 1, y: 0 }}
-							exit={{ opacity: 0 }}
-							className={`mt-2.5 rounded-lg px-3 py-1.5 text-[11.5px] ${
-								tip.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
-							}`}>
-							{tip.text}
-						</motion.div>
-					)}
-				</AnimatePresence>
+				<div id='article-comment-status' aria-live='polite'>
+					<AnimatePresence>
+						{tip && (
+							<motion.div
+								initial={{ opacity: 0, y: -4 }}
+								animate={{ opacity: 1, y: 0 }}
+								exit={{ opacity: 0 }}
+								className={`mt-2.5 rounded-lg px-3 py-1.5 text-[11.5px] ${
+									tip.kind === 'ok' ? 'bg-emerald-500/10 text-emerald-500' : 'bg-red-500/10 text-red-500'
+								}`}>
+								{tip.text}
+							</motion.div>
+						)}
+					</AnimatePresence>
+				</div>
 			</div>
 
 			{/* 列表 */}
 			<div className='mt-3 space-y-2.5'>
 				{loading && <div className='text-secondary py-6 text-center text-[11.5px] opacity-50'>加载评论…</div>}
-				{!loading && !items.length && (
+				{!loading && loadState === 'error' && (
+					<div className='text-secondary py-6 text-center text-[11.5px]'>
+						评论加载失败
+						<div>
+							<button type='button' onClick={() => setReloadToken(v => v + 1)} className='text-brand-ink mt-2 rounded-full border px-3 py-1 text-[11px]'>
+								重试
+							</button>
+						</div>
+					</div>
+				)}
+				{!loading && !configured && loadState !== 'error' && (
+					<div className='text-secondary rounded-xl border border-dashed py-6 text-center text-[11.5px]'>
+						当前部署未配置评论写入凭据，暂时只能阅读已有评论。
+					</div>
+				)}
+				{!loading && loadState === 'ready' && !items.length && (
 					<div className='text-secondary py-6 text-center text-[11.5px] opacity-50'>第一条评论的位置留给你了</div>
 				)}
 				{roots.map(c => {
@@ -270,7 +322,12 @@ export default function ArticleComments({ slug }: { slug: string }) {
 									className='text-secondary hover:text-brand-ink text-[11px] transition-colors'>
 									{replyTo === c.id ? '取消' : '回复'}
 								</button>
-								{adminKey && <span className='text-brand-ink flex items-center gap-1 text-[10px]'><Crown className='h-3 w-3' />站长身份已解锁</span>}
+								{adminKey && (
+									<span className='text-brand-ink flex items-center gap-1 text-[10px]'>
+										<Crown className='h-3 w-3' />
+										站长身份已解锁
+									</span>
+								)}
 							</div>
 
 							{replyTo === c.id && (
@@ -280,6 +337,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 										onChange={e => setReplyText(e.target.value)}
 										rows={2}
 										maxLength={500}
+										aria-label='回复内容'
 										placeholder={adminKey ? '以 inkstain 身份回复，发布后立即显示' : '回复这条（审核后显示）'}
 										className='bg-bg/60 focus:border-brand/50 w-full resize-y rounded-xl border px-3 py-2 text-[12px] leading-relaxed outline-none'
 									/>

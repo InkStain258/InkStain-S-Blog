@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import dayjs from 'dayjs'
-import { motion } from 'motion/react'
 import ArticleSkeleton from '@/components/article-skeleton'
+import { StateView } from '@/components/ui/state-view'
 import { BlogPreview } from '@/components/blog-preview'
 import { loadBlog, type BlogConfig } from '@/lib/load-blog'
 import { useReadArticles } from '@/hooks/use-read-articles'
@@ -68,11 +68,11 @@ export default function Page() {
 	}
 
 	if (error) {
-		return <div className='flex h-full items-center justify-center text-sm text-red-500'>{error}</div>
+		return <StateView kind='error' title='文章加载失败' hint={error} />
 	}
 
 	if (!blog) {
-		return <div className='text-secondary flex h-full items-center justify-center text-sm'>文章不存在</div>
+		return <StateView kind='empty' title='文章不存在' hint='链接可能已过期，或者文章被隐藏了。' />
 	}
 
 	// JSON-LD 由 layout.tsx 在服务端输出，这里不再重复渲染
@@ -88,17 +88,8 @@ export default function Page() {
 				cover={blog.cover ? (blog.cover.startsWith('http') ? blog.cover : `${origin}${blog.cover}`) : undefined}
 				slug={slug}
 				category={blog.config.category}
+				onEdit={handleEdit}
 			/>
-
-			<motion.button
-				initial={{ opacity: 0, scale: 0.6 }}
-				animate={{ opacity: 1, scale: 1 }}
-				whileHover={{ scale: 1.05 }}
-				whileTap={{ scale: 0.95 }}
-				onClick={handleEdit}
-				className='absolute top-4 right-6 rounded-xl border bg-white/60 px-6 py-2 text-sm backdrop-blur-sm transition-colors hover:bg-white/80 max-sm:hidden'>
-				编辑
-			</motion.button>
 
 			{slug === 'liquid-grass' && <LiquidGrass />}
 

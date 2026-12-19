@@ -1,10 +1,8 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { motion } from 'motion/react'
-import { useCenterInit, useCenterStore } from '@/hooks/use-center'
 import { Picture } from '../page'
-import siteContent from '@/config/site-content.json'
 import { cn } from '@/lib/utils'
 import { useSize } from '@/hooks/use-size'
 
@@ -29,7 +27,6 @@ type OriginalSize = {
 interface FloatingImageProps {
 	url: string
 	index: number
-	groupIndex: number
 	position: PositionedItem
 	description?: string
 	uploadedAt?: string
@@ -38,11 +35,15 @@ interface FloatingImageProps {
 	isEditMode?: boolean
 	onDeleteSingle?: (pictureId: string, imageIndex: number | 'single') => void
 	onDeleteGroup?: () => void
+	centerX: number
+	centerY: number
+	stageWidth: number
+	stageHeight: number
+	constraintsRef: RefObject<HTMLDivElement | null>
 }
 
 type UrlItem = {
 	url: string
-	groupIndex: number
 	description?: string
 	uploadedAt?: string
 	pictureId: string
@@ -56,7 +57,6 @@ const buildUrlList = (pictures: Picture[]): UrlItem[] => {
 		if (picture.image) {
 			result.push({
 				url: picture.image,
-				groupIndex: index,
 				description: picture.description,
 				uploadedAt: picture.uploadedAt,
 				pictureId: picture.id,
@@ -68,7 +68,6 @@ const buildUrlList = (pictures: Picture[]): UrlItem[] => {
 			result.push(
 				...picture.images.map((url, imageIndex) => ({
 					url,
-					groupIndex: index,
 					description: picture.description,
 					uploadedAt: picture.uploadedAt,
 					pictureId: picture.id,
@@ -122,7 +121,6 @@ const saveOffset = (url: string, offset: { x: number; y: number }) => {
 const FloatingImage = ({
 	url,
 	index,
-	groupIndex,
 	position,
 	description,
 	uploadedAt,
@@ -130,21 +128,28 @@ const FloatingImage = ({
 	imageIndex,
 	isEditMode,
 	onDeleteSingle,
-	onDeleteGroup
+	onDeleteGroup,
+	centerX,
+	centerY,
+	stageWidth,
+	stageHeight,
+	constraintsRef
 }: FloatingImageProps) => {
-	const { centerX, centerY } = useCenterStore()
-	const { maxSM, init } = useSize()
-	const bodyRef = useRef(document.body)
+	const { maxSM } = useSize()
 	const mouseDownTimeRef = useRef<number | null>(null)
 	const [zIndex, setZIndex] = useState(index)
 	const [show, setShow] = useState(false)
 	const [dragOffset, setDragOffset] = useState(() => loadSavedOffset(url))
 
 	useEffect(() => {
-		setTimeout(() => {
-			setShow(true)
-		}, 200 * index)
-	}, [])
+		const timer = window.setTimeout(
+			() => {
+				setShow(true)
+			},
+			Math.min(index, 12) * 70
+		)
+		return () => window.clearTimeout(timer)
+	}, [index])
 
 	const [originalSize, setOriginalSize] = useState<OriginalSize | null>(null)
 
@@ -171,13 +176,9 @@ const FloatingImage = ({
 			return { width: 200, height: 200 }
 		}
 
-		if (typeof window === 'undefined') {
-			return originalSize
-		}
-
 		const padding = 24
-		const maxWidth = document.documentElement.clientWidth - padding * 2
-		const maxHeight = document.documentElement.clientHeight - padding * 2
+		const maxWidth = Math.max(240, stageWidth - padding * 2)
+		const maxHeight = Math.max(240, stageHeight - padding * 2)
 
 		const scale = Math.min(maxWidth / originalSize.width, maxHeight / originalSize.height, 1)
 
@@ -185,7 +186,7 @@ const FloatingImage = ({
 			width: originalSize.width * scale,
 			height: originalSize.height * scale
 		}
-	}, [originalSize])
+	}, [originalSize, stageHeight, stageWidth])
 
 	const [isZoomed, setIsZoomed] = useState(false)
 	const dragStartOffsetRef = useRef({ x: 0, y: 0 })
@@ -208,7 +209,7 @@ const FloatingImage = ({
 			)}
 			<motion.div
 				drag={!isZoomed}
-				dragConstraints={bodyRef}
+				dragConstraints={constraintsRef}
 				dragMomentum={false}
 				onDragStart={() => {
 					if (!isZoomed) {
@@ -287,7 +288,7 @@ const FloatingImage = ({
 				}
 				transition={{ type: 'tween', ease: 'easeOut' }}
 				className={cn(
-					'pointer-events-auto absolute origin-center -translate-1/2 cursor-pointer elev-4 transition-[scale]',
+					'group elev-4 pointer-events-auto absolute origin-center -translate-1/2 cursor-pointer transition-[scale]',
 					!isEditMode && !isZoomed && 'hover:scale-105'
 				)}>
 				<motion.img
@@ -310,7 +311,7 @@ const FloatingImage = ({
 						onMouseUp={e => {
 							e.stopPropagation()
 						}}
-						className='absolute -top-2 -right-2 rounded-full bg-red-500 p-1.5 opacity-0 elev-3 transition-all group-hover:opacity-100 hover:scale-105 hover:bg-red-600'
+						className='elev-3 absolute -top-2 -right-2 rounded-full bg-red-500 p-1.5 transition-opacity hover:bg-red-600 max-sm:opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
 						style={{ zIndex: 1 }}>
 						<svg xmlns='http://www.w3.org/2000/svg' className='h-3 w-3 text-white' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
 							<path strokeLinecap='round' strokeLinejoin='round' strokeWidth={2} d='M6 18L18 6M6 6l12 12' />
@@ -322,14 +323,13 @@ const FloatingImage = ({
 			{isZoomed && description && (
 				<motion.div
 					drag
-					dragConstraints={maxSM ? undefined : bodyRef}
+					dragConstraints={maxSM ? undefined : constraintsRef}
 					dragMomentum={false}
-					className='fixed min-h-[150px] w-[200px] cursor-pointer p-6 shadow'
+					className='glass-1 absolute min-h-[150px] w-[200px] cursor-pointer rounded-2xl p-5'
 					style={{
-						backgroundColor: siteContent.backgroundColors[groupIndex % siteContent.backgroundColors.length],
 						zIndex: TOP_Z_INDEX + 1,
-						right: maxSM ? 12 : centerX / 3,
-						top: maxSM ? 12 : centerY
+						right: 12,
+						top: maxSM ? 12 : Math.max(16, centerY - 110)
 					}}
 					initial={{ opacity: 0, scale: 0.4 }}
 					animate={{ opacity: 1, scale: 1 }}>
@@ -345,9 +345,10 @@ const FloatingImage = ({
 // 使用 ref 存储稳定的位置映射
 const positionCacheRef = new Map<string, PositionedItem>()
 const getStablePosition = (uniqueId: string, width: number, height: number): PositionedItem => {
+	const cacheKey = `${uniqueId}:${width}x${height}`
 	// 如果已有缓存，直接返回
-	if (positionCacheRef.has(uniqueId)) {
-		return positionCacheRef.get(uniqueId)!
+	if (positionCacheRef.has(cacheKey)) {
+		return positionCacheRef.get(cacheKey)!
 	}
 
 	// 使用 uniqueId 的哈希值来生成稳定的索引
@@ -384,19 +385,33 @@ const getStablePosition = (uniqueId: string, width: number, height: number): Pos
 		rotation
 	}
 
-	positionCacheRef.set(uniqueId, position)
+	positionCacheRef.set(cacheKey, position)
 	return position
 }
 
 export const RandomLayout = ({ pictures, isEditMode = false, onDeleteSingle, onDeleteGroup }: RandomLayoutProps) => {
-	useCenterInit()
-	const { width, height } = useCenterStore()
 	const [show, setShow] = useState(false)
+	const stageRef = useRef<HTMLDivElement>(null)
+	const [stage, setStage] = useState({ width: 0, height: 0 })
 
 	useEffect(() => {
-		setTimeout(() => {
+		const timer = window.setTimeout(() => {
 			setShow(true)
-		}, 1000)
+		}, 300)
+		return () => window.clearTimeout(timer)
+	}, [])
+
+	useEffect(() => {
+		const element = stageRef.current
+		if (!element) return
+		const update = () => {
+			const rect = element.getBoundingClientRect()
+			setStage({ width: Math.round(rect.width), height: Math.round(rect.height) })
+		}
+		update()
+		const observer = new ResizeObserver(update)
+		observer.observe(element)
+		return () => observer.disconnect()
 	}, [])
 
 	const urls = useMemo(() => buildUrlList(pictures), [pictures])
@@ -409,38 +424,43 @@ export const RandomLayout = ({ pictures, isEditMode = false, onDeleteSingle, onD
 		return map
 	}, [pictures])
 
-	if (!urls.length || !width || !height) {
-		return null
-	}
-
-	if (!show) return null
+	if (!urls.length) return null
 
 	lastZIndex = urls.length + 11
+	const centerX = stage.width / 2
+	const centerY = stage.height / 2
 
 	return (
-		<>
-			{urls.map((item, index) => {
-				const picture = pictureMap.get(item.pictureId)
-				const uniqueId = item.url
-				const position = getStablePosition(uniqueId, width, height)
+		<div ref={stageRef} className='pointer-events-none relative h-[calc(100svh-11rem)] min-h-[520px] w-full overflow-hidden'>
+			{show &&
+				stage.width > 0 &&
+				stage.height > 0 &&
+				urls.map((item, index) => {
+					const picture = pictureMap.get(item.pictureId)
+					const uniqueId = item.url
+					const position = getStablePosition(uniqueId, stage.width, stage.height)
 
-				return (
-					<FloatingImage
-						key={uniqueId}
-						url={item.url}
-						index={index}
-						groupIndex={item.groupIndex}
-						position={position}
-						description={item.description}
-						uploadedAt={item.uploadedAt}
-						pictureId={item.pictureId}
-						imageIndex={item.imageIndex}
-						isEditMode={isEditMode}
-						onDeleteSingle={onDeleteSingle}
-						onDeleteGroup={picture ? () => onDeleteGroup?.(picture) : undefined}
-					/>
-				)
-			})}
-		</>
+					return (
+						<FloatingImage
+							key={uniqueId}
+							url={item.url}
+							index={index}
+							position={position}
+							description={item.description}
+							uploadedAt={item.uploadedAt}
+							pictureId={item.pictureId}
+							imageIndex={item.imageIndex}
+							isEditMode={isEditMode}
+							onDeleteSingle={onDeleteSingle}
+							onDeleteGroup={picture ? () => onDeleteGroup?.(picture) : undefined}
+							centerX={centerX}
+							centerY={centerY}
+							stageWidth={stage.width}
+							stageHeight={stage.height}
+							constraintsRef={stageRef}
+						/>
+					)
+				})}
+		</div>
 	)
 }

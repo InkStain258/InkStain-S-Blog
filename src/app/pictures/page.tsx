@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { motion } from 'motion/react'
 import { toast } from 'sonner'
 import initialList from './list.json'
 import { RandomLayout } from './components/random-layout'
@@ -10,7 +9,9 @@ import { pushPictures } from './services/push-pictures'
 import { useAuthStore } from '@/hooks/use-auth'
 import { useConfigStore } from '@/app/(home)/stores/config-store'
 import type { ImageItem } from '../projects/components/image-upload-dialog'
-import { useRouter } from 'next/navigation'
+import { Button } from '@/components/ui/button'
+import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
 
 export interface Picture {
 	id: string
@@ -26,9 +27,9 @@ export default function Page() {
 	const [isEditMode, setIsEditMode] = useState(false)
 	const [isSaving, setIsSaving] = useState(false)
 	const [isUploadDialogOpen, setIsUploadDialogOpen] = useState(false)
+	const [pendingDeleteGroup, setPendingDeleteGroup] = useState<Picture | null>(null)
 	const [imageItems, setImageItems] = useState<Map<string, ImageItem>>(new Map())
 	const keyInputRef = useRef<HTMLInputElement>(null)
-	const router = useRouter()
 
 	const { isAuth, setPrivateKey } = useAuthStore()
 	const { siteContent } = useConfigStore()
@@ -109,7 +110,7 @@ export default function Page() {
 			} else {
 				// 删除特定索引的文件项
 				next.delete(`${pictureId}::${imageIndex}`)
-				
+
 				// 重新索引：删除索引 imageIndex 后，后面的索引需要前移
 				// 例如：删除索引 1，原来的索引 2 变成 1，索引 3 变成 2
 				const keysToUpdate: Array<{ oldKey: string; newKey: string }> = []
@@ -126,7 +127,7 @@ export default function Page() {
 						}
 					}
 				}
-				
+
 				// 执行重新索引
 				for (const { oldKey, newKey } of keysToUpdate) {
 					const value = next.get(oldKey)
@@ -141,18 +142,21 @@ export default function Page() {
 	}
 
 	const handleDeleteGroup = (picture: Picture) => {
-		if (!confirm('确定要删除这一组图片吗？')) return
+		setPendingDeleteGroup(picture)
+	}
 
+	const confirmDeleteGroup = () => {
+		if (!pendingDeleteGroup) return
+		const picture = pendingDeleteGroup
 		setPictures(prev => prev.filter(p => p.id !== picture.id))
 		setImageItems(prev => {
 			const next = new Map(prev)
 			for (const key of next.keys()) {
-				if (key.startsWith(`${picture.id}::`)) {
-					next.delete(key)
-				}
+				if (key.startsWith(`${picture.id}::`)) next.delete(key)
 			}
 			return next
 		})
+		setPendingDeleteGroup(null)
 	}
 
 	const handleChoosePrivateKey = async (file: File) => {
@@ -221,7 +225,8 @@ export default function Page() {
 		<>
 			<input
 				ref={keyInputRef}
-				type='file' aria-label='选择文件'
+				type='file'
+				aria-label='选择文件'
 				accept='.pem'
 				className='hidden'
 				onChange={async e => {
@@ -231,55 +236,66 @@ export default function Page() {
 				}}
 			/>
 
+			<PageShell width='standard' className='relative z-10 pb-0'>
+				<PageHeader
+					eyebrow='Pictures'
+					title='相册'
+					description='图片可以被拖到喜欢的位置；再次点击放大，布局只保存在你的浏览器。'
+					count={`${pictures.length} 组`}
+					actions={
+						!isEditMode && !hideEditButton ? (
+							<Button variant='secondary' onClick={() => setIsEditMode(true)}>
+								编辑
+							</Button>
+						) : undefined
+					}
+				/>
+			</PageShell>
+
 			<RandomLayout pictures={pictures} isEditMode={isEditMode} onDeleteSingle={handleDeleteSingleImage} onDeleteGroup={handleDeleteGroup} />
 
 			{pictures.length === 0 && (
-				<div className='text-secondary flex min-h-screen items-center justify-center text-center text-sm'>
-					还没有上传图片，点击右上角「编辑」后即可开始上传。
+				<div className='relative z-10 mx-auto flex min-h-[45vh] max-w-[760px] items-center justify-center px-6'>
+					<div className='glass-1 w-full rounded-2xl p-6 text-center'>
+						<p className='text-sm font-medium'>还没有上传图片</p>
+						<p className='text-secondary mt-2 text-[12.5px] leading-relaxed'>进入编辑模式后即可上传，支持一次添加一组图片。</p>
+						{!hideEditButton && !isEditMode && (
+							<Button variant='primary' size='sm' className='mt-4' onClick={() => setIsEditMode(true)}>
+								进入编辑
+							</Button>
+						)}
+					</div>
 				</div>
 			)}
 
-			<motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className='absolute top-4 right-6 flex gap-3 max-sm:hidden'>
-				{isEditMode ? (
-					<>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={() => router.push('/image-toolbox')}
-							className='rounded-xl border bg-blue-50 px-4 py-2 text-sm text-blue-700'>
-							压缩工具
-						</motion.button>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleCancel}
-							disabled={isSaving}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm'>
-							取消
-						</motion.button>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={() => setIsUploadDialogOpen(true)}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm'>
-							上传
-						</motion.button>
-						<motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={handleSaveClick} disabled={isSaving} className='brand-btn px-6'>
-							{isSaving ? '保存中...' : buttonText}
-						</motion.button>
-					</>
-				) : (
-					!hideEditButton && (
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={() => setIsEditMode(true)}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm backdrop-blur-sm transition-colors hover:bg-white/80'>
-							编辑
-						</motion.button>
-					)
-				)}
-			</motion.div>
+			{isEditMode && (
+				<div className='bg-card border-backdrop elev-3 fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-wrap items-center justify-center gap-2 rounded-2xl border p-3 backdrop-blur-md sm:bottom-4'>
+					<Button variant='ghost' onClick={handleCancel} disabled={isSaving}>
+						取消
+					</Button>
+					<Button variant='secondary' onClick={() => setIsUploadDialogOpen(true)}>
+						上传
+					</Button>
+					<Button variant='primary' onClick={handleSaveClick} disabled={isSaving}>
+						{isSaving ? '保存中...' : buttonText}
+					</Button>
+				</div>
+			)}
+
+			{isSaving && (
+				<div aria-live='polite' className='sr-only'>
+					保存中
+				</div>
+			)}
+			<ConfirmDialog
+				open={!!pendingDeleteGroup}
+				title='删除这一组图片？'
+				description={pendingDeleteGroup?.description || '删除后无法从当前编辑器恢复，保存前可以取消。'}
+				confirmLabel='删除'
+				destructive
+				onConfirm={confirmDeleteGroup}
+				onClose={() => setPendingDeleteGroup(null)}
+			/>
 
 			{isUploadDialogOpen && <UploadDialog onClose={() => setIsUploadDialogOpen(false)} onSubmit={handleUploadSubmit} />}
 		</>

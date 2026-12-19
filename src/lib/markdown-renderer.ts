@@ -16,6 +16,10 @@ export function slugify(text: string): string {
 		.replace(/\s+/g, '-')
 }
 
+function escapeHtml(text: string): string {
+	return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')
+}
+
 // Lazy load shiki to handle environments where it's not available (e.g., Cloudflare Workers)
 let shikiModule: typeof import('shiki') | null = null
 let shikiLoadAttempted = false
@@ -71,12 +75,19 @@ export async function renderMarkdown(markdown: string): Promise<MarkdownRenderRe
 		markdown.includes('\\[') ||
 		/\\begin\{(equation|aligned|array|cases|matrix)/.test(markdown)
 	const [shiki, katex] = await Promise.all([needsShiki ? loadShiki() : Promise.resolve(null), needsKatex ? loadKatex() : Promise.resolve(null)])
+	const headingIdCounts = new Map<string, number>()
+	const uniqueHeadingId = (text: string) => {
+		const base = slugify(text) || 'heading'
+		const count = headingIdCounts.get(base) || 0
+		headingIdCounts.set(base, count + 1)
+		return count ? `${base}-${count + 1}` : base
+	}
 
 	// Render HTML with heading ids
 	const renderer = new marked.Renderer()
 
 	renderer.heading = function (token: Tokens.Heading) {
-		const id = slugify(token.text || '')
+		const id = uniqueHeadingId(token.text || '')
 		// token.text 是转义后的纯文本（会把 <sup> 显示成字面量），
 		// 走 parseInline 才能拿到行内标记与作者手写的行内 HTML
 		const inner = this.parser.parseInline(token.tokens || [])
@@ -98,7 +109,7 @@ export async function renderMarkdown(markdown: string): Promise<MarkdownRenderRe
 				return `<pre data-code="${escapedCode}">${codeData.html}</pre>`
 			}
 			// Fallback for failed highlighting
-			return `<pre data-code="${escapedCode}"><code>${codeData.original}</code></pre>`
+			return `<pre data-code="${escapedCode}"><code>${escapeHtml(codeData.original)}</code></pre>`
 		}
 		// Fallback to default (inline code, not code block)
 		return `<code>${token.text}</code>`
@@ -200,12 +211,16 @@ export async function renderMarkdown(markdown: string): Promise<MarkdownRenderRe
 
 	// Extract TOC from parsed tokens (this correctly skips code blocks)
 	const toc: TocItem[] = []
+	const tocIdCounts = new Map<string, number>()
 	function extractHeadings(tokenList: typeof tokens) {
 		for (const token of tokenList) {
 			if (token.type === 'heading' && token.depth <= 3) {
 				// Use the parsed text (markdown syntax like links/code already stripped)
 				const text = token.text
-				const id = slugify(text)
+				const base = slugify(text) || 'heading'
+				const count = tocIdCounts.get(base) || 0
+				tocIdCounts.set(base, count + 1)
+				const id = count ? `${base}-${count + 1}` : base
 				// 与 renderer.heading 保持同一套降级规则
 				toc.push({ id, text, level: Math.min(3, Math.max(2, token.depth)) })
 			}

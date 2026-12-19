@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import EditableStarRating from '@/components/editable-star-rating'
 import { useState } from 'react'
 import LogoUploadDialog, { type LogoItem } from './logo-upload-dialog'
+import { Button, buttonClass } from '@/components/ui/button'
 
 export interface Share {
 	name: string
@@ -71,21 +72,21 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 				<div className='absolute top-3 right-3 z-10 flex gap-2'>
 					{isEditing ? (
 						<>
-							<button onClick={handleCancel} className='rounded-lg px-2 py-1.5 text-xs text-gray-400 transition-colors hover:text-gray-600'>
+							<Button variant='ghost' size='sm' onClick={handleCancel}>
 								取消
-							</button>
-							<button onClick={() => setIsEditing(false)} className='rounded-lg px-2 py-1.5 text-xs text-blue-400 transition-colors hover:text-blue-600'>
+							</Button>
+							<Button variant='primary' size='sm' onClick={() => setIsEditing(false)}>
 								完成
-							</button>
+							</Button>
 						</>
 					) : (
 						<>
-							<button onClick={() => setIsEditing(true)} className='rounded-lg px-2 py-1.5 text-xs text-blue-400 transition-colors hover:text-blue-600'>
+							<Button variant='ghost' size='sm' onClick={() => setIsEditing(true)}>
 								编辑
-							</button>
-							<button onClick={onDelete} className='rounded-lg px-2 py-1.5 text-xs text-red-400 transition-colors hover:text-red-600'>
+							</Button>
+							<Button variant='danger' size='sm' onClick={onDelete}>
 								删除
-							</button>
+							</Button>
 						</>
 					)}
 				</div>
@@ -147,7 +148,7 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 							value={localShare.tags.join(', ')}
 							onChange={e => handleTagsChange(e.target.value)}
 							placeholder='标签，用逗号分隔'
-							className='w-full rounded-md border border-gray-300 bg-gray-50 px-2 py-1 text-xs focus:outline-none'
+							className='bg-bg/60 focus:border-brand/50 w-full rounded-lg border px-2 py-1.5 text-xs transition-colors outline-none'
 						/>
 					) : (
 						localShare.tags.map(tag => (
@@ -169,7 +170,7 @@ export function ShareCard({ share, isEditMode = false, onUpdate, onDelete }: Sha
 						}
 					}}
 					className={cn(
-						'mt-3 text-sm leading-relaxed text-gray-600 transition-all duration-300 focus:outline-none',
+						'text-secondary mt-3 text-sm leading-relaxed transition-all duration-300 focus:outline-none',
 						canEdit ? 'cursor-text' : 'cursor-pointer',
 						!canEdit && (expanded ? 'line-clamp-none' : 'line-clamp-3')
 					)}>

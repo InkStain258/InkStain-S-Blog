@@ -11,6 +11,8 @@ import LikeButton from '@/components/like-button'
 import GithubSVG from '@/svgs/github.svg'
 import initialData from './list.json'
 import SiteStats from '@/components/site-stats'
+import { Button } from '@/components/ui/button'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
 
 export default function Page() {
 	const [data, setData] = useState<AboutData>(initialData as AboutData)
@@ -94,7 +96,8 @@ export default function Page() {
 		<>
 			<input
 				ref={keyInputRef}
-				type='file' aria-label='选择文件'
+				type='file'
+				aria-label='选择文件'
 				accept='.pem'
 				className='hidden'
 				onChange={async e => {
@@ -104,21 +107,28 @@ export default function Page() {
 				}}
 			/>
 
-			<div className='flex flex-col items-center justify-center px-6 pt-32 pb-12 max-sm:px-0'>
-				<div className='w-full max-w-[800px]'>
+			<PageShell width='standard'>
+				<PageHeader
+					eyebrow='About'
+					title={data.title}
+					description={data.description}
+					actions={
+						!isEditMode && !hideEditButton ? (
+							<Button variant='secondary' onClick={handleEnterEditMode}>
+								编辑
+							</Button>
+						) : undefined
+					}
+				/>
+				<div className='w-full'>
 					{isEditMode ? (
 						isPreviewMode ? (
 							<div className='space-y-6'>
-								<div className='text-center'>
-									<h1 className='mb-4 text-4xl font-bold'>{data.title || '标题预览'}</h1>
-									<p className='text-secondary text-lg'>{data.description || '描述预览'}</p>
-								</div>
-
 								{loading ? (
 									<div className='text-secondary text-center'>预览渲染中...</div>
 								) : (
 									<div className='card card-content relative p-6'>
-										<div className='prose prose-sm max-w-none'>{content}</div>
+										<div className='prose prose-sm w-full'>{content}</div>
 									</div>
 								)}
 							</div>
@@ -153,19 +163,14 @@ export default function Page() {
 						)
 					) : (
 						<>
-							<motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className='mb-10 text-center'>
-								<h1 className='mb-4 text-4xl font-bold'>{data.title}</h1>
-								<p className='text-secondary text-lg'>{data.description}</p>
-							</motion.div>
-
 							<SiteStats />
 
 							{loading ? (
 								<div className='text-secondary text-center'>加载中...</div>
 							) : (
-								<motion.div initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className='card card-content relative mt-8 p-6'>
-									<div className='prose prose-sm max-w-none'>{content}</div>
-								</motion.div>
+								<div className='card card-content relative mt-8 p-6'>
+									<div className='prose prose-sm w-full'>{content}</div>
+								</div>
 							)}
 						</>
 					)}
@@ -185,43 +190,21 @@ export default function Page() {
 						<LikeButton slug='open-source' delay={0} />
 					</div>
 				</div>
-			</div>
+			</PageShell>
 
-			<motion.div initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} className='fixed top-4 right-6 z-10 flex gap-3 max-sm:hidden'>
-				{isEditMode ? (
-					<>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleCancel}
-							disabled={isSaving}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm'>
-							取消
-						</motion.button>
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={() => setIsPreviewMode(prev => !prev)}
-							disabled={isSaving}
-							className={`rounded-xl border bg-white/60 px-6 py-2 text-sm`}>
-							{isPreviewMode ? '继续编辑' : '预览'}
-						</motion.button>
-						<motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={handleSaveClick} disabled={isSaving} className='brand-btn px-6'>
-							{isSaving ? '保存中...' : buttonText}
-						</motion.button>
-					</>
-				) : (
-					!hideEditButton && (
-						<motion.button
-							whileHover={{ scale: 1.05 }}
-							whileTap={{ scale: 0.95 }}
-							onClick={handleEnterEditMode}
-							className='rounded-xl border bg-white/60 px-6 py-2 text-sm backdrop-blur-sm transition-colors hover:bg-white/80'>
-							编辑
-						</motion.button>
-					)
-				)}
-			</motion.div>
+			{isEditMode && (
+				<div className='bg-card border-backdrop elev-3 fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-wrap items-center justify-center gap-2 rounded-2xl border p-3 backdrop-blur-md sm:bottom-4'>
+					<Button variant='ghost' onClick={handleCancel} disabled={isSaving}>
+						取消
+					</Button>
+					<Button variant='secondary' onClick={() => setIsPreviewMode(prev => !prev)} disabled={isSaving}>
+						{isPreviewMode ? '继续编辑' : '预览'}
+					</Button>
+					<Button variant='primary' onClick={handleSaveClick} disabled={isSaving}>
+						{isSaving ? '保存中...' : buttonText}
+					</Button>
+				</div>
+			)}
 		</>
 	)
 }

@@ -1,18 +1,22 @@
 'use client'
 
-import { useState } from 'react'
-
+import { useState, type ReactNode } from 'react'
 import { type LogoItem } from './components/logo-upload-dialog'
 import { ShareCard, type Share } from './components/share-card'
+import { Button } from '@/components/ui/button'
+import { PageHeader, PageShell } from '@/components/ui/page-shell'
+import { StateView } from '@/components/ui/state-view'
+import { Loader2 } from 'lucide-react'
 
 interface GridViewProps {
 	shares: Share[]
 	isEditMode?: boolean
 	onUpdate?: (share: Share, oldShare: Share, logoItem?: LogoItem) => void
 	onDelete?: (share: Share) => void
+	headerAction?: ReactNode
 }
 
-export default function GridView({ shares, isEditMode = false, onUpdate, onDelete }: GridViewProps) {
+export default function GridView({ shares, isEditMode = false, onUpdate, onDelete, headerAction }: GridViewProps) {
 	const [searchTerm, setSearchTerm] = useState('')
 	const [selectedTag, setSelectedTag] = useState<string>('all')
 
@@ -25,17 +29,8 @@ export default function GridView({ shares, isEditMode = false, onUpdate, onDelet
 	})
 
 	return (
-		<div className='mx-auto w-full max-w-7xl px-6 pt-24 pb-12'>
-			<header className='mb-8'>
-				<div className='border-border/60 flex items-center justify-between border-b pb-3'>
-					<span className='text-brand-ink text-[10.5px] tracking-[0.3em] uppercase'>Links</span>
-					<span className='text-secondary text-[10.5px] tabular-nums'>{shares.length} 个</span>
-				</div>
-				<h1 className='mt-5 text-[27px] leading-[1.3] font-semibold tracking-[-0.015em] max-sm:text-[23px]'>友链</h1>
-				<p className='text-secondary mt-2 max-w-[520px] text-[12.5px] leading-[1.9]'>
-					大家走个面儿，多看看这些，比我的垃圾更有趣
-				</p>
-			</header>
+		<PageShell width='standard'>
+			<PageHeader eyebrow='Links' title='友链' description='大家走个面儿，多看看这些，比我的垃圾更有趣' count={`${shares.length} 个`} actions={headerAction} />
 
 			<div className='mb-8 space-y-4'>
 				<input
@@ -44,41 +39,28 @@ export default function GridView({ shares, isEditMode = false, onUpdate, onDelet
 					aria-label='搜索友链'
 					value={searchTerm}
 					onChange={e => setSearchTerm(e.target.value)}
-					className='focus:ring-brand block w-full max-w-md rounded-lg border border-gray-300 px-4 py-2 focus:ring-2 focus:outline-none'
+					className='bg-bg/60 focus:border-brand/50 w-full max-w-md rounded-xl border px-3.5 py-2.5 text-[12.5px] transition-colors outline-none'
 				/>
 
 				<div className='flex flex-wrap justify-start gap-2'>
-					<button
-						onClick={() => setSelectedTag('all')}
-						className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-							selectedTag === 'all' ? 'bg-brand text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-						}`}>
+					<Button variant={selectedTag === 'all' ? 'primary' : 'ghost'} size='sm' onClick={() => setSelectedTag('all')}>
 						全部
-					</button>
+					</Button>
 					{allTags.map(tag => (
-						<button
-							key={tag}
-							onClick={() => setSelectedTag(tag)}
-							className={`rounded-full px-4 py-1.5 text-sm transition-colors ${
-								selectedTag === tag ? 'bg-brand text-white' : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
-							}`}>
+						<Button key={tag} variant={selectedTag === tag ? 'primary' : 'ghost'} size='sm' onClick={() => setSelectedTag(tag)}>
 							{tag}
-						</button>
+						</Button>
 					))}
 				</div>
 			</div>
 
-			<div className='grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3'>
+			<div className='grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3'>
 				{filteredShares.map(share => (
 					<ShareCard key={share.url} share={share} isEditMode={isEditMode} onUpdate={onUpdate} onDelete={() => onDelete?.(share)} />
 				))}
 			</div>
 
-			{filteredShares.length === 0 && (
-				<div className='mt-12 text-center text-gray-500'>
-					<p>没有找到相关资源</p>
-				</div>
-			)}
-		</div>
+			{filteredShares.length === 0 && <StateView kind='empty' title='没有找到相关资源' hint='换个关键词或分类试试。' />}
+		</PageShell>
 	)
 }

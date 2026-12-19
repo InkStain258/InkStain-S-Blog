@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { ChevronUp, RefreshCw, KeyRound } from 'lucide-react'
 import { useConfigStore } from '@/app/(home)/stores/config-store'
+import { getSiteYear } from '@/lib/site-time'
 
 /** 本地一言池：古典文论 + 技术格言，不依赖外部 API */
 const QUOTES: { text: string; from: string }[] = [
@@ -55,7 +56,7 @@ export default function SiteFooter() {
 	const socials = (siteContent?.socialButtons ?? []) as Array<{ id: string; type: string; value: string; label: string }>
 	const beian = siteContent?.beian as { text?: string; link?: string } | undefined
 	const quote = QUOTES[qi % QUOTES.length]
-	const year = new Date().getFullYear()
+	const year = mounted ? getSiteYear() : null
 
 	return (
 		<footer className='ink-fade-up relative z-10 mx-auto mt-16 w-full max-w-[1140px] px-6 pb-10 max-sm:px-4'>
@@ -67,17 +68,11 @@ export default function SiteFooter() {
 					className='bg-card ink-fade-up relative mb-2 overflow-hidden rounded-[28px] border shadow-[0_26px_70px_-30px_rgba(0,0,0,0.45)] backdrop-blur-md'>
 					<div className='h-[2px] w-full bg-gradient-to-r from-transparent via-[var(--color-brand)] to-transparent opacity-60' />
 
-					<div className='grid gap-10 p-8 sm:grid-cols-2 lg:grid-cols-4 max-sm:p-6'>
+					<div className='grid gap-10 p-8 max-sm:p-6 sm:grid-cols-2 lg:grid-cols-4'>
 						{/* 品牌区 */}
 						<div className='lg:col-span-2'>
 							<div className='flex items-center gap-3'>
-								<Image
-									src='/images/avatar.png'
-									alt={name}
-									width={48}
-									height={48}
-									className='ring-brand/30 h-12 w-12 rounded-full object-cover ring-2'
-								/>
+								<Image src='/images/avatar.png' alt={name} width={48} height={48} className='ring-brand/30 h-12 w-12 rounded-full object-cover ring-2' />
 								<div>
 									<div className='text-base font-semibold'>{name}</div>
 									<div className='text-secondary text-xs'>技术杂谈 · AGI / ACG / 文学文艺</div>
@@ -157,7 +152,7 @@ export default function SiteFooter() {
 					<div className='border-t px-8 py-5 max-sm:px-6'>
 						<div className='text-secondary flex flex-col items-center justify-between gap-2 text-xs sm:flex-row'>
 							<div>
-								© {year} {name} · 保留所有权利
+								© {year ?? '—'} {name} · 保留所有权利
 							</div>
 							<div className='flex items-center gap-3'>
 								<Link href='/guestbook/manage' className='hover:text-brand-ink flex items-center gap-1 transition-colors'>
@@ -194,13 +189,11 @@ export default function SiteFooter() {
 				</div>
 
 				{/* ---------------- 收起态 ---------------- */}
-				<div
-					hidden={open}
-					className='bg-card flex h-14 items-center justify-between rounded-2xl border px-5 backdrop-blur-md'>
+				<div hidden={open} className='bg-card flex h-14 items-center justify-between rounded-2xl border px-5 backdrop-blur-md'>
 					<div className='flex min-w-0 items-center gap-3'>
 						<Image src='/images/avatar.png' alt={name} width={28} height={28} className='ring-brand/30 h-7 w-7 rounded-full object-cover ring-2' />
 						<span className='truncate text-[13px] font-medium'>{name}</span>
-						<span className='text-secondary hidden text-[11px] opacity-60 sm:inline'>© {year}</span>
+						<span className='text-secondary hidden text-[11px] opacity-60 sm:inline'>© {year ?? '—'}</span>
 					</div>
 
 					<div className='flex shrink-0 items-center gap-3'>

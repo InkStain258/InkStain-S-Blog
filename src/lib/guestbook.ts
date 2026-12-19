@@ -140,12 +140,7 @@ function decodeIp(issue: any): { ipHash: string; at: string } {
 /* ------------------------------ GitHub 驱动 ------------------------------ */
 
 async function ghList(status: GuestStatus | 'all'): Promise<any[]> {
-	const labels =
-		status === 'approved'
-			? `${LABEL_ALL},${LABEL_APPROVED}`
-			: status === 'pending'
-				? `${LABEL_ALL},${LABEL_PENDING}`
-				: `${LABEL_ALL}`
+	const labels = status === 'approved' ? `${LABEL_ALL},${LABEL_APPROVED}` : status === 'pending' ? `${LABEL_ALL},${LABEL_PENDING}` : `${LABEL_ALL}`
 	const qs = new URLSearchParams({ state: 'all', labels, per_page: '100', sort: 'created', direction: 'desc' })
 	const res = await fetch(`https://api.github.com/repos/${REPO}/issues?${qs}`, {
 		headers: ghHeaders(),
@@ -164,18 +159,45 @@ export async function listMessages(status: GuestStatus | 'all' = 'approved', fil
 		if (filter.slug && m.slug !== filter.slug) return false
 		return true
 	}
+	let messages: GuestMessage[]
 	if (useLocalDriver()) {
-		return readLocal()
+		messages = readLocal()
 			.map(({ _ip, ...m }) => m)
 			.filter(m => status === 'all' || m.status === status)
 			.filter(match)
 			.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+	} else {
+		const issues = await ghList(status)
+		messages = (issues.map(decodeIssue).filter(Boolean) as GuestMessage[]).filter(match)
 	}
-	const issues = await ghList(status)
-	return (issues.map(decodeIssue).filter(Boolean) as GuestMessage[]).filter(match)
+
+	// 只有公开列表需要清理“父项已撤下”的孤立回复；审核列表必须能看到
+	// 父项仍在待审或已隐藏的待审回复，否则这些回复会永远卡在队列里。
+	if (status !== 'approved') return messages
+	const visibleIds = new Set(messages.filter(message => !message.parentId).map(message => message.id))
+	let grew = true
+	while (grew) {
+		grew = false
+		for (const message of messages) {
+			if (message.parentId && !visibleIds.has(message.id) && visibleIds.has(message.parentId)) {
+				visibleIds.add(message.id)
+				grew = true
+			}
+		}
+	}
+	return messages.filter(message => !message.parentId || visibleIds.has(message.id))
 }
 
 export async function createMessage(input: SubmitInput): Promise<GuestMessage> {
+	if (input.parentId) {
+		const parent = await getMessage(input.parentId)
+		if (!parent) throw new Error('要回复的留言不存在')
+		if (parent.status !== 'approved') throw new Error('要回复的留言还未通过审核')
+		if ((parent.kind || 'gb') !== (input.kind || 'gb') || parent.slug !== input.slug) {
+			throw new Error('回复目标与当前内容不匹配')
+		}
+	}
+
 	if (useLocalDriver()) {
 		const all = readLocal()
 		const msg: LocalRecord = {
@@ -332,14 +354,15 @@ export async function setReply(id: string, content: string): Promise<void> {
 	const patch = await fetch(url, {
 		method: 'PATCH',
 		headers: { ...ghHeaders(), 'Content-Type': 'application/json' },
-		body: JSON.stringify({ body: `<!--gb:${JSON.stringify(meta)}-->
+		body: JSON.stringify({
+			body: `<!--gb:${JSON.stringify(meta)}-->
 
 ${plain}
-` })
+`
+		})
 	})
 	if (!patch.ok) throw new Error(`GitHub ${patch.status}`)
 }
-
 
 /* ---------------------------- 楼中楼 / 站长 / 记忆 ---------------------------- */
 
@@ -360,12 +383,7 @@ export async function getMessage(id: string): Promise<GuestMessage | null> {
 }
 
 /** 站长回复：直接创建一条已通过的留言，meta 里带 owner 与 parentId */
-export async function createOwnerReply(input: {
-	parentId: string
-	content: string
-	ipHash: string
-	ua?: string
-}): Promise<GuestMessage> {
+export async function createOwnerReply(input: { parentId: string; content: string; ipHash: string; ua?: string }): Promise<GuestMessage> {
 	const parent = await getMessage(input.parentId)
 	if (!parent) throw new Error('要回复的留言不存在')
 	return createMessage({

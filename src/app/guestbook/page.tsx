@@ -1,9 +1,12 @@
 'use client'
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import Link from 'next/link'
 import { Send, Loader2, MessageSquareQuote, Clock3, ShieldCheck, Sparkles, CornerDownRight, Crown } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { StateView } from '@/components/ui/state-view'
+import { DialogModal } from '@/components/dialog-modal'
 import { toast } from 'sonner'
 import { INIT_DELAY } from '@/consts'
 
@@ -50,6 +53,8 @@ function OwnerBadge() {
 export default function GuestbookPage() {
 	const [list, setList] = useState<GuestMessage[]>([])
 	const [loading, setLoading] = useState(true)
+	const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading')
+	const [reloadToken, setReloadToken] = useState(0)
 	const [configured, setConfigured] = useState(true)
 	const [sending, setSending] = useState(false)
 	const [name, setName] = useState('')
@@ -60,24 +65,34 @@ export default function GuestbookPage() {
 	const [replyText, setReplyText] = useState('')
 	const [replySending, setReplySending] = useState(false)
 	const [adminKey, setAdminKey] = useState('')
+	const [adminDialogOpen, setAdminDialogOpen] = useState(false)
+	const [adminKeyInput, setAdminKeyInput] = useState('')
 
 	const timerRef = useRef<ReturnType<typeof setInterval> | null>(null)
 
-	const load = async () => {
+	const load = useCallback(async () => {
+		setLoading(true)
+		setLoadState('loading')
 		try {
 			const r = await fetch('/api/guestbook', { cache: 'no-store' })
 			const d = await r.json()
+			if (!r.ok) throw new Error(d?.error || '读取失败')
 			setList(Array.isArray(d.items) ? d.items : [])
 			setConfigured(d.configured !== false)
+			setLoadState('ready')
 		} catch {
 			setList([])
+			setLoadState('error')
 		} finally {
 			setLoading(false)
 		}
-	}
+	}, [])
 
 	useEffect(() => {
-		load()
+		void load()
+	}, [load, reloadToken])
+
+	useEffect(() => {
 		// 记住上次的昵称（按 IP）
 		fetch('/api/guestbook/me')
 			.then(r => r.json())
@@ -178,23 +193,19 @@ export default function GuestbookPage() {
 		}
 	}
 
-	const unlockAdmin = () => {
-		const key = window.prompt('输入博主口令（只存在本标签页）')
-		if (!key) return
-		setAdminKey(key)
-		try {
-			sessionStorage.setItem(ADMIN_KEY, key)
-		} catch {
-			/* ignore */
-		}
-		toast.success('已解锁博主身份，回复会直接发布并标注')
-	}
+	const unlockAdmin = () => setAdminDialogOpen(true)
 
 	const roots = useMemo(() => list.filter(m => !m.parentId), [list])
-	const childrenOf = (id: string) => list.filter(m => m.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
 
-	const total = list.length
-	const isEmpty = !loading && total === 0
+	const visibleList = useMemo(() => {
+		const visibleIds = new Set(roots.map(root => root.id))
+		return list.filter(item => !item.parentId || (item.parentId && visibleIds.has(item.parentId)))
+	}, [list, roots])
+
+	const childrenOf = (id: string) => visibleList.filter(m => m.parentId === id).sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+
+	const total = visibleList.length
+	const isEmpty = !loading && loadState === 'ready' && total === 0
 
 	const renderBody = (m: GuestMessage) => (
 		<>
@@ -223,12 +234,8 @@ export default function GuestbookPage() {
 	)
 
 	return (
-		<div className='mx-auto w-full max-w-[860px] px-6 pt-28 pb-16 max-sm:px-4'>
-			<motion.header
-				initial={{ opacity: 0, y: 10 }}
-				animate={{ opacity: 1, y: 0 }}
-				transition={{ delay: INIT_DELAY }}
-				className='text-center'>
+		<div className='mx-auto w-full max-w-[860px] px-6 pt-24 pb-16 max-sm:px-4'>
+			<motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: INIT_DELAY }} className='text-center'>
 				<span className='border-brand/25 bg-brand/10 text-brand-ink mx-auto mb-4 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-medium'>
 					<Sparkles className='h-3 w-3' />
 					无需登录，留个名字就行
@@ -252,7 +259,7 @@ export default function GuestbookPage() {
 						maxLength={24}
 						aria-label='昵称（可留空）'
 						placeholder='昵称（可留空，默认「匿名」）'
-						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] outline-none transition-colors'
+						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] transition-colors outline-none'
 					/>
 					<input
 						value={contact}
@@ -260,7 +267,7 @@ export default function GuestbookPage() {
 						maxLength={64}
 						aria-label='联系方式（邮箱或主页，可选）'
 						placeholder='邮箱 / 主页（可选，不公开）'
-						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] outline-none transition-colors'
+						className='bg-bg/60 focus:border-brand/50 flex-1 rounded-xl border px-3.5 py-2.5 text-[13px] transition-colors outline-none'
 					/>
 				</div>
 
@@ -271,11 +278,9 @@ export default function GuestbookPage() {
 						rows={4}
 						aria-label='留言内容'
 						placeholder='想说的话…'
-						className='bg-bg/60 focus:border-brand/50 w-full resize-none rounded-xl border px-3.5 py-3 pb-8 text-[13px] leading-relaxed outline-none transition-colors'
+						className='bg-bg/60 focus:border-brand/50 w-full resize-none rounded-xl border px-3.5 py-3 pb-8 text-[13px] leading-relaxed transition-colors outline-none'
 					/>
-					<span className='text-secondary pointer-events-none absolute right-3 bottom-2.5 text-[10px] tabular-nums'>
-						{content.length}/600
-					</span>
+					<span className='text-secondary pointer-events-none absolute right-3 bottom-2.5 text-[10px] tabular-nums'>{content.length}/600</span>
 				</div>
 
 				<div className='mt-3 flex flex-wrap items-center justify-between gap-3'>
@@ -313,15 +318,26 @@ export default function GuestbookPage() {
 					<MessageSquareQuote className='text-brand-ink h-4 w-4' />
 					大家说
 				</h2>
-				<span className='text-secondary text-[11px]'>{loading ? '加载中…' : `共 ${total} 条`}</span>
+				<span id='guestbook-list-status' aria-live='polite' className='text-secondary text-[11px]'>
+					{loading ? '加载中…' : loadState === 'error' ? '加载失败' : `共 ${total} 条`}
+				</span>
 				<div className='from-border h-px flex-1 bg-gradient-to-r to-transparent' />
 			</div>
 
-			{isEmpty && (
-				<div className='text-secondary mt-8 rounded-2xl border border-dashed py-10 text-center text-[13px]'>
-					还没有留言，来做第一个吧。
-				</div>
+			{loading && <StateView kind='loading' className='mt-8' title='加载留言…' />}
+
+			{!loading && loadState === 'error' && (
+				<StateView
+					kind='error'
+					className='mt-8'
+					title='留言加载失败'
+					hint='可能是网络波动或接口暂时不可用。'
+					action='重新加载'
+					onAction={() => setReloadToken(v => v + 1)}
+				/>
 			)}
+
+			{isEmpty && <StateView kind='empty' className='mt-8' title='还没有留言' hint='来做第一个吧。' />}
 
 			<div className='mt-4 grid gap-3'>
 				<AnimatePresence initial={false}>
@@ -408,12 +424,48 @@ export default function GuestbookPage() {
 				</AnimatePresence>
 			</div>
 
+			<DialogModal open={adminDialogOpen} onClose={() => setAdminDialogOpen(false)} className='glass-overlay w-[420px] max-w-[92vw] rounded-2xl p-6'>
+				<h2 className='text-base font-medium'>输入博主口令</h2>
+				<p className='text-secondary mt-2 text-[12.5px] leading-relaxed'>口令只保存在当前标签页，用于直接发布博主回复。</p>
+				<input
+					type='password'
+					value={adminKeyInput}
+					onChange={e => setAdminKeyInput(e.target.value)}
+					aria-label='博主口令'
+					placeholder='博主口令'
+					autoComplete='current-password'
+					className='bg-bg/60 focus:border-brand/50 mt-5 w-full rounded-xl border px-3.5 py-2.5 text-[13px] transition-colors outline-none'
+				/>
+				<div className='mt-6 flex justify-end gap-2'>
+					<Button variant='ghost' onClick={() => setAdminDialogOpen(false)}>
+						取消
+					</Button>
+					<Button
+						variant='primary'
+						onClick={() => {
+							const key = adminKeyInput.trim()
+							if (!key) return
+							setAdminKey(key)
+							try {
+								sessionStorage.setItem(ADMIN_KEY, key)
+							} catch {
+								/* ignore */
+							}
+							setAdminKeyInput('')
+							setAdminDialogOpen(false)
+							toast.success('已解锁博主身份，回复会直接发布并标注')
+						}}>
+						解锁
+					</Button>
+				</div>
+			</DialogModal>
+
 			<p className='text-secondary mt-10 flex items-center justify-center gap-3 text-[11px]'>
 				<Link href='/guestbook/manage' className='hover:text-brand-ink transition-colors'>
 					管理
 				</Link>
 				<span className='opacity-30'>·</span>
-				<button type='button' onClick={unlockAdmin} className='hover:text-brand-ink transition-colors'>
+				<button type='button' onClick={() => setAdminDialogOpen(true)} aria-expanded={adminDialogOpen} className='hover:text-brand-ink transition-colors'>
 					{adminKey ? '站长身份已解锁' : '我是站长'}
 				</button>
 			</p>

@@ -1,141 +1,181 @@
+/*
+ * 正文排版唯一入口。
+ *
+ * 字号、行距、字体和版心宽度由「阅读设置」写入根变量；这里只负责结构、
+ * 间距和元素外观。不要再把这些规则复制回 globals.css。
+ */
 .prose {
-	/* 楷体笔画细，15px/1.8 在小屏糊成一片；放到 16px 并把行距拉松 */
-	line-height: 1.95;
+	font-size: var(--reading-size, 16px);
+	font-family: var(--reading-font, inherit);
+	line-height: var(--reading-leading, 1.92);
+	max-width: var(--reading-width, none);
+	margin-inline: auto;
+	width: 100%;
 	color: inherit;
 	word-break: break-word;
-	letter-spacing: 0.02em;
-	font-size: 16px;
-	width: 100%;
+	letter-spacing: 0.012em;
 	overflow: hidden;
 }
 
-/* Headings */
+/* 霞鹜文楷只有 400 档，标题统一压在 500，避免浏览器合成假粗体。 */
+.prose h1,
+.prose h2,
+.prose h3,
+.prose h4,
+.prose h5 {
+	font-family: var(--font-display);
+	font-weight: 500;
+	line-height: 1.35;
+	margin-top: 2em;
+	margin-bottom: 1.25em;
+}
+
 .prose h1,
 .prose h2,
 .prose h3 {
-	/* 霞鹜文楷只有 400，700 会合成假粗体 */
-	font-weight: 500;
-	line-height: 1.25;
-	margin-top: 2em;
-	margin-bottom: 1.5em;
-
 	&::before {
 		content: '# ';
 		@apply text-brand/60;
 	}
 }
+
 .prose h1 {
 	font-size: 1.75rem;
 }
+
 .prose h2 {
 	font-size: 1.25rem;
+	padding-bottom: 0.32em;
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border) 65%, transparent);
 }
+
 .prose h3 {
-	font-size: 1rem;
-	font-weight: 600;
+	font-size: 1.05rem;
+	letter-spacing: 0.015em;
 
 	&::before {
 		content: '## ';
 		@apply text-brand/60;
 	}
 }
+
 .prose h4 {
-	font-size: 0.85rem;
-	font-weight: 500;
-	&::before {
-		content: '### ';
-		@apply text-brand/60;
-	}
-}
-.prose h5 {
-	font-size: 0.75rem;
-	font-weight: 500;
-	&::before {
-		content: '#### ';
-		@apply text-brand/60;
-	}
+	font-size: 0.9rem;
 }
 
-/* Paragraph */
+.prose h5 {
+	font-size: 0.82rem;
+}
+
 .prose p {
 	margin: 1.25em 0;
 }
 
+.prose p,
+.prose li {
+	line-height: var(--reading-leading, 1.92);
+	letter-spacing: 0.012em;
+}
+
 .prose strong {
-	font-weight: 600;
-	color: var(--color-brand);
-	margin: 0 0.25em;
-}
-
-/* Links */
-.prose a {
-	text-decoration: underline;
-	text-underline-offset: 2px;
-	color: var(--color-blue-500);
+	/* 与正文字体同源，使用颜色而非假粗体建立强调层级。 */
 	font-weight: 500;
-}
-.prose a:hover {
-	opacity: 0.9;
+	color: var(--color-brand-ink);
+	margin: 0 0.12em;
 }
 
-/* Lists */
+.prose a {
+	color: var(--color-brand-ink);
+	font-weight: 500;
+	text-decoration: none;
+	background-image: linear-gradient(currentColor, currentColor);
+	background-size: 0% 1px;
+	background-position: 0 100%;
+	background-repeat: no-repeat;
+	transition: background-size 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.prose a:hover {
+	background-size: 100% 1px;
+}
+
+/* 列表：中文笔记用常见圆点/数字，层级用形状变化而不是西式罗马数字。 */
 .prose ul,
 .prose ol {
-	margin: 0.75em 0 0.75em 1.25em;
-}
-.prose ul {
-	list-style-type: square;
-}
-.prose ol {
-	list-style-type: lower-roman;
-}
-.prose li {
-	margin: 0.35em 0;
+	margin: 0.75em 0 0.75em 1.35em;
 }
 
-/* Task Lists */
+.prose ul {
+	list-style-type: disc;
+}
+
+.prose ul ul {
+	list-style-type: circle;
+}
+
+.prose ol {
+	list-style-type: decimal;
+}
+
+.prose ol ol {
+	list-style-type: lower-alpha;
+}
+
+.prose li {
+	margin: 0.35em 0;
+	padding-left: 0.15em;
+}
+
+.prose li::marker {
+	color: color-mix(in srgb, var(--color-brand) 72%, var(--color-secondary));
+}
+
 .prose li.task-list-item {
 	list-style-type: none;
-	margin-left: -1.25em;
+	margin-left: -1.35em;
 	padding-left: 0;
 	display: flex;
 	align-items: flex-start;
 	gap: 0.5em;
 }
+
 .prose li.task-list-item input[type='checkbox'] {
-	margin-top: 0.5em;
+	margin-top: 0.55em;
 	cursor: default;
 	flex-shrink: 0;
 }
 
-/* Code */
-.prose code {
-	@apply bg-brand-secondary/8;
-	border: 1px solid rgba(0, 0, 0, 0.06);
+/* 行内代码与代码块 */
+.prose :not(pre) > code {
+	background: color-mix(in srgb, var(--color-brand-secondary) 9%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
 	padding: 0.15em 0.4em;
 	border-radius: 6px;
 	font-size: 0.9em;
 	font-family: var(--font-mono);
 }
+
 .prose pre {
-	border: 1px solid rgba(0, 0, 0, 0.06);
+	border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+	background: color-mix(in srgb, var(--color-card) 78%, transparent);
 	padding: 1rem 1.25rem;
 	border-radius: 12px;
 	overflow: auto;
 	margin: 1em 0 2em;
-	line-height: 1.25em;
+	line-height: 1.55;
 	width: 100%;
 	display: block;
 }
+
 .prose pre code {
 	background: transparent !important;
 	border: 0;
 	padding: 0;
-	font-size: 0.95em;
+	font-size: 0.92em;
 	tab-size: 2;
 }
 
-/* Code Block with Copy Button */
+/* 旧版 CodeBlock 组件仍保留独立复制按钮，新增强器使用 .code-copy。 */
 .prose .code-block-wrapper {
 	position: relative;
 	margin: 1em 0 2em;
@@ -155,12 +195,14 @@
 	width: 32px;
 	height: 32px;
 	padding: 0;
-	background: rgba(255, 255, 255, 0.9);
-	border: 1px solid rgba(0, 0, 0, 0.1);
+	background: color-mix(in srgb, var(--color-card) 92%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
 	border-radius: 6px;
 	cursor: pointer;
 	opacity: 0;
-	transition: opacity 0.2s, background 0.2s;
+	transition:
+		opacity 0.2s,
+		background-color 0.2s;
 	z-index: 10;
 }
 
@@ -169,64 +211,83 @@
 }
 
 .prose .code-block-copy-btn:hover {
-	background: rgba(255, 255, 255, 1);
-	border-color: rgba(0, 0, 0, 0.15);
+	background: var(--color-card);
+	border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
 }
 
 .prose .code-block-copy-btn:active {
 	transform: scale(0.95);
 }
 
-/* Images */
+@media (hover: none) {
+	.prose .code-block-copy-btn {
+		opacity: 1;
+	}
+}
+
+/* 图片：手机占满版心，桌面保留自然宽度但不再死压到 40%。 */
 .prose img {
-	max-width: 40%;
+	width: auto;
+	max-width: min(100%, 720px);
 	margin: 1.5em auto;
 	height: auto;
 	border-radius: 12px;
-	border: 1px solid rgba(0, 0, 0, 0.1);
-
-	@apply max-sm:max-w-full;
+	border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+	background: color-mix(in srgb, var(--color-card) 65%, transparent);
 }
 
-/* Blockquote */
 .prose blockquote {
 	border-left: 3px solid var(--color-brand);
-	background: rgba(0, 0, 0, 0.03);
-	margin: 1em 0;
+	background: color-mix(in srgb, var(--color-brand) 6%, transparent);
+	margin: 1.2em 0;
 	padding: 0.75em 1em;
-	border-radius: 8px;
+	border-radius: 0 8px 8px 0;
 }
 
-/* HR */
 .prose hr {
-	border: 0;
-	border-top: 1px solid rgba(0, 0, 0, 0.08);
-	margin: 1.5em 0;
+	border: none;
+	height: 1px;
+	background: linear-gradient(to right, transparent, color-mix(in srgb, var(--color-border) 90%, transparent), transparent);
+	margin: 2.6em 0;
 }
 
-/* Tables */
 .prose table {
 	width: 100%;
 	border-collapse: collapse;
 	font-size: 0.95em;
 	margin: 1em 0;
 }
-.prose th,
-.prose td {
-	border-bottom: 1px solid rgba(0, 0, 0, 0.08);
-	padding: 0.5em 0.6em;
-	text-align: left;
-}
+
 .prose thead th {
-	font-weight: 600;
+	font-weight: 500;
+	background: color-mix(in srgb, var(--color-brand) 6%, transparent);
 }
 
-/* Anchor offset for in-page headings */
+.prose th,
+.prose td {
+	border-bottom: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
+	padding: 0.55em 0.65em;
+	text-align: left;
+}
+
 .prose [id] {
 	scroll-margin-top: 100px;
 }
 
 .prose iframe {
-	border: 1px solid rgba(0, 0, 0, 0.08);
+	width: 100%;
+	border: 1px solid color-mix(in srgb, var(--color-border) 75%, transparent);
 	border-radius: 8px;
+}
+
+@media (max-width: 640px) {
+	.prose img {
+		max-width: 100%;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.prose a {
+		transition: none;
+	}
 }

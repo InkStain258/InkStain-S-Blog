@@ -42,7 +42,14 @@ function makeSnippet(body: string, summary: string, terms: string[]): string {
 	}
 	if (at === -1) return summary
 	const start = Math.max(0, at - 40)
-	return (start > 0 ? '…' : '') + body.slice(start, at + 100).replace(/\s+/g, ' ').trim() + '…'
+	return (
+		(start > 0 ? '…' : '') +
+		body
+			.slice(start, at + 100)
+			.replace(/\s+/g, ' ')
+			.trim() +
+		'…'
+	)
 }
 
 export async function GET(request: Request) {
@@ -115,6 +122,6 @@ export async function GET(request: Request) {
 
 	return NextResponse.json(
 		{ q: raw, total: hits.length, hits: hits.slice(0, LIMIT), took: Date.now() - started },
-		{ headers: { 'Cache-Control': 'private, max-age=30, no-store' } }
+		{ headers: { 'Cache-Control': 'public, max-age=30, stale-while-revalidate=60' } }
 	)
 }

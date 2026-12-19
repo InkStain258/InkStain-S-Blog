@@ -18,6 +18,7 @@ import RelatedPosts from '@/components/related-posts'
 import MobileToc from '@/components/mobile-toc'
 import { BlogSidebar } from '@/components/blog-sidebar'
 import { useConfigStore } from '@/app/(home)/stores/config-store'
+import { Button } from '@/components/ui/button'
 
 type BlogPreviewProps = {
 	markdown: string
@@ -28,9 +29,10 @@ type BlogPreviewProps = {
 	cover?: string
 	slug?: string
 	category?: string
+	onEdit?: () => void
 }
 
-export function BlogPreview({ markdown, title, tags, date, summary, cover, slug, category }: BlogPreviewProps) {
+export function BlogPreview({ markdown, title, tags, date, summary, cover, slug, category, onEdit }: BlogPreviewProps) {
 	const { maxSM: isMobile } = useSize()
 	const { content, toc, loading } = useMarkdownRender(markdown)
 	const { siteContent } = useConfigStore()
@@ -106,11 +108,16 @@ export function BlogPreview({ markdown, title, tags, date, summary, cover, slug,
 						<span>{stats.chars.toLocaleString()} 字</span>
 						<span className='opacity-40'>·</span>
 						<span>约 {stats.minutes} 分钟</span>
+						{onEdit && (
+							<Button variant='ghost' size='sm' className='ml-1' onClick={onEdit}>
+								编辑
+							</Button>
+						)}
 					</div>
 
 					{summary && summaryInContent && <div className='text-secondary mt-6 cursor-text text-center text-sm'>“{summary}”</div>}
 
-					<div className='prose mt-6 max-w-none cursor-text'>{content}</div>
+					<div className='prose mt-6 w-full cursor-text'>{content}</div>
 
 					{slug && <PostNav slug={slug} />}
 					{slug && <RelatedPosts slug={slug} tags={tags} category={category} title={title} />}
@@ -118,7 +125,16 @@ export function BlogPreview({ markdown, title, tags, date, summary, cover, slug,
 			</motion.article>
 
 			{!isMobile && (
-				<BlogSidebar cover={cover} summary={summary} toc={toc} slug={slug} activeId={activeId} progress={progress} resume={resume} onResume={() => setResume(null)} />
+				<BlogSidebar
+					cover={cover}
+					summary={summary}
+					toc={toc}
+					slug={slug}
+					activeId={activeId}
+					progress={progress}
+					resume={resume}
+					onResume={() => setResume(null)}
+				/>
 			)}
 			{isMobile && <MobileToc toc={toc} activeId={activeId} progress={progress} resume={resume} onResume={() => setResume(null)} />}
 		</div>
