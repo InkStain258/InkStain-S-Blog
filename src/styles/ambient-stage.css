@@ -1,0 +1,93 @@
+/* ============================================================
+ * Ink Tides ambient stage
+ * ------------------------------------------------------------
+ * A single canvas owns all background motion. The CSS layers are
+ * intentionally tiny: an optical base, a static grain/fiber veil
+ * and a reduced-motion fallback.
+ * ============================================================ */
+.ambient-stage {
+	position: fixed;
+	inset: 0;
+	z-index: 0;
+	pointer-events: none;
+	isolation: isolate;
+}
+
+.ambient-stage__gl {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	display: block;
+	opacity: 0;
+	transition: opacity 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ambient-stage.is-ready .ambient-stage__gl {
+	opacity: 1;
+}
+
+.ambient-stage__fallback {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 700ms ease;
+}
+
+.ambient-stage:not(.is-ready) .ambient-stage__fallback,
+.ambient-stage.is-css-mode .ambient-stage__fallback {
+	opacity: 1;
+}
+
+.ambient-stage__veil {
+	position: absolute;
+	inset: 0;
+	background-image:
+		radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--color-brand) 7%, transparent) 0%, transparent 32%),
+		radial-gradient(circle at 82% 76%, color-mix(in srgb, var(--color-brand-secondary) 6%, transparent) 0%, transparent 36%),
+		linear-gradient(160deg, transparent 0%, color-mix(in srgb, var(--color-card) 12%, transparent) 100%);
+	mix-blend-mode: soft-light;
+}
+
+.ambient-stage__grain {
+	position: absolute;
+	inset: -1%;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.74' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+	background-size: 180px 180px;
+	opacity: 0.024;
+	mix-blend-mode: multiply;
+}
+
+/* 主题专用的 CSS 降级：没有 WebGL / 系统要求静态时使用。 */
+.ambient-stage--light .ambient-stage__fallback {
+	background:
+		radial-gradient(88vw 72vh at 12% -6%, rgb(127 222 205 / 0.38) 0%, transparent 62%),
+		radial-gradient(76vw 64vh at 86% 18%, rgb(126 188 236 / 0.22) 0%, transparent 64%),
+		radial-gradient(84vw 76vh at 30% 92%, rgb(236 216 180 / 0.26) 0%, transparent 66%), linear-gradient(180deg, #f6fbf9 0%, #eef5f2 48%, #e8eef0 100%);
+}
+
+.ambient-stage--sepia .ambient-stage__fallback {
+	background:
+		radial-gradient(88vw 72vh at 18% 8%, rgb(231 186 115 / 0.3) 0%, transparent 62%),
+		radial-gradient(76vw 64vh at 84% 82%, rgb(206 161 118 / 0.22) 0%, transparent 64%),
+		radial-gradient(70vw 56vh at 44% 36%, rgb(255 245 224 / 0.34) 0%, transparent 68%), linear-gradient(180deg, #f7f0e1 0%, #f0e5d3 58%, #e8dbc6 100%);
+}
+
+.ambient-stage--dark .ambient-stage__fallback {
+	background:
+		radial-gradient(92vw 72vh at 14% 4%, rgb(26 106 152 / 0.26) 0%, transparent 62%),
+		radial-gradient(84vw 66vh at 82% 22%, rgb(116 83 222 / 0.22) 0%, transparent 64%),
+		radial-gradient(78vw 72vh at 44% 96%, rgb(18 52 86 / 0.36) 0%, transparent 68%), linear-gradient(180deg, #060a17 0%, #0a1024 58%, #070d1d 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ambient-stage__gl {
+		transition: none;
+	}
+}
+
+@media (max-width: 640px) {
+	.ambient-stage__grain {
+		opacity: 0.018;
+	}
+}

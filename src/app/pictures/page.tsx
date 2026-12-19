@@ -12,6 +12,7 @@ import type { ImageItem } from '../projects/components/image-upload-dialog'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageHeader, PageShell } from '@/components/ui/page-shell'
+import { playSound } from '@/lib/sound-effects'
 
 export interface Picture {
 	id: string
@@ -191,9 +192,11 @@ export default function Page() {
 			setImageItems(new Map())
 			setIsEditMode(false)
 			toast.success('保存成功！')
+			playSound('success')
 		} catch (error: any) {
 			console.error('Failed to save:', error)
 			toast.error(`保存失败: ${error?.message || '未知错误'}`)
+			playSound('error')
 		} finally {
 			setIsSaving(false)
 		}

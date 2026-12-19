@@ -14,6 +14,7 @@ import InlinePlayer from '@/components/inline-player'
 import MonthCalendar from '@/components/month-calendar'
 import pictures from '@/app/pictures/list.json'
 import { getSiteClock, type SiteClock } from '@/lib/site-time'
+import { Reveal, TiltSurface } from '@/components/ui/motion-primitives'
 
 const origin = ''
 
@@ -108,7 +109,7 @@ export default function MagazineHome() {
 			<div className='relative z-10 mx-auto w-full max-w-[1460px] px-6 pt-24 pb-24 max-sm:px-4 max-sm:pt-24 lg:pl-[330px]'>
 				<div className='max-w-[1040px]'>
 					{/* 刊头 */}
-					<header {...fade()} className='ink-fade-up'>
+					<header className='ink-fade-up'>
 						<div className='border-border/60 flex items-center justify-between border-b pb-3'>
 							<span className='text-brand-ink text-[10.5px] font-medium tracking-[0.3em] uppercase'>InkStain</span>
 							<span className='text-secondary min-w-[112px] text-right text-[10.5px] tabular-nums max-sm:min-w-[98px] max-sm:text-[11px]'>
@@ -116,12 +117,26 @@ export default function MagazineHome() {
 							</span>
 						</div>
 
-						<h1 className='mt-7 text-[40px] leading-[1.34] tracking-[0.14em] max-sm:text-[31px] max-sm:tracking-[0.1em]'>
-							赋术予文
-							<br />
-							泼墨为痕
-						</h1>
-						<div aria-hidden className='from-brand/80 via-brand/35 to-brand/0 mt-5 h-px w-28 bg-gradient-to-r max-sm:w-20' />
+						<div className='mt-7 grid gap-6 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end'>
+							<div>
+								<h1 className='relative text-[40px] leading-[1.34] tracking-[0.14em] max-sm:text-[31px] max-sm:tracking-[0.1em]'>
+									赋术予文
+									<br />
+									泼墨为痕
+									<span aria-hidden className='text-brand/8 pointer-events-none absolute -top-8 -right-4 text-[92px] leading-none select-none max-lg:hidden'>
+										墨
+									</span>
+								</h1>
+								<div aria-hidden className='from-brand/80 via-brand/35 to-brand/0 mt-5 h-px w-28 bg-gradient-to-r max-sm:w-20' />
+							</div>
+							<div aria-hidden className='glass-1 hidden flex-col items-center gap-3 rounded-2xl px-5 py-5 lg:flex'>
+								<span className='text-brand-ink text-[9.5px] font-medium tracking-[0.3em] uppercase'>Issue</span>
+								<span className='text-[18px] leading-none tracking-[0.22em]' style={{ writingMode: 'vertical-rl' }}>
+									墨潮 · 卷首
+								</span>
+								<span className='text-secondary text-[10px] tabular-nums'>{loading ? '—' : `${items.length} 篇`}</span>
+							</div>
+						</div>
 
 						<p className='text-secondary mt-5 max-w-[560px] text-[14px] leading-[2] max-sm:text-[13.5px] max-sm:leading-[1.95]'>
 							原想着给未来脑腐的自己留下一片清醒的慰藉，实际上只是一个可怜虫找的一片栖身之所罢。
@@ -130,7 +145,8 @@ export default function MagazineHome() {
 						<div className='mt-6 flex flex-wrap items-center gap-3'>
 							<Link
 								href={hero ? `/blog/${hero.slug}` : '/blog'}
-								className='bg-brand inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12.5px] font-medium text-white transition-opacity hover:opacity-90'>
+								data-sfx='tap'
+								className='bg-brand inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-[12.5px] font-medium text-white transition-[opacity,transform] hover:-translate-y-0.5 hover:opacity-90 motion-reduce:transform-none'>
 								读最新一篇
 								<ChevronRight className='h-3.5 w-3.5' />
 							</Link>
@@ -167,162 +183,173 @@ export default function MagazineHome() {
 					<div className='mt-14 grid items-start gap-8 max-sm:mt-10 lg:grid-cols-[minmax(0,1fr)_380px]'>
 						<div className='min-w-0'>
 							{hero && (
-								<Link href={`/blog/${hero.slug}`} {...fade(0.05)} className='ink-fade-up group block'>
-									<div className='glass-1 glass-gloss relative aspect-[16/10] overflow-hidden rounded-xl max-sm:aspect-[4/3]'>
-										{hero.cover ? (
-											<SmartImage
-												src={hero.cover.startsWith('http') ? hero.cover : `${origin}${hero.cover}`}
-												slug={hero.slug}
-												alt={hero.title}
-												priority
-												sizes='(max-width: 1024px) 100vw, 640px'
-												className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]'
+								<Reveal delay={0.05} className='block'>
+									<Link href={`/blog/${hero.slug}`} data-sfx='tap' className='group block'>
+										<TiltSurface tilt intensity={4} dataSfx='hover' className='rounded-xl'>
+											<div className='glass-1 glass-gloss relative aspect-[16/10] overflow-hidden rounded-xl max-sm:aspect-[4/3]'>
+												{hero.cover ? (
+													<SmartImage
+														src={hero.cover.startsWith('http') ? hero.cover : `${origin}${hero.cover}`}
+														slug={hero.slug}
+														alt={hero.title}
+														priority
+														sizes='(max-width: 1024px) 100vw, 640px'
+														className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]'
+													/>
+												) : (
+													<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
+												)}
+												<div aria-hidden className='absolute inset-0 bg-gradient-to-t from-black/24 via-black/0 to-black/5' />
+											</div>
+										</TiltSurface>
+										<TiltSurface spotlight dataSfx='hover' className='glass-2 mt-3 rounded-xl px-4 py-4'>
+											<div className='flex items-center gap-2.5 text-[10.5px]'>
+												{hero.category && <span className='text-brand-ink tracking-wider'>{hero.category}</span>}
+												<span className='text-secondary'>{dayjs(hero.date).format('YYYY-MM-DD')}</span>
+											</div>
+											<h2 className='group-hover:text-brand-ink mt-2 text-[19px] leading-[1.45] font-semibold tracking-[-0.01em] transition-colors max-sm:text-[18px]'>
+												{hero.title}
+											</h2>
+											<span
+												aria-hidden
+												className='from-brand/80 via-brand/35 to-brand/0 mt-3 block h-px w-0 bg-gradient-to-r transition-[width] duration-500 group-hover:w-24 motion-reduce:hidden'
 											/>
-										) : (
-											<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
-										)}
-									</div>
-									<div className='glass-2 mt-3 rounded-xl px-4 py-4'>
-										<div className='flex items-center gap-2.5 text-[10.5px]'>
-											{hero.category && <span className='text-brand-ink tracking-wider'>{hero.category}</span>}
-											<span className='text-secondary'>{dayjs(hero.date).format('YYYY-MM-DD')}</span>
-										</div>
-										<h2 className='group-hover:text-brand-ink mt-2 text-[19px] leading-[1.45] font-semibold tracking-[-0.01em] transition-colors max-sm:text-[18px]'>
-											{hero.title}
-										</h2>
-										<p className='text-secondary mt-2 line-clamp-2 text-[12.5px] leading-[1.8] max-sm:text-[13px]'>{plainInline(hero.summary)}</p>
-									</div>
-								</Link>
+											<p className='text-secondary mt-2 line-clamp-2 text-[12.5px] leading-[1.8] max-sm:text-[13px]'>{plainInline(hero.summary)}</p>
+										</TiltSurface>
+									</Link>
+								</Reveal>
 							)}
 
 							<div className='mt-3 space-y-2'>
 								{quick.map((it, i) => (
-									<Link
-										key={it.slug}
-										href={`/blog/${it.slug}`}
-										{...fade(0.08 + i * 0.03)}
-										className='ink-fade-up group glass-1 hover:border-brand/40 flex items-center gap-3 rounded-xl p-2.5 transition-colors'>
-										<div className='h-16 w-16 shrink-0 overflow-hidden rounded-lg'>
-											{it.cover ? (
-												<SmartImage
-													src={it.cover.startsWith('http') ? it.cover : `${origin}${it.cover}`}
-													slug={it.slug}
-													alt={it.title}
-													sizes='64px'
-													className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
-												/>
-											) : (
-												<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
-											)}
-										</div>
-										<div className='min-w-0 flex-1'>
-											<div className='text-secondary flex items-center gap-2 text-[11px]'>
-												<span className='handwriting tabular-nums'>{dayjs(it.date).format('MM-DD')}</span>
-												{it.category && <span className='text-brand-ink/80 truncate'>{it.category}</span>}
-												{it.words ? <span className='shrink-0 tabular-nums'>{it.words.toLocaleString('zh-CN')} 字</span> : null}
-											</div>
-											<h3 className='group-hover:text-brand-ink mt-1 truncate text-[15px] font-medium transition-colors max-sm:text-[15px]'>{it.title}</h3>
-											<p className='text-secondary mt-0.5 line-clamp-1 text-[12.5px] leading-relaxed'>{plainInline(it.summary)}</p>
-										</div>
-									</Link>
+									<Reveal key={it.slug} delay={0.08 + i * 0.03} className='block'>
+										<TiltSurface spotlight dataSfx='hover' className='glass-1 hover:border-brand/40 rounded-xl p-2.5 transition-colors'>
+											<Link href={`/blog/${it.slug}`} data-sfx='tap' className='group flex items-center gap-3'>
+												<div className='h-16 w-16 shrink-0 overflow-hidden rounded-lg'>
+													{it.cover ? (
+														<SmartImage
+															src={it.cover.startsWith('http') ? it.cover : `${origin}${it.cover}`}
+															slug={it.slug}
+															alt={it.title}
+															sizes='64px'
+															className='h-full w-full object-cover transition-transform duration-500 group-hover:scale-105'
+														/>
+													) : (
+														<div className='from-brand/15 to-brand-secondary/15 h-full w-full bg-gradient-to-br' />
+													)}
+												</div>
+												<div className='min-w-0 flex-1'>
+													<div className='text-secondary flex items-center gap-2 text-[11px]'>
+														<span className='handwriting tabular-nums'>{dayjs(it.date).format('MM-DD')}</span>
+														{it.category && <span className='text-brand-ink/80 truncate'>{it.category}</span>}
+														{it.words ? <span className='shrink-0 tabular-nums'>{it.words.toLocaleString('zh-CN')} 字</span> : null}
+													</div>
+													<h3 className='group-hover:text-brand-ink mt-1 truncate text-[15px] font-medium transition-colors max-sm:text-[15px]'>{it.title}</h3>
+													<p className='text-secondary mt-0.5 line-clamp-1 text-[12.5px] leading-relaxed'>{plainInline(it.summary)}</p>
+												</div>
+											</Link>
+										</TiltSurface>
+									</Reveal>
 								))}
 							</div>
 						</div>
 
-						<aside {...fade(0.12)} className='ink-fade-up'>
-							<div className='mb-3 flex items-baseline justify-between'>
-								<h2 className='text-[15px] font-semibold tracking-tight'>统计</h2>
-								<Link href='/about' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-									关于
-								</Link>
-							</div>
-
-							{/* 四格数字 */}
-							<div className='grid grid-cols-2 gap-2'>
-								{[
-									{ v: items.length, l: '篇笔记' },
-									{ v: tagTotal, l: '个标签' },
-									{ v: categoryCount, l: '个分类' },
-									{ v: seriesCount, l: '个系列' }
-								].map(cell => (
-									<div key={cell.l} className='glass-1 rounded-xl px-3.5 py-3'>
-										<div className='text-[22px] leading-none font-semibold tabular-nums'>
-											{loading ? <span className='skeleton-bar skeleton-appear inline-block h-5 w-8 align-middle' /> : cell.v}
-										</div>
-										<div className='text-secondary mt-1.5 text-[10.5px]'>{cell.l}</div>
-									</div>
-								))}
-							</div>
-
-							{/* 最近 12 个月的写作节奏 */}
-							<div className='glass-1 mt-2 rounded-xl px-3.5 py-3'>
-								<div className='text-secondary flex items-baseline justify-between text-[10px]'>
-									<span>按月 · 最近 12 个月</span>
-									<span className='tabular-nums'>最近 {latestLabel}</span>
-								</div>
-								<div className='mt-2.5 flex h-14 items-end gap-[3px]' aria-busy={loading || !siteNow}>
-									{loading || !siteNow || !monthly.length
-										? Array.from({ length: 12 }, (_, index) => (
-												<div key={index} className='flex h-full flex-1 items-end'>
-													<div className='skeleton-bar skeleton-appear w-full rounded-[3px]' style={{ height: `${20 + ((index * 17) % 45)}%` }} />
-												</div>
-											))
-										: monthly.map(m => (
-												<div key={m.key} className='group/bar relative flex h-full flex-1 items-end' title={`${m.label} · ${m.n} 篇`}>
-													<div
-														className={
-															m.n > 0 ? 'bg-brand/70 group-hover/bar:bg-brand w-full rounded-[3px] transition-colors' : 'bg-secondary/20 w-full rounded-[3px]'
-														}
-														style={{ height: `${Math.max(m.n > 0 ? 12 : 4, (m.n / monthMax) * 100)}%` }}
-													/>
-												</div>
-											))}
-								</div>
-								<div className='text-secondary mt-1.5 flex justify-between text-[9px] tabular-nums'>
-									<span>{monthly[0]?.label ?? ' '}</span>
-									<span>{monthly[11]?.label ?? ' '}</span>
-								</div>
-							</div>
-
-							<div className='mt-5'>
-								<div className='mb-2 flex items-baseline justify-between'>
-									<h2 className='text-[13px] font-semibold tracking-wide'>发文日历</h2>
-									<Link href='/archive' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-										归档
+						<Reveal delay={0.12}>
+							<aside>
+								<div className='mb-3 flex items-baseline justify-between'>
+									<h2 className='text-[15px] font-semibold tracking-tight'>统计</h2>
+									<Link href='/about' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
+										关于
 									</Link>
 								</div>
-								<MonthCalendar dates={items.map(it => it.date)} onPick={goToDay} />
-							</div>
 
-							<div className='mt-5'>
-								<div className='mb-2 flex items-baseline justify-between'>
-									<h2 className='text-[13px] font-semibold tracking-wide'>边写边听</h2>
-									<Link href='/music' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
-										Music
-									</Link>
-								</div>
-								<InlinePlayer />
-							</div>
-
-							<div className='mt-5'>
-								<div className='mb-2 flex items-baseline justify-between'>
-									<h2 className='text-[13px] font-semibold tracking-wide'>逛逛</h2>
-								</div>
+								{/* 四格数字 */}
 								<div className='grid grid-cols-2 gap-2'>
 									{[
-										{ href: '/archive', t: '归档', d: '按时间' },
-										{ href: '/series', t: '系列', d: '按主题' },
-										{ href: '/projects', t: '项目', d: 'GitHub' },
-										{ href: '/guestbook', t: '留言板', d: '随便聊聊' }
-									].map(x => (
-										<Link key={x.href} href={x.href} className='glass-1 hover:border-brand/40 group rounded-lg px-3 py-2.5 transition-colors'>
-											<div className='group-hover:text-brand-ink text-[12px] transition-colors'>{x.t}</div>
-											<div className='text-secondary mt-0.5 text-[10px]'>{x.d}</div>
-										</Link>
+										{ v: items.length, l: '篇笔记' },
+										{ v: tagTotal, l: '个标签' },
+										{ v: categoryCount, l: '个分类' },
+										{ v: seriesCount, l: '个系列' }
+									].map(cell => (
+										<div key={cell.l} className='glass-1 rounded-xl px-3.5 py-3'>
+											<div className='text-[22px] leading-none font-semibold tabular-nums'>
+												{loading ? <span className='skeleton-bar skeleton-appear inline-block h-5 w-8 align-middle' /> : cell.v}
+											</div>
+											<div className='text-secondary mt-1.5 text-[10.5px]'>{cell.l}</div>
+										</div>
 									))}
 								</div>
-							</div>
-						</aside>
+
+								{/* 最近 12 个月的写作节奏 */}
+								<div className='glass-1 mt-2 rounded-xl px-3.5 py-3'>
+									<div className='text-secondary flex items-baseline justify-between text-[10px]'>
+										<span>按月 · 最近 12 个月</span>
+										<span className='tabular-nums'>最近 {latestLabel}</span>
+									</div>
+									<div className='mt-2.5 flex h-14 items-end gap-[3px]' aria-busy={loading || !siteNow}>
+										{loading || !siteNow || !monthly.length
+											? Array.from({ length: 12 }, (_, index) => (
+													<div key={index} className='flex h-full flex-1 items-end'>
+														<div className='skeleton-bar skeleton-appear w-full rounded-[3px]' style={{ height: `${20 + ((index * 17) % 45)}%` }} />
+													</div>
+												))
+											: monthly.map(m => (
+													<div key={m.key} className='group/bar relative flex h-full flex-1 items-end' title={`${m.label} · ${m.n} 篇`}>
+														<div
+															className={
+																m.n > 0 ? 'bg-brand/70 group-hover/bar:bg-brand w-full rounded-[3px] transition-colors' : 'bg-secondary/20 w-full rounded-[3px]'
+															}
+															style={{ height: `${Math.max(m.n > 0 ? 12 : 4, (m.n / monthMax) * 100)}%` }}
+														/>
+													</div>
+												))}
+									</div>
+									<div className='text-secondary mt-1.5 flex justify-between text-[9px] tabular-nums'>
+										<span>{monthly[0]?.label ?? ' '}</span>
+										<span>{monthly[11]?.label ?? ' '}</span>
+									</div>
+								</div>
+
+								<div className='mt-5'>
+									<div className='mb-2 flex items-baseline justify-between'>
+										<h2 className='text-[13px] font-semibold tracking-wide'>发文日历</h2>
+										<Link href='/archive' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
+											归档
+										</Link>
+									</div>
+									<MonthCalendar dates={items.map(it => it.date)} onPick={goToDay} />
+								</div>
+
+								<div className='mt-5'>
+									<div className='mb-2 flex items-baseline justify-between'>
+										<h2 className='text-[13px] font-semibold tracking-wide'>边写边听</h2>
+										<Link href='/music' className='glass-1 text-secondary hover:text-brand-ink rounded-full px-2.5 py-1 text-[11px] transition-colors'>
+											Music
+										</Link>
+									</div>
+									<InlinePlayer />
+								</div>
+
+								<div className='mt-5'>
+									<div className='mb-2 flex items-baseline justify-between'>
+										<h2 className='text-[13px] font-semibold tracking-wide'>逛逛</h2>
+									</div>
+									<div className='grid grid-cols-2 gap-2'>
+										{[
+											{ href: '/archive', t: '归档', d: '按时间' },
+											{ href: '/series', t: '系列', d: '按主题' },
+											{ href: '/projects', t: '项目', d: 'GitHub' },
+											{ href: '/guestbook', t: '留言板', d: '随便聊聊' }
+										].map(x => (
+											<Link key={x.href} href={x.href} className='glass-1 hover:border-brand/40 group rounded-lg px-3 py-2.5 transition-colors'>
+												<div className='group-hover:text-brand-ink text-[12px] transition-colors'>{x.t}</div>
+												<div className='text-secondary mt-0.5 text-[10px]'>{x.d}</div>
+											</Link>
+										))}
+									</div>
+								</div>
+							</aside>
+						</Reveal>
 					</div>
 
 					{/* 最近写的 */}
@@ -336,53 +363,62 @@ export default function MagazineHome() {
 							</div>
 
 							<div className='grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]'>
-								<Link href={`/blog/${big.slug}`} {...fade(0.05)} className='ink-fade-up group grid gap-4 sm:grid-cols-[0.85fr_1fr]'>
-									<div className='glass-1 overflow-hidden rounded-xl'>
-										<div className='aspect-[4/3] sm:aspect-[3/4]'>
-											{big.cover ? (
-												<SmartImage
-													src={big.cover.startsWith('http') ? big.cover : `${origin}${big.cover}`}
-													slug={big.slug}
-													alt={big.title}
-													sizes='(max-width: 640px) 92vw, 240px'
-													className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]'
-												/>
-											) : (
-												<div className='from-brand/12 to-brand-secondary/12 h-full w-full bg-gradient-to-br' />
-											)}
-										</div>
-									</div>
-									<div className='glass-2 flex flex-col rounded-xl px-4 py-4'>
-										<div className='flex items-center gap-2 text-[10.5px]'>
-											{big.category && <span className='text-brand-ink tracking-wider'>{big.category}</span>}
-											<span className='text-secondary'>{dayjs(big.date).format('YYYY-MM-DD')}</span>
-										</div>
-										<h3 className='group-hover:text-brand-ink mt-2 text-[16px] leading-[1.5] font-medium transition-colors max-sm:text-[16.5px]'>
-											{big.title}
-										</h3>
-										<p className='text-secondary mt-2 line-clamp-4 text-[12px] leading-[1.85]'>{plainInline(big.summary)}</p>
-										<span className='text-brand-ink mt-auto inline-flex items-center gap-1 pt-3 text-[11px] opacity-0 transition-opacity group-hover:opacity-100'>
-											继续读 <ChevronRight className='h-3 w-3' />
-										</span>
-									</div>
-								</Link>
+								<Reveal delay={0.05} className='block'>
+									<Link href={`/blog/${big.slug}`} data-sfx='tap' className='group grid gap-4 sm:grid-cols-[0.85fr_1fr]'>
+										<TiltSurface tilt={false} spotlight dataSfx='hover' className='glass-1 overflow-hidden rounded-xl'>
+											<div className='aspect-[4/3] sm:aspect-[3/4]'>
+												{big.cover ? (
+													<SmartImage
+														src={big.cover.startsWith('http') ? big.cover : `${origin}${big.cover}`}
+														slug={big.slug}
+														alt={big.title}
+														sizes='(max-width: 640px) 92vw, 240px'
+														className='h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.04]'
+													/>
+												) : (
+													<div className='from-brand/12 to-brand-secondary/12 h-full w-full bg-gradient-to-br' />
+												)}
+											</div>
+										</TiltSurface>
+										<TiltSurface spotlight dataSfx='hover' className='glass-2 flex flex-col rounded-xl px-4 py-4'>
+											<div className='flex items-center gap-2 text-[10.5px]'>
+												{big.category && <span className='text-brand-ink tracking-wider'>{big.category}</span>}
+												<span className='text-secondary'>{dayjs(big.date).format('YYYY-MM-DD')}</span>
+											</div>
+											<h3 className='group-hover:text-brand-ink mt-2 text-[16px] leading-[1.5] font-medium transition-colors max-sm:text-[16.5px]'>
+												{big.title}
+											</h3>
+											<span
+												aria-hidden
+												className='from-brand/80 via-brand/30 to-brand/0 mt-3 block h-px w-0 bg-gradient-to-r transition-[width] duration-500 group-hover:w-20 motion-reduce:hidden'
+											/>
+											<p className='text-secondary mt-2 line-clamp-4 text-[12px] leading-[1.85]'>{plainInline(big.summary)}</p>
+											<span className='text-brand-ink mt-auto inline-flex items-center gap-1 pt-3 text-[11px] opacity-0 transition-opacity group-hover:opacity-100'>
+												继续读 <ChevronRight className='h-3 w-3' />
+											</span>
+										</TiltSurface>
+									</Link>
+								</Reveal>
 
 								<div className='flex h-full flex-col gap-2'>
 									{small.map((it, i) => (
-										<Link
-											key={it.slug}
-											href={`/blog/${it.slug}`}
-											{...fade(0.1 + i * 0.05)}
-											className='ink-fade-up group glass-1 hover:border-brand/40 flex flex-1 flex-col rounded-xl px-3.5 py-3 transition-colors'>
-											<div className='text-secondary flex items-center gap-2 text-[11px]'>
-												<span>{dayjs(it.date).format('YYYY-MM-DD')}</span>
-												{it.category && <span className='text-brand-ink opacity-90'>{it.category}</span>}
-											</div>
-											<h3 className='group-hover:text-brand-ink mt-1.5 text-[14px] leading-[1.55] font-medium transition-colors max-sm:text-[15px]'>
-												{it.title}
-											</h3>
-											<p className='text-secondary mt-1 line-clamp-2 text-[11.5px] leading-[1.8] max-sm:text-[12.5px]'>{plainInline(it.summary)}</p>
-										</Link>
+										<Reveal key={it.slug} delay={0.1 + i * 0.05} className='flex'>
+											<TiltSurface
+												spotlight
+												dataSfx='hover'
+												className='glass-1 hover:border-brand/40 flex flex-1 flex-col rounded-xl px-3.5 py-3 transition-colors'>
+												<Link href={`/blog/${it.slug}`} data-sfx='tap' className='group flex flex-1 flex-col'>
+													<div className='text-secondary flex items-center gap-2 text-[11px]'>
+														<span>{dayjs(it.date).format('YYYY-MM-DD')}</span>
+														{it.category && <span className='text-brand-ink opacity-90'>{it.category}</span>}
+													</div>
+													<h3 className='group-hover:text-brand-ink mt-1.5 text-[14px] leading-[1.55] font-medium transition-colors max-sm:text-[15px]'>
+														{it.title}
+													</h3>
+													<p className='text-secondary mt-1 line-clamp-2 text-[11.5px] leading-[1.8] max-sm:text-[12.5px]'>{plainInline(it.summary)}</p>
+												</Link>
+											</TiltSurface>
+										</Reveal>
 									))}
 								</div>
 							</div>

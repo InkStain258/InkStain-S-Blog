@@ -1,8 +1,6 @@
 'use client'
-import { PropsWithChildren, useEffect, useState } from 'react'
-import dynamic from 'next/dynamic'
+import { PropsWithChildren } from 'react'
 import { useCenterInit } from '@/hooks/use-center'
-import BlurredBubblesBackground from './backgrounds/blurred-bubbles'
 import NavCard from '@/components/nav-card'
 import { Toaster } from 'sonner'
 import { CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon } from 'lucide-react'
@@ -17,7 +15,6 @@ import MusicCard from '@/components/music-card'
 import SplashScreen from '@/components/splash-screen'
 import PageTransition from '@/components/page-transition'
 import WeatherWidget from '@/components/weather-widget'
-import ThemeToggle from '@/components/theme-toggle'
 import ReadingProgress from '@/components/reading-progress'
 import ImageLightbox from '@/components/image-lightbox'
 import SiteFooter from './site-footer'
@@ -26,37 +23,22 @@ import SearchDialog from '@/components/search-dialog'
 import ReadingPrefs from '@/components/reading-prefs'
 import { useTheme } from '@/hooks/use-theme'
 import { usePathname } from 'next/navigation'
-
-// 纯氛围装饰：拆成独立 chunk，等浏览器空闲再挂载，不占首屏
-const ClickEffect = dynamic(() => import('@/components/click-effect'), { ssr: false })
-const CursorGlow = dynamic(() => import('@/components/cursor-glow'), { ssr: false })
+import AmbientStage from '@/components/ambient-stage'
+import SiteDock from '@/components/site-dock'
+import SoundRuntime from '@/components/sound-runtime'
 
 export default function Layout({ children }: PropsWithChildren) {
 	useCenterInit()
 	useSizeInit()
-	const { cardStyles, siteContent, regenerateKey } = useConfigStore()
+	const { cardStyles, siteContent } = useConfigStore()
 	// 装饰层开关（站点设置 → 首页外观），缺省按旧的「全开」逻辑之外保守取值
 	const deco = (siteContent as any).decorations ?? {}
-				const wantGlow = deco.glow ?? true
+	const wantGlow = deco.glow ?? true
 	const wantClick = deco.click ?? true
 	const { maxSM } = useSize()
 	const { theme } = useTheme()
-	const isDark = theme === 'dark'
 	const pathname = usePathname()
 	const isHome = pathname === '/'
-
-	// 浏览器空闲后再启动装饰层，首屏只渲染内容
-	const [idle, setIdle] = useState(false)
-
-	useEffect(() => {
-		const w = window as any
-		if (typeof w.requestIdleCallback === 'function') {
-			const id = w.requestIdleCallback(() => setIdle(true), { timeout: 2500 })
-			return () => w.cancelIdleCallback?.(id)
-		}
-		const t = setTimeout(() => setIdle(true), 1200)
-		return () => clearTimeout(t)
-	}, [])
 
 	const backgroundImages = (siteContent.backgroundImages ?? []) as Array<{ id: string; url: string }>
 	const currentBackgroundImageId = siteContent.currentBackgroundImageId
@@ -71,14 +53,12 @@ export default function Layout({ children }: PropsWithChildren) {
 				className='sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100000] focus:rounded-xl focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-black focus:shadow-lg'>
 				跳到正文
 			</a>
+			<SoundRuntime />
 			<SplashScreen />
-			{idle && wantClick && <ClickEffect />}
-			<ThemeToggle />
+			<SiteDock />
 			{/* 文章页有目录进度条，全站顶部条只在列表/首页出现，避免两条进度打架 */}
 			{!/^\/blog\/[^/]+$/.test(pathname || '') && <ReadingProgress />}
 			<ImageLightbox />
-			{idle && wantGlow && <CursorGlow />}
-
 
 			<Toaster
 				position='bottom-right'
@@ -92,19 +72,18 @@ export default function Layout({ children }: PropsWithChildren) {
 				}}
 				style={{ '--border-radius': '12px' } as React.CSSProperties}
 			/>
+			<AmbientStage theme={theme} interactive={wantGlow} pulses={wantClick} className={currentBackgroundImage ? 'opacity-45' : undefined} />
 			{currentBackgroundImage && (
 				<div
-					className='fixed inset-0 z-0 overflow-hidden'
+					className='fixed inset-0 z-[1] overflow-hidden'
 					style={{
 						backgroundImage: `url(${currentBackgroundImage.url})`,
-						backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat'
+						backgroundSize: 'cover',
+						backgroundPosition: 'center',
+						backgroundRepeat: 'no-repeat'
 					}}
 				/>
 			)}
-			<BlurredBubblesBackground colors={siteContent.backgroundColors} regenerateKey={regenerateKey} />
-
-			{/* 键盘/读屏用户第一个 Tab 就能跳到正文，跳过导航与装饰层 */}
-			
 
 			{/* min-h-full 而不是 h-full：内容比视口高时，main 要能被撑开，
 			    否则页面高度锁在 100vh，滚动落到 body 上，window.scrollY 永远是 0
@@ -119,7 +98,7 @@ export default function Layout({ children }: PropsWithChildren) {
 				<SiteFooter />
 				{!maxSM && (siteContent as any).homeLayout !== 'magazine' && cardStyles.musicCard?.enabled !== false && <MusicCard />}
 				{!maxSM && isHome && (
-					<div className="fixed bottom-6 left-6 z-40 w-36">
+					<div className='fixed bottom-6 left-6 z-40 w-36'>
 						<WeatherWidget />
 					</div>
 				)}

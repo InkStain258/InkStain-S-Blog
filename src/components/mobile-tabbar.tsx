@@ -51,6 +51,7 @@ export default function MobileTabbar() {
 					type='button'
 					onClick={openSearch}
 					aria-label='搜索'
+					data-sfx='none'
 					className='text-secondary hover:text-brand-ink flex min-h-[52px] flex-1 flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] transition-colors active:bg-white/5'>
 					<Search className='h-[18px] w-[18px]' strokeWidth={1.8} />
 					<span>搜索</span>

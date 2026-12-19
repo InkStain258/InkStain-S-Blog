@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Minus, Plus, RotateCcw, X } from 'lucide-react'
+import { playSound } from '@/lib/sound-effects'
 
 const MIN_SCALE = 1
 const MAX_SCALE = 6
@@ -34,6 +35,7 @@ export default function ImageLightbox() {
 
 	const goToImage = useCallback(
 		(target: HTMLImageElement) => {
+			playSound('hover')
 			setSrc(target.currentSrc || target.src)
 			reset()
 		},
@@ -41,9 +43,10 @@ export default function ImageLightbox() {
 	)
 
 	const close = useCallback(() => {
+		playSound('close')
 		setSrc(null)
 		reset()
-	}, [])
+	}, [reset])
 
 	const zoomBy = useCallback((factor: number) => {
 		setScale(s => {
@@ -63,6 +66,7 @@ export default function ImageLightbox() {
 			if (img.naturalWidth < 120) return
 			e.preventDefault()
 			triggerRef.current = target
+			playSound('open')
 			setSrc(img.currentSrc || img.src)
 		}
 		document.addEventListener('click', onClick)
@@ -117,6 +121,7 @@ export default function ImageLightbox() {
 			const target = step(e.key === 'ArrowRight' ? 1 : -1)
 			if (!target) return
 			e.preventDefault()
+			playSound('hover')
 			setSrc(target.currentSrc || target.src)
 			reset()
 		}
@@ -179,6 +184,7 @@ export default function ImageLightbox() {
 	const goto = (dir: 1 | -1) => {
 		const t = gallery[(curIdx + dir + gallery.length) % gallery.length]
 		if (!t) return
+		playSound('hover')
 		setSrc(t.currentSrc || t.src)
 		reset()
 	}

@@ -22,7 +22,7 @@ type TabType = 'site' | 'color' | 'layout'
 
 export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 	const { isAuth, setPrivateKey } = useAuthStore()
-	const { siteContent, setSiteContent, cardStyles, setCardStyles, regenerateBubbles } = useConfigStore()
+	const { siteContent, setSiteContent, cardStyles, setCardStyles } = useConfigStore()
 	const [formData, setFormData] = useState<SiteContent>(siteContent)
 	const [cardStylesData, setCardStylesData] = useState<CardStyles>(cardStyles)
 	const [originalData, setOriginalData] = useState<SiteContent>(siteContent)
@@ -179,7 +179,6 @@ export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 		// Restore to the state when dialog was opened
 		setSiteContent(originalData)
 		setCardStyles(originalCardStyles)
-		regenerateBubbles()
 		// Restore document title and meta if they were changed by preview
 		if (typeof document !== 'undefined') {
 			document.title = originalData.meta.title
@@ -217,7 +216,6 @@ export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 	const handlePreview = () => {
 		setSiteContent(formData)
 		setCardStyles(cardStylesData)
-		regenerateBubbles()
 
 		// Update document title
 		if (typeof document !== 'undefined') {
@@ -244,7 +242,8 @@ export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 		<>
 			<input
 				ref={keyInputRef}
-				type='file' aria-label='选择文件'
+				type='file'
+				aria-label='选择文件'
 				accept='.pem'
 				className='hidden'
 				onChange={async e => {
@@ -287,7 +286,7 @@ export default function ConfigDialog({ open, onClose }: ConfigDialogProps) {
 										{active && (
 											<motion.span
 												layoutId='cfg-tab-pill'
-												className='bg-card absolute inset-0 rounded-lg elev-1'
+												className='bg-card elev-1 absolute inset-0 rounded-lg'
 												transition={{ type: 'spring', stiffness: 420, damping: 34 }}
 											/>
 										)}

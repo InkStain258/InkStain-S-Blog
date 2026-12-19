@@ -11,6 +11,7 @@ import initialList from './list.json'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { RetryButton } from '@/components/ui/state-view'
+import { playSound } from '@/lib/sound-effects'
 import type { Share } from './components/share-card'
 import type { LogoItem } from './components/logo-upload-dialog'
 
@@ -97,8 +98,10 @@ export default function Page() {
 			setLogoItems(new Map())
 			setIsEditMode(false)
 			toast.success('保存成功！')
+			playSound('success')
 		} catch (e: any) {
 			toast.error('保存失败: ' + (e?.message || '未知错误'))
+			playSound('error')
 		} finally {
 			setIsSaving(false)
 		}

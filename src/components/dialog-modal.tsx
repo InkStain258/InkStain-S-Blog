@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'motion/react'
 import { cn } from '@/lib/utils'
+import { playSound } from '@/lib/sound-effects'
 
 interface DialogModalProps {
 	open: boolean
@@ -65,6 +66,12 @@ export function DialogModal({ open, onClose, children, className, disableCloseOn
 		}
 	}, [open])
 
+	useEffect(() => {
+		if (!open) return
+		playSound('open')
+		return () => playSound('close')
+	}, [open])
+
 	if (!mounted) return null
 
 	return createPortal(
@@ -74,7 +81,7 @@ export function DialogModal({ open, onClose, children, className, disableCloseOn
 					initial={{ opacity: 0 }}
 					animate={{ opacity: 1 }}
 					exit={{ opacity: 0 }}
-					className={'bg-card fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl'}
+					className={'modal-veil fixed inset-0 z-50 flex items-center justify-center p-4'}
 					onClick={disableCloseOnOverlay ? undefined : onClose}>
 					<motion.div
 						ref={dialogRef}

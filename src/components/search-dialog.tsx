@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import EmptyState from '@/components/empty-state'
 import { Search, CornerDownLeft, X } from 'lucide-react'
+import { playSound } from '@/lib/sound-effects'
 
 type Hit = { s: string; t: string; d: string; c: string; g: string[]; m: string; snippet: string; score: number }
 
@@ -41,7 +42,7 @@ export default function SearchDialog() {
 	const inputRef = useRef<HTMLInputElement>(null)
 	const dialogRef = useRef<HTMLDivElement>(null)
 	const abortRef = useRef<AbortController | null>(null)
-	const triggerRef = useRef<HTMLButtonElement>(null)
+	const wasOpenRef = useRef(false)
 
 	useEffect(() => {
 		const onKey = (e: KeyboardEvent) => {
@@ -62,13 +63,19 @@ export default function SearchDialog() {
 	}, [])
 
 	useEffect(() => {
+		if (open && !wasOpenRef.current) playSound('open')
+		else if (!open && wasOpenRef.current) playSound('close')
+		wasOpenRef.current = open
+	}, [open])
+
+	useEffect(() => {
 		if (!open) return
 		setActive(0)
 		const previous = document.activeElement as HTMLElement | null
 		const t = setTimeout(() => inputRef.current?.focus(), 60)
 		return () => {
 			clearTimeout(t)
-			;(previous || triggerRef.current)?.focus?.({ preventScroll: true })
+			previous?.focus?.({ preventScroll: true })
 		}
 	}, [open])
 
@@ -130,26 +137,17 @@ export default function SearchDialog() {
 			e.preventDefault()
 			setActive(i => Math.max(i - 1, 0))
 		} else if (e.key === 'Enter' && hits[active]) {
+			playSound('tap')
 			window.location.href = `/blog/${hits[active].s}`
 		}
 	}
 
 	return (
 		<>
-			<button
-				type='button'
-				ref={triggerRef}
-				onClick={() => setOpen(true)}
-				aria-label='搜索'
-				title='搜索（⌘K）'
-				className='glass-2 text-secondary hover:text-brand-ink fixed top-4 right-16 z-40 hidden h-11 w-11 place-items-center rounded-xl transition-colors hover:scale-105 md:grid'>
-				<Search className='h-4 w-4' />
-			</button>
-
 			{open && (
 				<div
 					onClick={() => setOpen(false)}
-					className='ink-fade-in fixed inset-0 z-[80] flex items-start justify-center bg-black/25 px-4 pt-[12vh] backdrop-blur-sm'
+					className='modal-veil ink-fade-in fixed inset-0 z-[80] flex items-start justify-center px-4 pt-[12vh]'
 					style={{ animationDuration: '0.18s' }}>
 					<div
 						ref={dialogRef}

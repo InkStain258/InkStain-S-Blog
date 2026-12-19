@@ -8,6 +8,7 @@ import { Loader2, Search as SearchIcon } from 'lucide-react'
 import { PageHeader, PageShell } from '@/components/ui/page-shell'
 import { StateView } from '@/components/ui/state-view'
 import { Button } from '@/components/ui/button'
+import { playSound } from '@/lib/sound-effects'
 
 type Hit = {
 	s: string
@@ -61,6 +62,7 @@ function SearchInner() {
 			setTotal(0)
 			setTook(null)
 			setError('搜索服务暂时没有响应，请稍后重试。')
+			playSound('error')
 		} finally {
 			if (requestId === requestRef.current) setLoading(false)
 		}

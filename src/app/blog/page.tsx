@@ -24,6 +24,7 @@ import { Check } from 'lucide-react'
 import { BlogCoverHoverPreview, useBlogCoverHover } from './components/blog-cover-hover'
 import { CategoryModal } from './components/category-modal'
 import { pathsFromTree } from '@/lib/categories'
+import { playSound } from '@/lib/sound-effects'
 import { PageHeader, PageShell } from '@/components/ui/page-shell'
 import { StateView } from '@/components/ui/state-view'
 import { Button } from '@/components/ui/button'
@@ -296,9 +297,11 @@ export default function BlogPage() {
 			setEditMode(false)
 			setSelectedSlugs(new Set())
 			setCategoryModalOpen(false)
+			playSound('success')
 		} catch (error: any) {
 			console.error(error)
 			toast.error(error?.message || '保存失败')
+			playSound('error')
 		} finally {
 			setSaving(false)
 		}

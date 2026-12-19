@@ -6,6 +6,7 @@ import clsx from 'clsx'
 import { cn } from '@/lib/utils'
 import { toast } from 'sonner'
 import { BLOG_SLUG_KEY } from '@/consts'
+import { playSound } from '@/lib/sound-effects'
 
 type LikeButtonProps = {
 	slug?: string
@@ -56,16 +57,16 @@ export default function LikeButton({ slug = 'inkstain', delay, className }: Like
 		return typeof data?.count === 'number' ? data.count : null
 	}, [])
 
-	const { data: fetchedCount, mutate } = useSWR(
-		REMOTE_ENABLED && slug ? `${ENDPOINT}?slug=${encodeURIComponent(slug)}` : null,
-		fetcher,
-		{ revalidateOnFocus: false, dedupingInterval: 1000 * 10 }
-	)
+	const { data: fetchedCount, mutate } = useSWR(REMOTE_ENABLED && slug ? `${ENDPOINT}?slug=${encodeURIComponent(slug)}` : null, fetcher, {
+		revalidateOnFocus: false,
+		dedupingInterval: 1000 * 10
+	})
 
 	const handleLike = useCallback(async () => {
 		if (!slug) return
 		setLiked(true)
 		setJustLiked(true)
+		playSound('success')
 
 		// Create particle effects
 		const newParticles = Array.from({ length: 6 }, (_, i) => ({
@@ -115,6 +116,8 @@ export default function LikeButton({ slug = 'inkstain', delay, className }: Like
 				whileTap={{ scale: 0.95 }}
 				aria-label='Like this post'
 				onClick={handleLike}
+				data-sfx='none'
+				data-sfx-hover
 				className={clsx('card heartbeat-container relative overflow-visible rounded-full p-3', className)}>
 				<AnimatePresence>
 					{particles.map(particle => (

@@ -38,7 +38,7 @@ export default function RandomRoam() {
 				onClick={roam}
 				aria-label='随机看一篇'
 				title='随机看一篇'
-				className='bg-card border-backdrop elev-3 group relative grid h-11 w-11 place-items-center rounded-full border backdrop-blur-md transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none'>
+				className='glass-2 border-backdrop group relative grid h-11 w-11 place-items-center rounded-full transition-transform hover:scale-105 active:scale-95 motion-reduce:transform-none'>
 				<span className={spinning ? 'spin-once inline-block' : 'inline-block'}>
 					<Dices className='text-brand-ink h-4.5 w-4.5' />
 				</span>

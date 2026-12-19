@@ -1,103 +1,109 @@
 @theme {
-  --color-primary: var(--ink-primary);
-  --color-secondary: var(--ink-secondary);
-  --color-brand-secondary: var(--ink-brand-secondary);
-  --color-bg: var(--ink-bg);
-  --color-border: var(--ink-border);
-  --color-brand: var(--ink-brand);
-  --color-brand-ink: var(--ink-brand-ink);
-  --color-on-brand: var(--ink-brand-on);
-  --color-card: var(--ink-card);
-  --color-article: var(--ink-article);
+	--color-primary: var(--ink-primary);
+	--color-secondary: var(--ink-secondary);
+	--color-brand-secondary: var(--ink-brand-secondary);
+	--color-bg: var(--ink-bg);
+	--color-border: var(--ink-border);
+	--color-brand: var(--ink-brand);
+	--color-brand-ink: var(--ink-brand-ink);
+	--color-on-brand: var(--ink-brand-on);
+	--color-card: var(--ink-card);
+	--color-article: var(--ink-article);
 
-  --font-averia: 'Averia Gruesa Libre', sans-serif;
-  --font-sans:
-    'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'PingFang SC', -apple-system, system-ui, 'Segoe UI', Roboto,
-    'Hiragino Sans GB', 'Microsoft YaHei', Arial, sans-serif;
+	--font-averia: 'Averia Gruesa Libre', sans-serif;
+	--font-sans:
+		'LXGW WenKai', 'Kaiti SC', 'STKaiti', 'KaiTi', '楷体', 'PingFang SC', -apple-system, system-ui, 'Segoe UI', Roboto, 'Hiragino Sans GB', 'Microsoft YaHei',
+		Arial, sans-serif;
 }
 
 :root {
-  --ink-primary: #334f52;
-  --ink-secondary: #5e6c76;  /* 原 #62707a 在 #eeeeee 上只有 4.40，差一点点 */
-  --ink-brand-secondary: #1fc9e7;
-  --ink-bg: #eeeeee;
-  --ink-border: #fff;
-  --ink-brand: #35bfab;
-  /* 文字用的品牌色：比装饰用的亮青绿深一档，保证在 #eeeeee 上 ≥4.5:1。
-     装饰/背景仍用 --ink-brand，视觉不变。 */
-  --ink-brand-ink: #14796a;
-  /* 品牌色实心底上的文字：亮青绿底配白字只有 2.28:1，改深墨色后 5.4:1 */
-  --ink-brand-on: #062f2a;
-  --ink-card: #ffffff66;
-  --ink-article: #ffffffcc;
+	--ink-primary: #17383c;
+	--ink-secondary: #536872;
+	--ink-brand-secondary: #e4b65c;
+	--ink-bg: #eef5f2;
+	--ink-border: #ffffffc7;
+	--ink-brand: #22b9aa;
+	--ink-brand-ink: #0a756a;
+	--ink-brand-on: #042e29;
+	--ink-card: #ffffff78;
+	--ink-article: #ffffffd4;
 
-  /* ===== 玻璃材质（亮色）=====
+	/* ===== 玻璃材质（亮色）=====
      四件套：填充 / 渐变描边的两端 / 内高光 / 外双层投影。
      元素只声明自己是玻璃第几级，具体光学参数在这里换主题。 */
-  /* 填充改成上亮下暗的两端，模拟「顶部受光」的玻璃面 */
-  --glass-1-top: #ffffffd1;
-  --glass-1-bot: #ffffff9e;
-  --glass-2-top: #ffffffe6;
-  --glass-2-bot: #ffffffc4;
-  --glass-3-top: #fffffff5;
-  --glass-3-bot: #ffffffeb;
-  --glass-1-bg: #fff9;
-  --glass-2-bg: #ffffffb3;
-  --glass-3-bg: #ffffffd9;
-  --glass-edge-a: rgb(255 255 255 / 0.9);
-  --glass-edge-b: rgb(20 40 50 / 0.1);
-  --glass-hi: rgb(255 255 255 / 0.7);
-  --glass-lo: rgb(20 40 50 / 0.06);
-  --glass-shadow-1: 0 1px 2px -1px rgb(20 40 50 / 0.08), 0 8px 20px -12px rgb(20 40 50 / 0.16);
-  --glass-shadow-2: 0 1px 2px -1px rgb(20 40 50 / 0.1), 0 14px 32px -18px rgb(20 40 50 / 0.26);
-  --glass-shadow-3: 0 4px 10px -4px rgb(20 40 50 / 0.14), 0 28px 64px -28px rgb(20 40 50 / 0.34);
+	/* 填充改成上亮下暗的两端，模拟「顶部受光」的玻璃面 */
+	--glass-1-top: rgb(255 255 255 / 0.88);
+	--glass-1-bot: rgb(248 255 253 / 0.64);
+	--glass-2-top: rgb(255 255 255 / 0.94);
+	--glass-2-bot: rgb(246 253 252 / 0.76);
+	--glass-3-top: rgb(255 255 255 / 0.97);
+	--glass-3-bot: rgb(244 252 251 / 0.9);
+	--glass-1-bg: #ffffffa6;
+	--glass-2-bg: #ffffffc9;
+	--glass-3-bg: #fffffff0;
+	--glass-edge-a: rgb(255 255 255 / 0.98);
+	--glass-edge-b: rgb(14 68 72 / 0.14);
+	--glass-hi: rgb(255 255 255 / 0.9);
+	--glass-lo: rgb(14 68 72 / 0.07);
+	--glass-shadow-1: 0 1px 2px -1px rgb(13 54 58 / 0.08), 0 10px 26px -16px rgb(13 54 58 / 0.2);
+	--glass-shadow-2: 0 2px 4px -2px rgb(13 54 58 / 0.1), 0 18px 42px -22px rgb(13 54 58 / 0.28);
+	--glass-shadow-3: 0 8px 18px -10px rgb(13 54 58 / 0.16), 0 34px 80px -34px rgb(13 54 58 / 0.38);
 }
 
 .dark {
-  --ink-primary: #e0e0e0;
-  --ink-secondary: #9aa5c2;
-  --ink-brand-secondary: #2fcbe7;
-  --ink-bg: #1a1a2e;
-  --ink-border: #2a2a4a;
-  --ink-brand: #2fcbe7;
-  --ink-brand-ink: #2fcbe7;  /* 暗底上亮青本身就达标（8.79:1），文字色不用降 */
-  --ink-brand-on: #08243a;   /* 亮青底上白字只有 1.94，必须用深字 */
-  --ink-card: #16213e88;
-  --ink-article: #1e2a3a88;
+	color-scheme: dark;
+	--ink-primary: #edf3ff;
+	--ink-secondary: #9eaccb;
+	--ink-brand-secondary: #a58cff;
+	--ink-bg: #070c1a;
+	--ink-border: #ffffff1f;
+	--ink-brand: #43d7ff;
+	--ink-brand-ink: #72e5ff;
+	--ink-brand-on: #041c2d;
+	--ink-card: #0c1730a8;
+	--ink-article: #0d1934d9;
 
-  /* 玻璃材质（暗色）：描边亮度降下来，光靠内高光一线「刃口」，投影更深 */
-  /* 深玻璃：基色就是原来的 #16213e，只在上沿提一点点蓝，靠高光和描边做出「剔透」 */
-  --glass-1-top: rgb(26 40 84 / 0.3);
-  --glass-1-bot: rgb(10 17 36 / 0.24);
-  --glass-2-top: rgb(30 46 96 / 0.38);
-  --glass-2-bot: rgb(12 20 42 / 0.3);
-  --glass-3-top: rgb(16 25 52 / 0.96);
-  --glass-3-bot: rgb(10 16 36 / 0.92);
-  --glass-1-bg: #1b275266;
-  --glass-2-bg: #1f2d5c8a;
-  --glass-3-bg: #101a30f2;
-  --glass-edge-a: rgb(255 255 255 / 0.4);
-  --glass-edge-b: rgb(255 255 255 / 0.1);
-  --glass-hi: rgb(255 255 255 / 0.34);
-  --glass-lo: rgb(0 0 0 / 0.34);
-  --glass-shadow-1: 0 1px 2px -1px rgb(0 0 0 / 0.35), 0 10px 24px -14px rgb(0 0 0 / 0.45);
-  --glass-shadow-2: 0 2px 4px -2px rgb(0 0 0 / 0.4), 0 18px 40px -20px rgb(0 0 0 / 0.55);
-  --glass-shadow-3: 0 6px 14px -6px rgb(0 0 0 / 0.5), 0 32px 72px -32px rgb(0 0 0 / 0.65);
+	/* 玻璃材质（暗色）：描边亮度降下来，光靠内高光一线「刃口」，投影更深 */
+	/* 深玻璃：基色就是原来的 #16213e，只在上沿提一点点蓝，靠高光和描边做出「剔透」 */
+	--glass-1-top: rgb(22 41 82 / 0.56);
+	--glass-1-bot: rgb(8 16 36 / 0.44);
+	--glass-2-top: rgb(27 46 94 / 0.64);
+	--glass-2-bot: rgb(10 19 42 / 0.54);
+	--glass-3-top: rgb(18 30 62 / 0.96);
+	--glass-3-bot: rgb(8 14 32 / 0.94);
+	--glass-1-bg: #0d1a35a8;
+	--glass-2-bg: #12234bbd;
+	--glass-3-bg: #0c1730f5;
+	--glass-edge-a: rgb(185 236 255 / 0.38);
+	--glass-edge-b: rgb(140 120 255 / 0.14);
+	--glass-hi: rgb(255 255 255 / 0.28);
+	--glass-lo: rgb(0 0 0 / 0.38);
+	--glass-shadow-1: 0 1px 2px -1px rgb(0 0 0 / 0.42), 0 12px 28px -14px rgb(0 0 0 / 0.52);
+	--glass-shadow-2: 0 2px 6px -2px rgb(0 0 0 / 0.46), 0 22px 48px -22px rgb(0 0 0 / 0.62);
+	--glass-shadow-3: 0 8px 20px -8px rgb(0 0 0 / 0.56), 0 38px 88px -36px rgb(0 0 0 / 0.74);
 }
 
 /* ===== 阴影层级 e1–e4 =====
    小元素（按钮、色块、弹层）统一走这四级，别再直接写 shadow-sm/lg；
    玻璃卡片的阴影在 --glass-shadow-* 里，不在这里。 */
 :root {
-  --elev-1: 0 1px 2px -1px rgb(20 40 50 / 0.1);
-  --elev-2: 0 2px 6px -2px rgb(20 40 50 / 0.14);
-  --elev-3: 0 10px 26px -14px rgb(20 40 50 / 0.24);
-  --elev-4: 0 18px 52px -22px rgb(20 40 50 / 0.3);
+	--elev-1: 0 1px 2px -1px rgb(14 54 58 / 0.1);
+	--elev-2: 0 2px 8px -2px rgb(14 54 58 / 0.16);
+	--elev-3: 0 12px 32px -16px rgb(14 54 58 / 0.26);
+	--elev-4: 0 22px 60px -24px rgb(14 54 58 / 0.34);
+
+	--motion-fast: 160ms;
+	--motion-base: 280ms;
+	--motion-slow: 520ms;
+	--motion-veil: 760ms;
+	--ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+	--ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+	--ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 .dark {
-  --elev-1: 0 1px 2px -1px rgb(0 0 0 / 0.4);
-  --elev-2: 0 2px 8px -2px rgb(0 0 0 / 0.45);
-  --elev-3: 0 12px 30px -16px rgb(0 0 0 / 0.55);
-  --elev-4: 0 20px 56px -24px rgb(0 0 0 / 0.62);
+	--elev-1: 0 1px 2px -1px rgb(0 0 0 / 0.46);
+	--elev-2: 0 2px 10px -2px rgb(0 0 0 / 0.52);
+	--elev-3: 0 14px 36px -18px rgb(0 0 0 / 0.64);
+	--elev-4: 0 24px 68px -26px rgb(0 0 0 / 0.74);
 }

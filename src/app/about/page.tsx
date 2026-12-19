@@ -13,6 +13,7 @@ import initialData from './list.json'
 import SiteStats from '@/components/site-stats'
 import { Button } from '@/components/ui/button'
 import { PageHeader, PageShell } from '@/components/ui/page-shell'
+import { playSound } from '@/lib/sound-effects'
 
 export default function Page() {
 	const [data, setData] = useState<AboutData>(initialData as AboutData)
@@ -61,9 +62,11 @@ export default function Page() {
 			setIsEditMode(false)
 			setIsPreviewMode(false)
 			toast.success('保存成功！')
+			playSound('success')
 		} catch (error: any) {
 			console.error('Failed to save:', error)
 			toast.error(`保存失败: ${error?.message || '未知错误'}`)
+			playSound('error')
 		} finally {
 			setIsSaving(false)
 		}

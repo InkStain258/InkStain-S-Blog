@@ -9,6 +9,7 @@ import { StateView } from '@/components/ui/state-view'
 import { DialogModal } from '@/components/dialog-modal'
 import { toast } from 'sonner'
 import { INIT_DELAY } from '@/consts'
+import { playSound } from '@/lib/sound-effects'
 
 type GuestMessage = {
 	id: string
@@ -129,6 +130,7 @@ export default function GuestbookPage() {
 		const text = content.trim()
 		if (text.length < 2) {
 			toast.error('写点什么再提交吧')
+			playSound('error')
 			return
 		}
 		setSending(true)
@@ -141,15 +143,18 @@ export default function GuestbookPage() {
 			const d = await r.json()
 			if (!r.ok || !d.ok) {
 				toast.error(d.error || '提交失败')
+				playSound('error')
 				const m = String(d.error || '').match(/(\d+)\s*秒/)
 				if (r.status === 429 && m) startCooldown(Number(m[1]))
 				return
 			}
 			setContent('')
 			toast.success(d.message || '已提交，等待审核')
+			playSound('success')
 			startCooldown(30)
 		} catch {
 			toast.error('网络异常，稍后再试')
+			playSound('error')
 		} finally {
 			setSending(false)
 		}
@@ -160,6 +165,7 @@ export default function GuestbookPage() {
 		if (replySending) return
 		if (text.length < 1) {
 			toast.error('回复点什么吧')
+			playSound('error')
 			return
 		}
 		setReplySending(true)
@@ -173,6 +179,7 @@ export default function GuestbookPage() {
 				const d = await r.json()
 				if (!r.ok || !d.ok) throw new Error(d?.error || '发布失败')
 				toast.success('已作为博主发布')
+				playSound('success')
 				await load()
 			} else {
 				const r = await fetch('/api/guestbook', {
@@ -183,11 +190,13 @@ export default function GuestbookPage() {
 				const d = await r.json()
 				if (!r.ok || !d.ok) throw new Error(d?.error || '提交失败')
 				toast.success('回复已提交，审核通过后显示')
+				playSound('success')
 			}
 			setReplyText('')
 			setReplyTo(null)
 		} catch (e: any) {
 			toast.error(e?.message || '发送失败')
+			playSound('error')
 		} finally {
 			setReplySending(false)
 		}

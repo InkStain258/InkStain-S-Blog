@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import { MessageSquare, Send, ShieldCheck, Loader2, CornerDownRight, Crown } from 'lucide-react'
 import dayjs from 'dayjs'
+import { playSound } from '@/lib/sound-effects'
 
 type Comment = {
 	id: string
@@ -101,7 +102,10 @@ export default function ArticleComments({ slug }: { slug: string }) {
 
 	async function submit() {
 		if (sending) return
-		if (content.trim().length < 2) return flash('err', '至少写两个字吧')
+		if (content.trim().length < 2) {
+			playSound('error')
+			return flash('err', '至少写两个字吧')
+		}
 		setSending(true)
 		try {
 			const r = await fetch('/api/comments', {
@@ -113,11 +117,14 @@ export default function ArticleComments({ slug }: { slug: string }) {
 			if (d?.ok) {
 				setContent('')
 				flash('ok', d.message || '已提交，等待审核')
+				playSound('success')
 			} else {
 				flash('err', d?.error || '提交失败')
+				playSound('error')
 			}
 		} catch {
 			flash('err', '网络不太顺畅，稍后再试')
+			playSound('error')
 		} finally {
 			setSending(false)
 		}
@@ -127,7 +134,10 @@ export default function ArticleComments({ slug }: { slug: string }) {
 	async function sendReply(parentId: string) {
 		const text = replyText.trim()
 		if (replySending) return
-		if (text.length < 1) return flash('err', '回复点什么吧')
+		if (text.length < 1) {
+			playSound('error')
+			return flash('err', '回复点什么吧')
+		}
 		setReplySending(true)
 		try {
 			if (adminKey) {
@@ -139,6 +149,7 @@ export default function ArticleComments({ slug }: { slug: string }) {
 				const d = await r.json()
 				if (!r.ok || !d.ok) throw new Error(d?.error || '发布失败')
 				flash('ok', '已作为博主发布')
+				playSound('success')
 				const rr = await fetch(`/api/comments?slug=${encodeURIComponent(slug)}`, { cache: 'no-store' })
 				const dd = await rr.json()
 				setItems(Array.isArray(dd?.items) ? dd.items : [])
@@ -151,11 +162,13 @@ export default function ArticleComments({ slug }: { slug: string }) {
 				const d = await r.json()
 				if (!r.ok || !d.ok) throw new Error(d?.error || '提交失败')
 				flash('ok', '回复已提交，审核通过后会显示')
+				playSound('success')
 			}
 			setReplyText('')
 			setReplyTo(null)
 		} catch (e: any) {
 			flash('err', e?.message || '发送失败')
+			playSound('error')
 		} finally {
 			setReplySending(false)
 		}

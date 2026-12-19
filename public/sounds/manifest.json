@@ -1,0 +1,132 @@
+{
+  "version": 3,
+  "format": "mp3",
+  "sampleRate": 48000,
+  "bitrateKbps": 192,
+  "generator": "scripts/audio/generate_ui_sounds.py",
+  "license": "mixed CC0-1.0 / CC-BY-4.0, see scripts/audio/CREDITS.md",
+  "palette": [
+    "古筝",
+    "琵琶",
+    "二胡",
+    "笛子",
+    "锣"
+  ],
+  "key": "D major pentatonic / erhu C5 for error",
+  "sounds": {
+    "ui-hover": {
+      "src": "/sounds/ui-hover.mp3",
+      "duration": 0.36,
+      "enabled": true,
+      "peakDb": -6.0,
+      "loudnessLufs": null,
+      "rmsDb": -23.9,
+      "bitrateKbps": 192,
+      "instruments": [
+        "古筝"
+      ],
+      "composition": "古筝 E4 单音轻拨，保留自然衰减"
+    },
+    "ui-tap": {
+      "src": "/sounds/ui-tap.mp3",
+      "duration": 0.42,
+      "enabled": true,
+      "peakDb": -4.2,
+      "loudnessLufs": -20.3,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "琵琶",
+        "古筝"
+      ],
+      "composition": "琵琶 D5 短拨，以极轻古筝 A3 托底"
+    },
+    "ui-toggle": {
+      "src": "/sounds/ui-toggle.mp3",
+      "duration": 0.64,
+      "enabled": true,
+      "peakDb": -4.2,
+      "loudnessLufs": -21.09,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "古筝",
+        "琵琶"
+      ],
+      "composition": "古筝 A3→D4 上行两拨，琵琶 A4 轻声回应"
+    },
+    "ui-open": {
+      "src": "/sounds/ui-open.mp3",
+      "duration": 0.88,
+      "enabled": true,
+      "peakDb": -2.5,
+      "loudnessLufs": -22.52,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "琵琶",
+        "古筝",
+        "笛子"
+      ],
+      "composition": "琵琶 D5→F#5 上行，古筝 A3 承托，笛子 B4 气声铺尾"
+    },
+    "ui-close": {
+      "src": "/sounds/ui-close.mp3",
+      "duration": 0.8,
+      "enabled": true,
+      "peakDb": -3.2,
+      "loudnessLufs": -19.99,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "琵琶",
+        "古筝"
+      ],
+      "composition": "琵琶 F#5→D5 下行，与 open 构成镜像，古筝 A3 轻收"
+    },
+    "ui-page": {
+      "src": "/sounds/ui-page.mp3",
+      "duration": 1.04,
+      "enabled": true,
+      "peakDb": -3.2,
+      "loudnessLufs": -18.55,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "古筝"
+      ],
+      "composition": "苏州传统录音中的古筝自然扫弦，古筝 A3 轻托"
+    },
+    "ui-error": {
+      "src": "/sounds/ui-error.mp3",
+      "duration": 0.84,
+      "enabled": true,
+      "peakDb": -9.8,
+      "loudnessLufs": -18.65,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "二胡",
+        "琵琶",
+        "古筝"
+      ],
+      "composition": "二胡 C5 短弓轻叹，叠琵琶 A4 与古筝 A3，柔和提示而非电子警报"
+    },
+    "ui-success": {
+      "src": "/sounds/ui-success.mp3",
+      "duration": 1.36,
+      "enabled": true,
+      "peakDb": -2.5,
+      "loudnessLufs": -21.17,
+      "rmsDb": null,
+      "bitrateKbps": 192,
+      "instruments": [
+        "古筝",
+        "琵琶",
+        "笛子",
+        "锣"
+      ],
+      "composition": "古筝 D–F#–A–D 上行琶音，琵琶 F#5 点亮，笛子 A5 与轻锣收束"
+    }
+  }
+}

@@ -43,12 +43,13 @@ export function PageHeader({
 					{back.label}
 				</Link>
 			)}
-			<div className='border-border/60 flex items-center justify-between gap-4 border-b pb-3'>
+			<div className='border-border/60 relative flex items-center justify-between gap-4 border-b pb-3'>
 				<span className='text-brand-ink flex items-center gap-1.5 text-[10.5px] tracking-[0.3em] uppercase'>
 					{Icon && <Icon className='h-3 w-3' />}
 					{eyebrow}
 				</span>
 				{count != null && <span className='text-secondary text-[10.5px] tabular-nums opacity-60'>{count}</span>}
+				<span aria-hidden className='from-brand via-brand-secondary to-brand/0 absolute -bottom-px left-0 h-px w-24 bg-gradient-to-r opacity-75' />
 			</div>
 			<div className='mt-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between'>
 				<div className='min-w-0'>

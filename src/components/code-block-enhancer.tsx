@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect } from 'react'
+import { playSound } from '@/lib/sound-effects'
 
 /**
  * 正文代码块增强：右上角语言标签 + 一键复制。
@@ -74,6 +75,7 @@ export default function CodeBlockEnhancer() {
 				btn.type = 'button'
 				btn.className = 'code-copy'
 				btn.setAttribute('aria-label', '复制代码')
+				btn.dataset.sfx = 'none'
 				btn.innerHTML =
 					'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>复制</span>'
 
@@ -92,6 +94,7 @@ export default function CodeBlockEnhancer() {
 					btn.classList.add('copied')
 					const span = btn.querySelector('span')
 					if (span) span.textContent = '已复制'
+					playSound('success')
 					setTimeout(() => {
 						btn.classList.remove('copied')
 						if (span) span.textContent = '复制'

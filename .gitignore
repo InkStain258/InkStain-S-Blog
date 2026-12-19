@@ -51,3 +51,6 @@ next-env.d.ts
 
 # 本地留言/评论的降级存储
 .data/
+
+# 音频素材抓取缓存（仅保留脚本与精简后的无损片段）
+/scripts/audio/raw/

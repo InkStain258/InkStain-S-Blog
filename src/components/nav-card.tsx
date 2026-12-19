@@ -74,8 +74,7 @@ const list = [
 		iconActive: GuestbookFilled,
 		label: '留言板',
 		href: '/guestbook'
-	},
-	
+	}
 ]
 
 const extraSize = 8
@@ -135,6 +134,8 @@ export default function NavCard() {
 	const size = useMemo<{ width: number; height?: number }>(() => {
 		if (form === 'mini') return { width: 64, height: 64 }
 		else if (form === 'icons') {
+			// 手机只保留头像入口，给右上角的「声音 + 主题」控制坞让位。
+			if (maxSM) return { width: 62, height: 60 }
 			// 竖屏时 8 个图标放不进 404；而且右上角有固定的主题切换按钮，
 			// 宽度要给它留出位置，否则最后一个图标会被盖住。
 			const avail = viewportW ? Math.min(404, viewportW - 76) : 404
@@ -143,7 +144,7 @@ export default function NavCard() {
 		// 竖向导航的高度交给内容自己决定：
 		// 列表项会变（这一轮加了「首页」），写死高度就会让最后一项掉到玻璃底板外面。
 		return { width: styles.width }
-	}, [form, styles, viewportW])
+	}, [form, styles, viewportW, maxSM])
 
 	useEffect(() => {
 		if (form === 'icons' && activeIndex !== undefined && hoveredIndex !== activeIndex) {
@@ -167,12 +168,7 @@ export default function NavCard() {
 					height={size.height}
 					x={position.x}
 					y={position.y}
-					className={clsx(
-						'z-[70]',
-						form != 'full' && 'overflow-hidden',
-						form === 'mini' && 'p-3',
-						form === 'icons' && 'flex items-center gap-6 p-3'
-					)}>
+					className={clsx('z-[70]', form != 'full' && 'overflow-hidden', form === 'mini' && 'p-3', form === 'icons' && 'flex items-center gap-6 p-3')}>
 					{form === 'full' && siteContent.enableChristmas && (
 						<>
 							<img
@@ -194,7 +190,7 @@ export default function NavCard() {
 							className='rounded-full'
 						/>
 						{form === 'full' && <span className='font-averia text-xl leading-none font-medium whitespace-nowrap'>{siteContent.meta.title}</span>}
-						{form === 'full' && <span className='text-brand-ink text-[11px] font-medium'>(开发中)</span>}
+						{form === 'full' && <span className='text-brand-ink text-[9.5px] font-medium tracking-[0.18em] uppercase'>Ink Tides</span>}
 					</Link>
 
 					{(form === 'full' || form === 'icons') && (
@@ -228,11 +224,14 @@ export default function NavCard() {
 
 								{list.map((item, index) => (
 									<Link
-												key={item.href}
-												aria-current={pathname === item.href ? 'page' : undefined}
-												aria-label={item.label}
-												href={item.href}
-										className={cn('text-secondary text-md relative z-10 flex items-center gap-3 rounded-full px-5 py-2', form === 'icons' && 'nav-icon-hit p-0')}
+										key={item.href}
+										aria-current={pathname === item.href ? 'page' : undefined}
+										aria-label={item.label}
+										href={item.href}
+										className={cn(
+											'text-secondary text-md relative z-10 flex items-center gap-3 rounded-full px-5 py-2',
+											form === 'icons' && 'nav-icon-hit p-0'
+										)}
 										onMouseEnter={() => setHoveredIndex(index)}>
 										<div className='flex h-7 w-7 items-center justify-center'>
 											{hoveredIndex == index ? <item.iconActive className='text-brand-ink absolute h-7 w-7' /> : <item.icon className='absolute h-7 w-7' />}
