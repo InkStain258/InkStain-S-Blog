@@ -2,11 +2,11 @@
 
 给下一位接手的人（或下一轮对话的助手）看的入口。先读这一页，再按需点进具体记录。
 
-## 接手须知（10 条）
+## 接手须知（13 条）
 
 1. 仓库在 `E:\Github\InkStain-S-Blog`，线上主域名 `https://inkstain.top`（Vercel）。
-2. 构建统一 `npx --no-install next build`；`pnpm run build` 会报 `ERR_PNPM_IGNORED_BUILDS`。
-3. **推送必须用** `python C:/Users/27563/AppData/Local/hermes/cache/scratch/push.py main`，本机 `git push` 会永久挂起（GCM 弹不可见窗口）。
+2. 构建直接 `pnpm build`（pnpm 11 的 `allowBuilds` 已配好；早期 `ERR_PNPM_IGNORED_BUILDS` 已解决）。
+3. 推送直接 `git push origin main`（wincred 凭据助手已配）。网络抽风把 github.com 解析到 IPv6 导致 TLS 重置时，开后台循环重试即可（详见[开发手册](开发手册.md)第 4 节）。**旧的 `scratch/push.py` 已废弃**——scratch 目录 24 小时会被清理。
 4. 本机 `python3` 是坏的，脚本一律 `E:/Environment/Python3.12/python.exe`。
 5. `.card` 在主题里是 `position: absolute`，内容页写 `card relative w-full`。
 6. 站点配置就是 `src/config/site-content.json`，`SiteContent` 类型由它推导，加字段直接改 JSON。
@@ -20,6 +20,7 @@
 
 ## 记录索引
 
+- [开发手册](开发手册.md) —— **先读**。开发路径 / 现状快照 / 内容与代码更新方法 / 凭据地图与轮换 / 已知坑速查。
 - [2026-10-31 迭代记录](2026-10-31-迭代记录.md) —— v3 四批改动（信息架构 / 搜索阅读 / 视觉系统 / 写作运维）+ 匿名评论 + 缩放偏移与 Gitalk 多域名登录修复；含决策、坑、待办、文件地图。
 - [2026-10-31 外观与易用性迭代记录](2026-10-31-外观与易用性迭代记录.md) —— 目录进度与相关文章、玻璃材质分级（渐变描边 + 内高光 + 双层投影）、骨架屏 / 空状态 / 阅读位置记忆 / J-K 快捷键；含「`inset 0 0 20` 缺单位」等 8 个坑。第四轮补：`--elev-1..4` 阴影、灯箱翻图、抽屉下滑、缺图占位，以及 **10 篇正文 20 处 Markdown 标记解析失败**的根因（CommonMark 定界符规则）与修法对照表。
 
@@ -41,6 +42,6 @@
 
 - Gitalk 多域名登录：代码已完成；回调地址需在 GitHub OAuth App 里登记 `https://inkstain.top/gitalk-callback`（网页才能改，REST 一律 404），登记后在已登录状态下实机验证一次。
 - `bjwx10` 缺本地图片（原图丢失），待决定删引用或补图——体检页唯一一项。
-- `GITALK_CLIENT_SECRET` 尚未配到 Vercel，代码里有旧值回退。
+- ~~`GITALK_CLIENT_SECRET` 尚未配到 Vercel~~ **已完成**（2026-11-26 核实：Vercel 项目 env 里 `GITALK_CLIENT_SECRET` 已有三个 target；同批确认在配的还有 `GUESTBOOK_ADMIN_KEY` / `GUESTBOOK_TOKEN`）。
 - 站内约 40 处手写 `shadow-*`（按钮、输入框这类小元素）未收敛进材质表；`glass-gloss` 悬停光泽只做了目测验证。
 - 移动端抽屉下滑关闭、图片灯箱 ←/→ 与捏合缩放：方案里列了，尚未实现。
