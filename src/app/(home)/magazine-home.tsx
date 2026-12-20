@@ -152,8 +152,7 @@ export default function MagazineHome() {
 					<div className='x-masthead__copy'>
 						<span className='ink-kicker'>墨潮 · 卷首</span>
 						<h1 className='x-masthead__title ink-title-gold'>
-							赋术予文
-							<br />
+							<span>赋术予文</span>
 							<span>泼墨为痕</span>
 						</h1>
 						<p className='x-masthead__lede'>原想着给未来脑腐的自己留下一片清醒的慰藉，实际上只是一个可怜虫找的一片栖身之所罢。</p>
