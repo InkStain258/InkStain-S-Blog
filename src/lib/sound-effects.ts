@@ -19,25 +19,25 @@ export const SOUND_ASSETS: Record<SoundName, string> = {
 
 // 素材来自真实中国乐器录音，按瞬态与持续型音色的感知差异做轻量混音。
 const SOUND_GAIN: Record<SoundName, number> = {
-	hover: 0.34,
-	tap: 0.4,
-	open: 0.52,
-	close: 0.5,
-	toggle: 0.56,
-	success: 0.68,
-	error: 0.42,
-	page: 0.46
+	hover: 0.3,
+	tap: 0.38,
+	open: 0.44,
+	close: 0.4,
+	toggle: 0.44,
+	success: 0.5,
+	error: 0.36,
+	page: 0.42
 }
 
 const MIN_INTERVAL: Record<SoundName, number> = {
-	hover: 70,
-	tap: 32,
-	open: 45,
-	close: 45,
-	toggle: 60,
-	success: 90,
-	error: 90,
-	page: 180
+	hover: 130,
+	tap: 42,
+	open: 55,
+	close: 55,
+	toggle: 75,
+	success: 100,
+	error: 100,
+	page: 200
 }
 
 type SoundStore = {
@@ -97,14 +97,19 @@ function getAudioContext(): AudioContext | null {
 	try {
 		audioContext = new Ctor({ latencyHint: 'interactive' })
 		const master = audioContext.createGain()
-		master.gain.value = 0.9
+		master.gain.value = 0.38
+		const tone = audioContext.createBiquadFilter()
+		tone.type = 'highshelf'
+		tone.frequency.value = 3200
+		tone.gain.value = -5
 		const compressor = audioContext.createDynamicsCompressor()
-		compressor.threshold.value = -18
-		compressor.knee.value = 18
-		compressor.ratio.value = 4
-		compressor.attack.value = 0.003
-		compressor.release.value = 0.14
-		master.connect(compressor)
+		compressor.threshold.value = -23
+		compressor.knee.value = 16
+		compressor.ratio.value = 2.3
+		compressor.attack.value = 0.006
+		compressor.release.value = 0.22
+		master.connect(tone)
+		tone.connect(compressor)
 		compressor.connect(audioContext.destination)
 		outputBus = master
 	} catch {
@@ -192,10 +197,18 @@ export function playSound(name: SoundName, options: { force?: boolean; x?: numbe
 	const source = context.createBufferSource()
 	const gain = context.createGain()
 	source.buffer = buffer
-	gain.gain.value = (options.gain ?? 1) * SOUND_GAIN[name]
+	const level = Math.max(0.0001, (options.gain ?? 1) * SOUND_GAIN[name])
+	const startAt = context.currentTime + 0.003
+	const endAt = startAt + Math.max(0.04, buffer.duration)
+	const releaseAt = Math.max(startAt + 0.01, endAt - 0.04)
+	gain.gain.setValueAtTime(0, startAt)
+	gain.gain.linearRampToValueAtTime(level, startAt + 0.006)
+	gain.gain.setValueAtTime(level, releaseAt)
+	gain.gain.exponentialRampToValueAtTime(0.0001, endAt)
 	source.connect(gain)
 	gain.connect(outputBus)
-	source.start(0)
+	source.start(startAt)
+	source.stop(endAt + 0.01)
 
 	const x = options.x ?? pointerPosition.x
 	const y = options.y ?? pointerPosition.y

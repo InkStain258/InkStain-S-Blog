@@ -108,16 +108,18 @@ void main() {
     vec2 delta = (uv - ripple.xy) * vec2(aspect, 1.0);
     float rippleDistance = length(delta);
     float age = clamp(ripple.z, 0.0, 1.0);
-    float radius = 0.035 + age * 0.64;
-    float width = 0.013 + age * 0.026;
+    float strength = clamp(ripple.w, 0.0, 0.6);
+    float reach = 0.068 + strength * 0.07;
+    float radius = 0.008 + age * reach;
+    float width = 0.003 + age * 0.0055;
     float ring = exp(-pow((rippleDistance - radius) / width, 2.0));
-    float echoRadius = max(radius - 0.075, 0.0);
-    float echo = exp(-pow((rippleDistance - echoRadius) / (width * 1.18), 2.0)) * 0.46;
-    float fade = pow(1.0 - age, 1.35) * ripple.w;
-    float wave = (ring + echo) * sin((rippleDistance - radius) * 60.0 - age * 5.4) * fade;
+    float echoRadius = max(radius - 0.015, 0.0);
+    float echo = exp(-pow((rippleDistance - echoRadius) / (width * 1.42), 2.0)) * 0.18;
+    float fade = pow(1.0 - age, 2.2) * smoothstep(0.0, 0.12, age) * ripple.w;
+    float wave = (ring + echo) * sin((rippleDistance - radius) * 72.0 - age * 5.2) * fade;
     rippleOsc += wave;
     rippleCrest += (ring + echo) * fade;
-    ripplePush += (delta / max(rippleDistance, 0.0001)) * wave * 0.14;
+    ripplePush += (delta / max(rippleDistance, 0.0001)) * wave * 0.016;
   }
 
   float slow = uTime * 0.05;
@@ -154,7 +156,7 @@ void main() {
     pulseHue += pulse.x * falloff * pulse.w;
   }
 
-  float depth = tide * 0.38 + veil * 0.23 + ribbon * 0.16 + current * 0.12 + rippleOsc * 0.36 + rippleCrest * 0.08;
+  float depth = tide * 0.38 + veil * 0.23 + ribbon * 0.16 + current * 0.12 + rippleOsc * 0.09 + rippleCrest * 0.018;
 
   vec3 low;
   vec3 high;
@@ -170,7 +172,7 @@ void main() {
   }
   vec3 ink = mix(low, high, smoothstep(0.12, 0.92, clamp(depth, 0.0, 1.0)));
 
-  float veinGlow = clamp(braid * 0.54 + thread * 0.38 + ribbon * 0.22 + lace * 0.18 + max(rippleOsc, 0.0) * 0.56, 0.0, 1.0);
+  float veinGlow = clamp(braid * 0.54 + thread * 0.38 + ribbon * 0.22 + lace * 0.18 + max(rippleOsc, 0.0) * 0.16, 0.0, 1.0);
   vec3 vein;
   if (uTheme < 0.5) {
     vein = vec3(0.115, 0.355, 0.720);
@@ -181,7 +183,7 @@ void main() {
   }
   ink = mix(ink, vein, veinGlow * (uTheme > 1.5 ? 0.32 : 0.27));
 
-  float accentMix = clamp(veil * 0.34 + ribbon * 0.26 + pulseEnergy * 0.72 + rippleCrest * 0.4 + max(rippleOsc, 0.0) * 0.32, 0.0, 1.0);
+  float accentMix = clamp(veil * 0.34 + ribbon * 0.26 + pulseEnergy * 0.72 + rippleCrest * 0.1 + max(rippleOsc, 0.0) * 0.065, 0.0, 1.0);
   vec3 accent;
   if (uTheme < 0.5) {
     accent = vec3(0.975, 0.988, 1.000);
@@ -205,9 +207,9 @@ void main() {
   float pulseTone = clamp(pulseHue / max(pulseWeight, 0.001), 0.0, 1.0);
   vec3 pulseColor = mix(vec3(0.830, 0.455, 0.280), vec3(0.330, 0.635, 0.985), smoothstep(0.18, 0.74, pulseTone));
   ink += pulseColor * pulseEnergy * 0.38;
-  vec3 rippleTint = uTheme < 0.5 ? vec3(0.085, 0.325, 0.690) : uTheme < 1.5 ? vec3(0.250, 0.445, 0.720) : vec3(0.730, 0.900, 1.000);
-  ink = mix(ink, rippleTint, clamp(rippleCrest * 0.42 + abs(rippleOsc) * 0.3, 0.0, 0.78));
-  ink += accent * max(rippleOsc, 0.0) * 0.46;
+  vec3 rippleTint = uTheme < 0.5 ? vec3(0.12, 0.37, 0.72) : uTheme < 1.5 ? vec3(0.27, 0.46, 0.73) : vec3(0.68, 0.87, 1.0);
+  ink = mix(ink, rippleTint, clamp(rippleCrest * 0.14 + abs(rippleOsc) * 0.1, 0.0, 0.36));
+  ink += accent * max(rippleOsc, 0.0) * 0.11;
   ink += grain(uv);
 
   float vignette = smoothstep(1.18, 0.28, length(centered * vec2(aspect * 0.86, 1.0)));
@@ -353,9 +355,12 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			if (pulseQueue.length > MAX_PULSES) pulseQueue.shift()
 		}
 
-		const addRipple = (x: number, y: number, strength: number, life = 2.35) => {
+		const addRipple = (x: number, y: number, strength: number, life = 1.45) => {
+			if (rippleQueue.length >= MAX_RIPPLES) {
+				if (strength < 0.28) return
+				rippleQueue.shift()
+			}
 			rippleQueue.push({ x, y, age: 0, life, strength })
-			if (rippleQueue.length > MAX_RIPPLES) rippleQueue.shift()
 		}
 
 		const particleLayer = new AmbientParticleLayer(gl, theme, window.innerWidth <= 768, addRipple)
@@ -363,15 +368,17 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 		const updatePointer = (event: PointerEvent | MouseEvent) => {
 			pointer.targetX = event.clientX / Math.max(1, window.innerWidth)
 			pointer.targetY = 1 - event.clientY / Math.max(1, window.innerHeight)
-			pointer.targetStrength = interactive ? 0.18 : 0
+			pointer.targetStrength = interactive ? 0.16 : 0
 		}
 
 		const onPointerDown = (event: PointerEvent) => {
 			if (!pulses) return
+			if (event.target instanceof Element && event.target.closest('a[href], button, summary, [role="button"], input[type="checkbox"], input[type="radio"]'))
+				return
 			const x = event.clientX / Math.max(1, window.innerWidth)
 			const y = 1 - event.clientY / Math.max(1, window.innerHeight)
 			addPulse(x, y, 0.58, 0.52)
-			addRipple(x, y, 0.92, 2.55)
+			addRipple(x, y, 0.3, 1.45)
 		}
 
 		const onCustomPulse = (event: Event) => {
@@ -382,7 +389,8 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			const y = typeof detail.y === 'number' ? 1 - detail.y / Math.max(1, window.innerHeight) : pointer.targetY
 			addPulse(x, y, parameters.strength, parameters.hue)
 			if (detail.name !== 'hover' && detail.name !== 'ui-hover') {
-				addRipple(x, y, Math.min(0.95, parameters.strength * 0.9), 2.35)
+				const strength = Math.min(0.26, parameters.strength * 0.3)
+				addRipple(x, y, strength, 1.28 + strength * 0.8)
 			}
 		}
 

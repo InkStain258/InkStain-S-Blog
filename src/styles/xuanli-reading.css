@@ -2,6 +2,90 @@
  * 青花釉里蓝 · 阅读舞台 / 深墨漆目录函匣 / 液态玻璃弹层
  * 本文件只服务阅读页与通用弹层，不改背景体系。
  * ============================================================ */
+:root {
+	--reading-surface-top: #f9fcff;
+	--reading-surface-bottom: #edf5fc;
+	--reading-ink: #142c47;
+	--reading-ink-soft: #38536f;
+	--reading-muted: #506a84;
+	--reading-rule: rgb(25 72 122 / 0.16);
+	--reading-rule-strong: rgb(24 77 133 / 0.3);
+	--reading-edge: rgb(255 255 255 / 0.94);
+	--reading-glow: rgb(88 151 221 / 0.13);
+	--reading-gloss: rgb(255 255 255 / 0.5);
+	--reading-accent: #1b5b9d;
+	--reading-accent-strong: #12477e;
+	--reading-accent-bright: #70afea;
+	--reading-note: rgb(226 239 251 / 0.96);
+	--reading-note-border: rgb(38 105 169 / 0.28);
+	--reading-quote-bar: #2a6ca9;
+	--reading-code-top: #0d2541;
+	--reading-code-bottom: #07192f;
+	--reading-code-ink: #e7f2fd;
+	--reading-table-head: rgb(218 234 249 / 0.92);
+	--reading-inline-code-bg: rgb(216 234 250 / 0.86);
+	--reading-inline-code-border: rgb(38 101 163 / 0.24);
+	--reading-inline-code-ink: #134a80;
+	--reading-selection-bg: rgb(84 149 220 / 0.3);
+	--reading-selection-ink: #0e2945;
+}
+
+.dark {
+	--reading-surface-top: #0b233e;
+	--reading-surface-bottom: #071a31;
+	--reading-ink: #eef5ff;
+	--reading-ink-soft: #c4d7ea;
+	--reading-muted: #92abc5;
+	--reading-rule: rgb(171 207 244 / 0.17);
+	--reading-rule-strong: rgb(147 194 243 / 0.32);
+	--reading-edge: rgb(218 238 255 / 0.2);
+	--reading-glow: rgb(89 157 235 / 0.12);
+	--reading-gloss: rgb(203 229 255 / 0.1);
+	--reading-accent: #8ac6fb;
+	--reading-accent-strong: #b9ddff;
+	--reading-accent-bright: #9bd2ff;
+	--reading-note: rgb(10 36 64 / 0.94);
+	--reading-note-border: rgb(129 184 241 / 0.24);
+	--reading-quote-bar: #72b5f6;
+	--reading-code-top: #0a213a;
+	--reading-code-bottom: #041322;
+	--reading-code-ink: #e7f3ff;
+	--reading-table-head: rgb(20 52 86 / 0.94);
+	--reading-inline-code-bg: rgb(107 168 231 / 0.16);
+	--reading-inline-code-border: rgb(143 194 246 / 0.23);
+	--reading-inline-code-ink: #cae6ff;
+	--reading-selection-bg: rgb(113 178 245 / 0.34);
+	--reading-selection-ink: #f6faff;
+}
+
+html.sepia {
+	--reading-surface-top: #fbf8f0;
+	--reading-surface-bottom: #f4efe4;
+	--reading-ink: #1b2c40;
+	--reading-ink-soft: #465c73;
+	--reading-muted: #637588;
+	--reading-rule: rgb(47 76 108 / 0.17);
+	--reading-rule-strong: rgb(43 82 127 / 0.3);
+	--reading-edge: rgb(255 255 255 / 0.9);
+	--reading-glow: rgb(91 140 196 / 0.12);
+	--reading-gloss: rgb(255 255 255 / 0.44);
+	--reading-accent: #245b96;
+	--reading-accent-strong: #184779;
+	--reading-accent-bright: #78addf;
+	--reading-note: rgb(235 237 233 / 0.96);
+	--reading-note-border: rgb(53 93 136 / 0.26);
+	--reading-quote-bar: #396f9f;
+	--reading-code-top: #10263c;
+	--reading-code-bottom: #091a2b;
+	--reading-code-ink: #edf4f8;
+	--reading-table-head: rgb(229 232 228 / 0.94);
+	--reading-inline-code-bg: rgb(224 232 234 / 0.9);
+	--reading-inline-code-border: rgb(61 91 124 / 0.25);
+	--reading-inline-code-ink: #1b4d7c;
+	--reading-selection-bg: rgb(89 141 195 / 0.3);
+	--reading-selection-ink: #132b43;
+}
+
 .x-article-shell {
 	width: 100%;
 	max-width: 1240px;
@@ -14,32 +98,21 @@
 	max-width: 960px;
 	margin-inline: auto;
 	border-radius: 34px;
-	border: 1px solid transparent;
-	background-origin: border-box;
-	background-clip: padding-box, border-box;
-	background-image:
-		radial-gradient(92% 80% at 10% -8%, rgb(255 255 255 / 0.84), transparent 56%),
-		radial-gradient(84% 84% at 102% 104%, color-mix(in srgb, var(--x-jade-bright) 24%, transparent), transparent 64%),
-		linear-gradient(118deg, transparent 18%, rgb(255 255 255 / 0.12) 36%, transparent 50%, rgb(120 168 231 / 0.08) 67%, transparent 83%),
-		linear-gradient(180deg, var(--color-article), var(--color-article)),
-		linear-gradient(
-			145deg,
-			rgb(255 255 255 / 0.94),
-			color-mix(in srgb, var(--x-jade-bright) 48%, transparent) 58%,
-			color-mix(in srgb, var(--x-jade) 34%, transparent)
-		);
+	border: 1px solid color-mix(in srgb, var(--reading-accent-bright) 32%, var(--reading-rule));
+	background:
+		radial-gradient(46% 180px at 26% 0%, var(--reading-glow), transparent 74%),
+		linear-gradient(180deg, var(--reading-surface-top), var(--reading-surface-bottom) 78%);
 	box-shadow:
-		inset 0 1.5px 0 rgb(255 255 255 / 0.92),
-		inset 1px 0 0 rgb(255 255 255 / 0.34),
-		inset -1px 0 0 rgb(202 216 235 / 0.28),
-		inset 0 -1px 0 color-mix(in srgb, var(--x-jade-strong) 32%, transparent),
-		inset 0 -26px 48px -34px color-mix(in srgb, var(--x-jade-bright) 50%, transparent),
-		inset 20px 0 44px -38px rgb(255 255 255 / 0.5),
+		inset 0 1px 0 var(--reading-edge),
+		inset 1px 0 0 color-mix(in srgb, var(--reading-edge) 58%, transparent),
+		inset -1px 0 0 color-mix(in srgb, var(--reading-accent-bright) 16%, transparent),
+		inset 0 -1px 0 color-mix(in srgb, var(--reading-accent) 24%, transparent),
+		inset 0 -22px 44px -38px color-mix(in srgb, var(--reading-accent-bright) 26%, transparent),
 		0 3px 5px rgb(3 15 30 / 0.14),
-		0 46px 118px -54px rgb(3 16 32 / 0.74),
-		0 26px 68px -40px rgb(27 82 153 / 0.5);
-	backdrop-filter: blur(28px) saturate(1.68) brightness(1.045) contrast(1.035);
-	-webkit-backdrop-filter: blur(28px) saturate(1.68) brightness(1.045) contrast(1.035);
+		0 46px 118px -54px rgb(3 16 32 / 0.72),
+		0 26px 68px -40px rgb(27 82 153 / 0.38);
+	backdrop-filter: blur(6px) saturate(1.08);
+	-webkit-backdrop-filter: blur(6px) saturate(1.08);
 }
 
 .x-article-stage__inner {
@@ -50,14 +123,16 @@
 .x-article-stage__inner::before {
 	content: '';
 	position: absolute;
-	inset: 1px;
+	top: 1px;
+	right: 1px;
+	left: 1px;
+	height: 210px;
 	pointer-events: none;
-	border-radius: inherit;
+	border-radius: 33px 33px 0 0;
 	background:
-		radial-gradient(68% 28% at 18% 0%, rgb(255 255 255 / 0.46), transparent 72%),
-		linear-gradient(120deg, transparent 24%, rgb(255 255 255 / 0.11) 46%, transparent 68%),
-		repeating-linear-gradient(118deg, transparent 0 48px, rgb(255 255 255 / 0.024) 49px 50px);
-	opacity: 0.62;
+		radial-gradient(34% 82% at 20% 0%, var(--reading-gloss), transparent 76%),
+		linear-gradient(112deg, transparent 34%, color-mix(in srgb, var(--reading-gloss) 45%, transparent) 48%, transparent 62%);
+	opacity: 0.58;
 }
 
 .x-article-head {
@@ -85,7 +160,7 @@
 	gap: 7px 10px;
 	font-size: 0.62rem;
 	letter-spacing: 0.13em;
-	color: var(--x-ink-soft);
+	color: var(--reading-muted);
 }
 
 .x-article-head__kicker span {
@@ -104,7 +179,7 @@
 	top: 1px;
 	bottom: 1px;
 	width: 1px;
-	background: color-mix(in srgb, var(--x-gold) 42%, transparent);
+	background: var(--reading-rule-strong);
 }
 
 .x-article-head__title {
@@ -113,9 +188,9 @@
 	font-size: clamp(1.75rem, 4.4vw, 2.42rem);
 	font-weight: 400;
 	line-height: 1.45;
-	letter-spacing: 0.075em;
+	letter-spacing: 0.05em;
 	text-align: center;
-	color: var(--x-ink);
+	color: var(--reading-ink);
 }
 
 .x-article-head__tags {
@@ -158,14 +233,12 @@
 	font-family: var(--font-display);
 	font-size: 0.9rem;
 	line-height: 1.94;
-	color: var(--x-ink-soft);
-	background:
-		radial-gradient(92% 100% at 6% -12%, rgb(255 255 255 / 0.66), transparent 58%),
-		linear-gradient(100deg, color-mix(in srgb, var(--x-jade) 9%, transparent), transparent 68%), color-mix(in srgb, var(--x-porcelain) 48%, transparent);
-	border-left: 1px solid color-mix(in srgb, var(--x-jade) 54%, var(--x-gold));
+	color: var(--reading-ink-soft);
+	background: linear-gradient(100deg, color-mix(in srgb, var(--reading-accent) 7%, transparent), transparent 70%), var(--reading-note);
+	border: 1px solid var(--reading-note-border);
+	border-left: 3px solid var(--reading-quote-bar);
 	box-shadow:
-		inset 0 1px 0 rgb(255 255 255 / 0.7),
-		inset 0 -12px 22px -20px color-mix(in srgb, var(--x-jade-bright) 38%, transparent),
+		inset 0 1px 0 color-mix(in srgb, var(--reading-edge) 45%, transparent),
 		0 2px 3px rgb(3 16 34 / 0.08);
 }
 
@@ -176,12 +249,36 @@
 	right: 14px;
 	writing-mode: vertical-rl;
 	font-size: 0.66rem;
-	color: color-mix(in srgb, var(--x-cinnabar) 76%, var(--x-gold));
+	color: var(--x-cinnabar);
 	opacity: 0.7;
 }
 
 .x-prose {
 	margin-top: 30px;
+}
+
+.x-article-stage .x-postnav__card,
+.x-article-stage .x-related__card {
+	color: var(--reading-ink);
+	border-color: var(--reading-rule-strong);
+	background: linear-gradient(135deg, color-mix(in srgb, var(--reading-accent) 8%, transparent), transparent 64%), var(--reading-note);
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, var(--reading-edge) 42%, transparent),
+		0 16px 38px -30px rgb(2 16 34 / 0.68);
+}
+
+.x-article-stage .x-postnav__card:hover,
+.x-article-stage .x-related__card:hover {
+	border-color: color-mix(in srgb, var(--reading-accent-bright) 52%, var(--reading-rule-strong));
+	box-shadow:
+		inset 0 1px 0 color-mix(in srgb, var(--reading-edge) 52%, transparent),
+		0 22px 48px -32px rgb(2 16 34 / 0.72);
+}
+
+.x-article-stage .x-related__reason {
+	color: var(--reading-accent-strong);
+	background: color-mix(in srgb, var(--reading-accent) 9%, transparent);
+	border-color: var(--reading-rule-strong);
 }
 
 /* ---------- 深墨漆目录函匣 ---------- */
@@ -1012,7 +1109,9 @@
 	}
 
 	.x-article-head__title {
-		letter-spacing: 0.04em;
+		font-size: clamp(1.45rem, 6.4vw, 1.75rem);
+		letter-spacing: 0.015em;
+		text-wrap: balance;
 	}
 
 	.x-article-head__edit {
@@ -1029,6 +1128,7 @@
 
 	.x-prose {
 		margin-top: 22px;
+		letter-spacing: 0.008em;
 	}
 
 	.x-reading-cabinet,
@@ -1199,7 +1299,6 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-	.x-article-stage,
 	.x-reading-cabinet,
 	.x-prefs-trigger,
 	.x-player,
@@ -1208,6 +1307,17 @@
 		background-color: var(--color-article);
 		backdrop-filter: none;
 		-webkit-backdrop-filter: none;
+	}
+
+	.x-article-stage {
+		background-image: none;
+		background-color: var(--reading-surface-bottom);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
+	}
+
+	.x-article-stage__inner::before {
+		display: none;
 	}
 
 	.x-reading-cabinet,

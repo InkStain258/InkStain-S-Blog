@@ -41,8 +41,10 @@ type Meteor = {
 	strength: number
 	width: number
 	tailLength: number
-	rippleClock: number
 	seed: number
+	ripplesEmitted: number
+	rippleCount: number
+	nextRippleProgress: number
 }
 
 type ParticlePalette = {
@@ -133,10 +135,10 @@ void main() {
 }
 `
 
-const MAX_PARTICLES_DESKTOP = 56
-const MAX_PARTICLES_MOBILE = 28
-const MAX_METEORS = 2
-const MAX_QUADS = 64
+const MAX_PARTICLES_DESKTOP = 180
+const MAX_PARTICLES_MOBILE = 88
+const MAX_METEORS = 10
+const MAX_QUADS = 240
 const FLOATS_PER_VERTEX = 10
 const VERTICES_PER_QUAD = 6
 const CORNERS: ReadonlyArray<[number, number]> = [
@@ -238,7 +240,8 @@ export class AmbientParticleLayer {
 	private readonly vertices = new Float32Array(MAX_QUADS * VERTICES_PER_QUAD * FLOATS_PER_VERTEX)
 	private readonly particles: DriftParticle[] = []
 	private readonly meteors: Meteor[] = []
-	private nextMeteorAt: number
+	private readonly pendingMeteors: Array<{ delay: number; meteor: Meteor }> = []
+	private nextShowerAt: number
 	private vertexCount = 0
 
 	constructor(
@@ -258,7 +261,7 @@ export class AmbientParticleLayer {
 		this.colorLocation = this.program ? gl.getAttribLocation(this.program, 'aColor') : -1
 		this.metaLocation = this.program ? gl.getAttribLocation(this.program, 'aMeta') : -1
 		this.timeLocation = this.program ? gl.getUniformLocation(this.program, 'uTime') : null
-		this.nextMeteorAt = 0.9 + Math.random() * 0.9
+		this.nextShowerAt = 0.8 + Math.random() * 0.7
 		this.createParticles()
 	}
 
@@ -288,13 +291,14 @@ export class AmbientParticleLayer {
 				const dx = (particle.x - ripple.x) * aspect
 				const dy = particle.y - ripple.y
 				const distance = Math.hypot(dx, dy) || 0.0001
-				const front = 0.04 + rippleAge * 0.64
-				const band = 0.026 + rippleAge * 0.028
+				const reach = 0.045 + clamp(ripple.strength, 0, 0.6) * 0.075
+				const front = 0.008 + rippleAge * reach
+				const band = 0.004 + rippleAge * 0.006
 				const offset = distance - front
-				const envelope = Math.exp(-(offset * offset) / (band * band)) * Math.pow(1 - rippleAge, 1.4) * ripple.strength
-				const wave = Math.sin(offset * 46 - rippleAge * 4.2) * envelope
-				particle.vx += (dx / distance) * wave * 0.42 * delta
-				particle.vy += (dy / distance) * wave * 0.42 * delta
+				const envelope = Math.exp(-(offset * offset) / (band * band)) * Math.pow(1 - rippleAge, 2.1) * ripple.strength
+				const wave = Math.sin(offset * 72 - rippleAge * 5.2) * envelope
+				particle.vx += (dx / distance) * wave * 0.18 * delta
+				particle.vy += (dy / distance) * wave * 0.18 * delta
 			}
 
 			const pointerDx = (particle.x - pointer.x) * aspect
@@ -343,15 +347,16 @@ export class AmbientParticleLayer {
 		}
 
 		for (const meteor of this.meteors) {
-			const fade = Math.pow(clamp(1 - meteor.age / meteor.duration, 0, 1), 0.45)
-			this.pushMeteorTail(meteor, meteor.width * 2.8, this.palette.meteorInk, 0.34 * fade, aspect)
-			this.pushMeteorTail(meteor, meteor.width * 0.8, this.palette.meteorCore, 0.94 * fade, aspect)
-			this.pushBillboard(3, meteor.x, meteor.y, meteor.width * 2.2, 0, this.palette.meteorCore, 0.94 * fade, meteor.seed, aspect)
+			const progress = clamp(meteor.age / meteor.duration, 0, 1)
+			const fade = Math.pow(Math.sin(Math.PI * progress), 0.55)
+			this.pushMeteorTail(meteor, meteor.width * 2.15, this.palette.meteorInk, 0.2 * fade, aspect)
+			this.pushMeteorTail(meteor, meteor.width * 0.72, this.palette.meteorCore, 0.7 * fade, aspect)
+			this.pushBillboard(3, meteor.x, meteor.y, meteor.width * 1.85, 0, this.palette.meteorCore, 0.84 * fade, meteor.seed, aspect)
 		}
 
 		if (!this.vertexCount) return
 		const gl = this.gl
-		if (!this.particles.length || this.buffer === null) return
+		if (this.buffer === null) return
 		gl.useProgram(this.program)
 		gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer)
 		gl.bufferData(gl.ARRAY_BUFFER, this.vertices.subarray(0, this.vertexCount * FLOATS_PER_VERTEX), gl.DYNAMIC_DRAW)
@@ -411,9 +416,15 @@ export class AmbientParticleLayer {
 	}
 
 	private updateMeteors(delta: number, elapsed: number) {
-		if (elapsed >= this.nextMeteorAt) {
-			if (this.meteors.length < MAX_METEORS) this.spawnMeteor(elapsed)
-			else this.nextMeteorAt = elapsed + 0.8
+		if (elapsed >= this.nextShowerAt) this.scheduleShower(elapsed)
+
+		for (let index = this.pendingMeteors.length - 1; index >= 0; index--) {
+			const pending = this.pendingMeteors[index]
+			pending.delay -= delta
+			if (pending.delay <= 0) {
+				if (this.meteors.length < MAX_METEORS) this.meteors.push(pending.meteor)
+				this.pendingMeteors.splice(index, 1)
+			}
 		}
 
 		for (let index = this.meteors.length - 1; index >= 0; index--) {
@@ -421,10 +432,14 @@ export class AmbientParticleLayer {
 			meteor.x += meteor.vx * delta
 			meteor.y += meteor.vy * delta
 			meteor.age += delta
-			meteor.rippleClock -= delta
-			if (meteor.rippleClock <= 0 && meteor.x > -0.04 && meteor.x < 1.04 && meteor.y > -0.04 && meteor.y < 1.04) {
-				this.emitRipple(clamp(meteor.x, 0, 1), clamp(meteor.y, 0, 1), meteor.strength, 2.15)
-				meteor.rippleClock = 0.23 + meteor.seed * 0.07
+			const progress = clamp(meteor.age / meteor.duration, 0, 1)
+			if (meteor.ripplesEmitted < meteor.rippleCount && progress >= meteor.nextRippleProgress) {
+				if (meteor.x > 0.015 && meteor.x < 0.985 && meteor.y > 0.015 && meteor.y < 0.985) {
+					const strength = meteor.strength * (1 - meteor.ripplesEmitted * 0.16)
+					this.emitRipple(clamp(meteor.x, 0, 1), clamp(meteor.y, 0, 1), strength, 1.15 + meteor.seed * 0.35)
+				}
+				meteor.ripplesEmitted += 1
+				meteor.nextRippleProgress += 0.34 + meteor.seed * 0.08
 			}
 			if (meteor.age >= meteor.duration || meteor.x < -0.4 || meteor.x > 1.4 || meteor.y < -0.4 || meteor.y > 1.4) {
 				this.meteors.splice(index, 1)
@@ -432,28 +447,45 @@ export class AmbientParticleLayer {
 		}
 	}
 
-	private spawnMeteor(elapsed: number) {
+	private scheduleShower(elapsed: number) {
+		const wanted = this.compact ? 4 + Math.floor(Math.random() * 2) : 7 + Math.floor(Math.random() * 3)
+		const room = MAX_METEORS - this.meteors.length - this.pendingMeteors.length
+		const count = Math.min(wanted, Math.max(0, room))
+		if (count === 0) {
+			this.nextShowerAt = elapsed + 1.2
+			return
+		}
+
 		const fromLeft = Math.random() < 0.5
-		const startX = fromLeft ? -0.16 : 1.16
-		const endX = fromLeft ? 1.16 : -0.16
-		const startY = 0.95 + Math.random() * 0.18
-		const endY = -0.15 - Math.random() * 0.22
-		const duration = 4.2 + Math.random() * 2.1
-		const seed = Math.random()
-		this.meteors.push({
-			x: startX,
-			y: startY,
-			vx: (endX - startX) / duration,
-			vy: (endY - startY) / duration,
-			age: 0,
-			duration,
-			strength: 0.56 + seed * 0.24,
-			width: 0.009 + seed * 0.0045,
-			tailLength: 0.22 + Math.random() * 0.12,
-			rippleClock: 0,
-			seed
-		})
-		this.nextMeteorAt = elapsed + 2.7 + Math.random() * 2.4
+		for (let index = 0; index < count; index++) {
+			const seed = Math.random()
+			const lane = count > 1 ? index / (count - 1) - 0.5 : 0
+			const startX = fromLeft ? -0.2 - seed * 0.05 : 1.2 + seed * 0.05
+			const endX = fromLeft ? 1.18 + seed * 0.04 : -0.18 - seed * 0.04
+			const startY = clamp(0.86 + Math.random() * 0.16 + lane * 0.22, 0.66, 1.16)
+			const endY = clamp(-0.18 - Math.random() * 0.18 + lane * 0.1, -0.48, 0.08)
+			const duration = (this.compact ? 1.9 : 1.55) + Math.random() * (this.compact ? 0.72 : 0.85)
+			const delay = index === 0 ? 0 : index * (0.065 + seed * 0.035) + Math.random() * 0.09
+			this.pendingMeteors.push({
+				delay,
+				meteor: {
+					x: startX,
+					y: startY,
+					vx: (endX - startX) / duration,
+					vy: (endY - startY) / duration,
+					age: 0,
+					duration,
+					strength: 0.11 + seed * 0.1,
+					width: 0.0028 + seed * 0.0023,
+					tailLength: 0.14 + Math.random() * 0.1,
+					seed,
+					ripplesEmitted: 0,
+					rippleCount: seed > 0.7 ? 2 : 1,
+					nextRippleProgress: 0.3 + Math.random() * 0.18
+				}
+			})
+		}
+		this.nextShowerAt = elapsed + (this.compact ? 4.8 : 3.6) + Math.random() * (this.compact ? 2.2 : 2.4)
 	}
 
 	private pushParticle(particle: DriftParticle, alpha: number, aspect: number) {
