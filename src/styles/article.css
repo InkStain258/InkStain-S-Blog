@@ -1,5 +1,5 @@
 /*
- * 宣纸正文 · 玄玉鎏金
+ * 宣纸正文 · 青花釉里蓝
  * 阅读变量仍由「阅读设置」写入根节点；本文件只负责正文材质与元素语言。
  */
 .x-prose {
@@ -394,14 +394,14 @@
 
 .x-prose ::selection,
 .x-prose *::selection {
-	background: color-mix(in srgb, var(--x-gold-bright) 46%, var(--x-cinnabar) 12%);
+	background: color-mix(in srgb, var(--x-jade-bright) 42%, var(--x-porcelain) 34%);
 	color: var(--prose-ink);
 	text-shadow: 0 1px 0 rgb(255 255 255 / 0.38);
 }
 
 .x-prose pre ::selection,
 .x-prose pre *::selection {
-	background: color-mix(in srgb, var(--x-jade-bright) 25%, var(--x-gold) 16%);
+	background: color-mix(in srgb, var(--x-jade-bright) 36%, var(--x-jade-strong));
 	color: #f8f5e8;
 	text-shadow: none;
 }

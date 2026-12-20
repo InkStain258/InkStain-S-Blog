@@ -123,7 +123,7 @@ export default function MusicPage() {
 			<PageHeader
 				icon={Music2}
 				eyebrow='Music'
-				title='背景音乐'
+				title='清商曲录'
 				description='边写边听。所有曲目均为 Creative Commons / 公有领域授权，来源与许可证逐条标明。'
 				count={loading ? '…' : `${tracks.length} 首`}
 				className='mb-8'

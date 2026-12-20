@@ -159,16 +159,6 @@ export default function MagazineHome() {
 						<p className='x-masthead__lede'>原想着给未来脑腐的自己留下一片清醒的慰藉，实际上只是一个可怜虫找的一片栖身之所罢。</p>
 					</div>
 
-					<aside className='x-masthead__issue' aria-label='卷首信息'>
-						<span className='x-masthead__seal'>墨</span>
-						<span className='ink-vertical x-masthead__vertical'>墨潮 · 卷首</span>
-						<span className='x-masthead__issue-meta'>
-							{loading ? '—' : `${items.length} 篇`}
-							<i aria-hidden />
-							{seriesCount} 卷系列
-						</span>
-					</aside>
-
 					<span aria-hidden className='x-masthead__watermark'>
 						潮
 					</span>
@@ -363,7 +353,7 @@ export default function MagazineHome() {
 						</section>
 
 						<section className='x-rail-panel'>
-							<SectionHead compact seal='音' kicker='Listening' title='听泉' href='/music' link='曲库' />
+							<SectionHead compact seal='音' kicker='Music' title='清商' href='/music' link='曲库' />
 							<InlinePlayer />
 						</section>
 					</aside>

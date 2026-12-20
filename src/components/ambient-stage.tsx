@@ -88,71 +88,100 @@ float grain(vec2 uv) {
   return (hash(uv * uResolution + uTime * 0.06) - 0.5) * 0.018;
 }
 
-vec3 themeA(float amount) { return mix(vec3(0.012, 0.019, 0.042), vec3(0.086, 0.286, 0.333), amount); }
-vec3 themeB(float amount) { return mix(vec3(0.027, 0.031, 0.062), vec3(0.192, 0.325, 0.871), amount); }
-vec3 themeC(float amount) { return mix(vec3(0.066, 0.043, 0.011), vec3(0.871, 0.705, 0.388), amount); }
-
 void main() {
   vec2 uv = gl_FragCoord.xy / uResolution;
   vec2 centered = uv - 0.5;
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   vec2 field = vec2(centered.x * aspect, centered.y);
 
-  float slow = uTime * 0.036;
+  float slow = uTime * 0.05;
   vec2 drift = vec2(
     fbm(field * 1.7 + vec2(slow, slow * 0.72)) - 0.5,
     fbm(field * 1.8 - vec2(slow * 0.66, slow * 1.04)) - 0.5
   );
   vec2 warped = field * 1.55 + drift * 0.44 + uPointer * 0.075;
 
-  float tide = fbm(warped + slow * 0.32);
-  float ribbon = pow(max(0.0, 1.0 - abs(tide - 0.54) * 3.4), 2.1);
+  float tide = fbm(warped + vec2(slow * 0.34, -slow * 0.22));
+  float current = fbm(warped * 2.08 + vec2(-slow * 0.72, slow * 0.55) + vec2(3.7, 1.4));
   float veil = fbm(warped * 0.76 + vec2(-slow * 0.5, slow * 0.24));
+  float fine = fbm(warped * 3.35 + vec2(slow * 0.9, slow * 0.74) + vec2(6.1, 2.3));
+  float ribbon = pow(max(0.0, 1.0 - abs(tide - 0.54) * 3.1), 2.2);
+  float braid = pow(max(0.0, 1.0 - abs(current - 0.52) * 5.8), 3.1);
+  float thread = pow(max(0.0, 1.0 - abs(fine - 0.49) * 9.5), 4.0);
+  float lace = pow(1.0 - abs(sin(warped.x * 5.2 + warped.y * 3.6 + current * 9.0 - slow * 8.0)), 10.0);
+  lace *= smoothstep(0.32, 0.72, veil);
 
   float pulseEnergy = 0.0;
   float pulseHue = 0.0;
+  float pulseWeight = 0.0;
   for (int index = 0; index < 4; index++) {
     if (index >= uPulseCount) break;
     vec4 pulse = uPulses[index];
-    float distance = length((uv - pulse.xy) * vec2(aspect, 1.0));
+    float pulseDistance = length((uv - pulse.xy) * vec2(aspect, 1.0));
     float age = pulse.z;
-    float radius = 0.09 + age * 0.3;
-    float falloff = exp(-distance * 9.5) * exp(-age * 3.1);
-    pulseEnergy += falloff * pulse.w * (0.55 + 0.45 * sin(distance * 34.0 - age * 12.0));
+    float falloff = exp(-pulseDistance * 9.5) * exp(-age * 3.1);
+    pulseEnergy += falloff * pulse.w * (0.55 + 0.45 * sin(pulseDistance * 34.0 - age * 12.0));
+    pulseWeight += falloff * pulse.w;
     pulseHue += pulse.x * falloff * pulse.w;
   }
 
-  float pointerGlow = exp(-length((uv - uPointer) * vec2(aspect, 1.0)) * 5.5) * uPointerStrength;
-  float depth = tide * 0.52 + veil * 0.3 + ribbon * 0.18 + pointerGlow * 0.24;
+  vec2 pointerVector = (uv - uPointer) * vec2(aspect, 1.0);
+  float pointerDistance = length(pointerVector);
+  float pointerGlow = exp(-pointerDistance * 5.5) * uPointerStrength;
+  float pointerRing = pow(1.0 - abs(fract(pointerDistance * 7.0 - uTime * 0.34) - 0.5) * 2.0, 12.0);
+  pointerRing *= exp(-pointerDistance * 4.2) * uPointerStrength;
+  float depth = tide * 0.38 + veil * 0.23 + ribbon * 0.16 + current * 0.12 + pointerGlow * 0.2 + pointerRing * 0.12;
 
   vec3 low;
   vec3 high;
   if (uTheme < 0.5) {
-    low = vec3(0.925, 0.960, 0.956);
-    high = vec3(0.560, 0.880, 0.820);
+    low = vec3(0.943, 0.970, 0.995);
+    high = vec3(0.455, 0.665, 0.895);
   } else if (uTheme < 1.5) {
-    low = vec3(0.945, 0.918, 0.858);
-    high = vec3(0.820, 0.730, 0.570);
+    low = vec3(0.950, 0.935, 0.900);
+    high = vec3(0.690, 0.760, 0.860);
   } else {
-    low = vec3(0.024, 0.039, 0.089);
-    high = vec3(0.329, 0.741, 0.921);
+    low = vec3(0.014, 0.028, 0.070);
+    high = vec3(0.165, 0.375, 0.720);
   }
-  vec3 ink = mix(low, high, clamp(depth, 0.0, 1.0));
+  vec3 ink = mix(low, high, smoothstep(0.12, 0.92, clamp(depth, 0.0, 1.0)));
 
-  float accentMix = clamp(veil * 0.46 + ribbon * 0.34 + pulseEnergy * 0.8, 0.0, 1.0);
+  float veinGlow = clamp(braid * 0.54 + thread * 0.38 + ribbon * 0.22 + lace * 0.18 + pointerRing * 0.42, 0.0, 1.0);
+  vec3 vein;
+  if (uTheme < 0.5) {
+    vein = vec3(0.115, 0.355, 0.720);
+  } else if (uTheme < 1.5) {
+    vein = vec3(0.285, 0.475, 0.735);
+  } else {
+    vein = vec3(0.545, 0.790, 1.000);
+  }
+  ink = mix(ink, vein, veinGlow * (uTheme > 1.5 ? 0.32 : 0.27));
+
+  float accentMix = clamp(veil * 0.34 + ribbon * 0.26 + pulseEnergy * 0.72, 0.0, 1.0);
   vec3 accent;
   if (uTheme < 0.5) {
-    accent = vec3(0.950, 0.880, 0.720);
+    accent = vec3(0.975, 0.988, 1.000);
   } else if (uTheme < 1.5) {
-    accent = vec3(0.930, 0.820, 0.580);
+    accent = vec3(0.910, 0.950, 0.995);
   } else {
-    accent = vec3(0.537, 0.357, 0.879);
+    accent = vec3(0.770, 0.900, 1.000);
   }
-  ink = mix(ink, accent, accentMix * (uTheme > 1.5 ? 0.24 : 0.15));
+  ink = mix(ink, accent, accentMix * (uTheme > 1.5 ? 0.28 : 0.18));
 
-  float stars = smoothstep(0.982, 1.0, hash(floor(uv * uResolution * 0.42) + floor(uTime * 0.15) * 0.01));
-  ink += stars * (uTheme > 1.5 ? 0.085 : 0.022);
-  ink += pulseEnergy * (uTheme > 1.5 ? vec3(0.13, 0.20, 0.29) : vec3(0.13, 0.17, 0.17));
+  vec2 motePos = uv * vec2(24.0 * aspect, 16.0) + vec2(slow * 0.5, -slow * 0.34);
+  vec2 moteCell = floor(motePos);
+  vec2 moteLocal = fract(motePos) - 0.5;
+  float moteSeed = hash(moteCell + vec2(9.1, 4.3));
+  moteLocal += 0.16 * vec2(cos(uTime * 0.48 + moteSeed * 6.2831), sin(uTime * 0.37 + moteSeed * 4.7));
+  float mote = (1.0 - smoothstep(0.012, 0.085, length(moteLocal))) * step(0.956, moteSeed);
+  float twinkle = 0.42 + 0.58 * sin(uTime * 1.05 + moteSeed * 19.0);
+  vec3 moteTint = uTheme < 0.5 ? vec3(0.115, 0.355, 0.720) : uTheme < 1.5 ? vec3(0.285, 0.475, 0.735) : vec3(0.820, 0.935, 1.000);
+  ink = mix(ink, moteTint, clamp(mote * twinkle * (uTheme > 1.5 ? 0.56 : 0.42), 0.0, 0.7));
+
+  float pulseTone = clamp(pulseHue / max(pulseWeight, 0.001), 0.0, 1.0);
+  vec3 pulseColor = mix(vec3(0.830, 0.455, 0.280), vec3(0.330, 0.635, 0.985), smoothstep(0.18, 0.74, pulseTone));
+  ink += pulseColor * pulseEnergy * 0.38;
+  ink += (uTheme < 0.5 ? vec3(0.990, 0.996, 1.000) : vec3(0.610, 0.835, 1.000)) * pointerRing * 0.12;
   ink += grain(uv);
 
   float vignette = smoothstep(1.18, 0.28, length(centered * vec2(aspect * 0.86, 1.0)));

@@ -61,9 +61,9 @@
 /* 主题专用的 CSS 降级：没有 WebGL / 系统要求静态时使用。 */
 .ambient-stage--light .ambient-stage__fallback {
 	background:
-		radial-gradient(88vw 72vh at 12% -6%, rgb(127 222 205 / 0.38) 0%, transparent 62%),
-		radial-gradient(76vw 64vh at 86% 18%, rgb(126 188 236 / 0.22) 0%, transparent 64%),
-		radial-gradient(84vw 76vh at 30% 92%, rgb(236 216 180 / 0.26) 0%, transparent 66%), linear-gradient(180deg, #f6fbf9 0%, #eef5f2 48%, #e8eef0 100%);
+		radial-gradient(88vw 72vh at 12% -6%, rgb(157 199 241 / 0.4) 0%, transparent 62%),
+		radial-gradient(76vw 64vh at 86% 18%, rgb(88 144 219 / 0.28) 0%, transparent 64%),
+		radial-gradient(84vw 76vh at 30% 92%, rgb(243 249 255 / 0.54) 0%, transparent 66%), linear-gradient(180deg, #f8fbff 0%, #eff5fc 48%, #e5eef8 100%);
 }
 
 .ambient-stage--sepia .ambient-stage__fallback {
@@ -75,9 +75,9 @@
 
 .ambient-stage--dark .ambient-stage__fallback {
 	background:
-		radial-gradient(92vw 72vh at 14% 4%, rgb(26 106 152 / 0.26) 0%, transparent 62%),
-		radial-gradient(84vw 66vh at 82% 22%, rgb(116 83 222 / 0.22) 0%, transparent 64%),
-		radial-gradient(78vw 72vh at 44% 96%, rgb(18 52 86 / 0.36) 0%, transparent 68%), linear-gradient(180deg, #060a17 0%, #0a1024 58%, #070d1d 100%);
+		radial-gradient(92vw 72vh at 14% 4%, rgb(57 121 207 / 0.32) 0%, transparent 62%),
+		radial-gradient(84vw 66vh at 82% 22%, rgb(98 157 236 / 0.22) 0%, transparent 64%),
+		radial-gradient(78vw 72vh at 44% 96%, rgb(20 52 104 / 0.4) 0%, transparent 68%), linear-gradient(180deg, #050b16 0%, #08162b 58%, #050e20 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
