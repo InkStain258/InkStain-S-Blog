@@ -922,7 +922,7 @@ a.x-share__url:hover {
 	height: 32px;
 }
 
-.x-footer {
+.x-guestbook-footer {
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -932,12 +932,12 @@ a.x-share__url:hover {
 	font-size: 0.72rem;
 }
 
-.x-footer__btn {
+.x-guestbook-footer__btn {
 	color: var(--x-ink-soft);
 	transition: color 180ms ease;
 }
 
-.x-footer__btn:hover {
+.x-guestbook-footer__btn:hover {
 	color: var(--x-jade-strong);
 }
 

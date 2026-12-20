@@ -1341,6 +1341,11 @@ a.glass-2:active {
 		padding-right: env(safe-area-inset-right);
 	}
 	#main-content {
-		padding-bottom: env(safe-area-inset-bottom);
+		padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+	}
+	@media (min-width: 640px) {
+		#main-content {
+			padding-bottom: env(safe-area-inset-bottom);
+		}
 	}
 }

@@ -455,12 +455,12 @@ export default function GuestbookPage() {
 				</div>
 			</DialogModal>
 
-			<p className='x-footer'>
+			<p className='x-guestbook-footer'>
 				<Link href='/guestbook/manage' className='hover:text-brand-ink transition-colors'>
 					管理
 				</Link>
 				<span className='opacity-30'>·</span>
-				<button type='button' onClick={() => setAdminDialogOpen(true)} aria-expanded={adminDialogOpen} className='x-footer__btn'>
+				<button type='button' onClick={() => setAdminDialogOpen(true)} aria-expanded={adminDialogOpen} className='x-guestbook-footer__btn'>
 					{adminKey ? '站长身份已解锁' : '我是站长'}
 				</button>
 			</p>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import '@/styles/ambient-stage.css'
+import { AmbientParticleLayer, type AmbientRipple } from './ambient-particles'
 
 export type AmbientStageTheme = 'light' | 'sepia' | 'dark'
 
@@ -32,6 +33,8 @@ type RenderState = {
 		theme: WebGLUniformLocation | null
 		pulses: WebGLUniformLocation | null
 		pulseCount: WebGLUniformLocation | null
+		ripples: WebGLUniformLocation | null
+		rippleCount: WebGLUniformLocation | null
 	}
 	resizeObserver: ResizeObserver
 	frame: number
@@ -55,6 +58,8 @@ uniform float uPointerStrength;
 uniform float uTheme;
 uniform vec4 uPulses[4];
 uniform int uPulseCount;
+uniform vec4 uRipples[10];
+uniform int uRippleCount;
 
 float hash(vec2 value) {
   return fract(sin(dot(value, vec2(127.1, 311.7))) * 43758.5453123);
@@ -94,12 +99,36 @@ void main() {
   float aspect = uResolution.x / max(uResolution.y, 1.0);
   vec2 field = vec2(centered.x * aspect, centered.y);
 
+  vec2 ripplePush = vec2(0.0);
+  float rippleOsc = 0.0;
+  float rippleCrest = 0.0;
+  for (int index = 0; index < 10; index++) {
+    if (index >= uRippleCount) break;
+    vec4 ripple = uRipples[index];
+    vec2 delta = (uv - ripple.xy) * vec2(aspect, 1.0);
+    float rippleDistance = length(delta);
+    float age = clamp(ripple.z, 0.0, 1.0);
+    float radius = 0.035 + age * 0.64;
+    float width = 0.013 + age * 0.026;
+    float ring = exp(-pow((rippleDistance - radius) / width, 2.0));
+    float echoRadius = max(radius - 0.075, 0.0);
+    float echo = exp(-pow((rippleDistance - echoRadius) / (width * 1.18), 2.0)) * 0.46;
+    float fade = pow(1.0 - age, 1.35) * ripple.w;
+    float wave = (ring + echo) * sin((rippleDistance - radius) * 60.0 - age * 5.4) * fade;
+    rippleOsc += wave;
+    rippleCrest += (ring + echo) * fade;
+    ripplePush += (delta / max(rippleDistance, 0.0001)) * wave * 0.14;
+  }
+
   float slow = uTime * 0.05;
   vec2 drift = vec2(
     fbm(field * 1.7 + vec2(slow, slow * 0.72)) - 0.5,
     fbm(field * 1.8 - vec2(slow * 0.66, slow * 1.04)) - 0.5
   );
-  vec2 warped = field * 1.55 + drift * 0.44 + uPointer * 0.075;
+  vec2 pointerVector = (uv - uPointer) * vec2(aspect, 1.0);
+  float pointerDistance = length(pointerVector);
+  vec2 pointerWarp = -pointerVector * exp(-pointerDistance * pointerDistance * 16.0) * uPointerStrength * 0.08;
+  vec2 warped = field * 1.55 + drift * 0.44 + pointerWarp + ripplePush;
 
   float tide = fbm(warped + vec2(slow * 0.34, -slow * 0.22));
   float current = fbm(warped * 2.08 + vec2(-slow * 0.72, slow * 0.55) + vec2(3.7, 1.4));
@@ -125,12 +154,7 @@ void main() {
     pulseHue += pulse.x * falloff * pulse.w;
   }
 
-  vec2 pointerVector = (uv - uPointer) * vec2(aspect, 1.0);
-  float pointerDistance = length(pointerVector);
-  float pointerGlow = exp(-pointerDistance * 5.5) * uPointerStrength;
-  float pointerRing = pow(1.0 - abs(fract(pointerDistance * 7.0 - uTime * 0.34) - 0.5) * 2.0, 12.0);
-  pointerRing *= exp(-pointerDistance * 4.2) * uPointerStrength;
-  float depth = tide * 0.38 + veil * 0.23 + ribbon * 0.16 + current * 0.12 + pointerGlow * 0.2 + pointerRing * 0.12;
+  float depth = tide * 0.38 + veil * 0.23 + ribbon * 0.16 + current * 0.12 + rippleOsc * 0.36 + rippleCrest * 0.08;
 
   vec3 low;
   vec3 high;
@@ -146,7 +170,7 @@ void main() {
   }
   vec3 ink = mix(low, high, smoothstep(0.12, 0.92, clamp(depth, 0.0, 1.0)));
 
-  float veinGlow = clamp(braid * 0.54 + thread * 0.38 + ribbon * 0.22 + lace * 0.18 + pointerRing * 0.42, 0.0, 1.0);
+  float veinGlow = clamp(braid * 0.54 + thread * 0.38 + ribbon * 0.22 + lace * 0.18 + max(rippleOsc, 0.0) * 0.56, 0.0, 1.0);
   vec3 vein;
   if (uTheme < 0.5) {
     vein = vec3(0.115, 0.355, 0.720);
@@ -157,7 +181,7 @@ void main() {
   }
   ink = mix(ink, vein, veinGlow * (uTheme > 1.5 ? 0.32 : 0.27));
 
-  float accentMix = clamp(veil * 0.34 + ribbon * 0.26 + pulseEnergy * 0.72, 0.0, 1.0);
+  float accentMix = clamp(veil * 0.34 + ribbon * 0.26 + pulseEnergy * 0.72 + rippleCrest * 0.4 + max(rippleOsc, 0.0) * 0.32, 0.0, 1.0);
   vec3 accent;
   if (uTheme < 0.5) {
     accent = vec3(0.975, 0.988, 1.000);
@@ -181,7 +205,9 @@ void main() {
   float pulseTone = clamp(pulseHue / max(pulseWeight, 0.001), 0.0, 1.0);
   vec3 pulseColor = mix(vec3(0.830, 0.455, 0.280), vec3(0.330, 0.635, 0.985), smoothstep(0.18, 0.74, pulseTone));
   ink += pulseColor * pulseEnergy * 0.38;
-  ink += (uTheme < 0.5 ? vec3(0.990, 0.996, 1.000) : vec3(0.610, 0.835, 1.000)) * pointerRing * 0.12;
+  vec3 rippleTint = uTheme < 0.5 ? vec3(0.085, 0.325, 0.690) : uTheme < 1.5 ? vec3(0.250, 0.445, 0.720) : vec3(0.730, 0.900, 1.000);
+  ink = mix(ink, rippleTint, clamp(rippleCrest * 0.42 + abs(rippleOsc) * 0.3, 0.0, 0.78));
+  ink += accent * max(rippleOsc, 0.0) * 0.46;
   ink += grain(uv);
 
   float vignette = smoothstep(1.18, 0.28, length(centered * vec2(aspect * 0.86, 1.0)));
@@ -192,6 +218,7 @@ void main() {
 `
 
 const MAX_PULSES = 4
+const MAX_RIPPLES = 10
 
 function isWebglSupported(canvas: HTMLCanvasElement) {
 	return Boolean(canvas.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }))
@@ -254,6 +281,10 @@ function pulseParameters(name?: string) {
 	}
 }
 
+function clampDelta(seconds: number) {
+	return Math.min(0.06, Math.max(0.001, seconds))
+}
+
 export default function AmbientStage({ theme, interactive = true, pulses = true, className }: AmbientStageProps) {
 	const rootRef = useRef<HTMLDivElement>(null)
 	const canvasRef = useRef<HTMLCanvasElement>(null)
@@ -301,16 +332,20 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 				pointerStrength: gl.getUniformLocation(program, 'uPointerStrength'),
 				theme: gl.getUniformLocation(program, 'uTheme'),
 				pulses: gl.getUniformLocation(program, 'uPulses'),
-				pulseCount: gl.getUniformLocation(program, 'uPulseCount')
+				pulseCount: gl.getUniformLocation(program, 'uPulseCount'),
+				ripples: gl.getUniformLocation(program, 'uRipples'),
+				rippleCount: gl.getUniformLocation(program, 'uRippleCount')
 			},
 			resizeObserver: new ResizeObserver(() => scheduleResize()),
 			frame: 0,
 			startedAt: performance.now()
 		}
 
-		const pointer = { x: 0.5, y: 0.55, targetX: 0.5, targetY: 0.55, strength: 0, targetStrength: interactive ? 0.26 : 0 }
+		const pointer = { x: 0.5, y: 0.55, targetX: 0.5, targetY: 0.55, strength: 0, targetStrength: interactive ? 0.16 : 0 }
 		const pulseBuffer = new Float32Array(MAX_PULSES * 4)
 		const pulseQueue: Pulse[] = []
+		const rippleBuffer = new Float32Array(MAX_RIPPLES * 4)
+		const rippleQueue: AmbientRipple[] = []
 		const pausedElapsedRef = { current: 0 }
 
 		const addPulse = (x: number, y: number, strength: number, hue: number) => {
@@ -318,10 +353,17 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			if (pulseQueue.length > MAX_PULSES) pulseQueue.shift()
 		}
 
+		const addRipple = (x: number, y: number, strength: number, life = 2.35) => {
+			rippleQueue.push({ x, y, age: 0, life, strength })
+			if (rippleQueue.length > MAX_RIPPLES) rippleQueue.shift()
+		}
+
+		const particleLayer = new AmbientParticleLayer(gl, theme, window.innerWidth <= 768, addRipple)
+
 		const updatePointer = (event: PointerEvent | MouseEvent) => {
 			pointer.targetX = event.clientX / Math.max(1, window.innerWidth)
 			pointer.targetY = 1 - event.clientY / Math.max(1, window.innerHeight)
-			pointer.targetStrength = interactive ? 0.3 : 0
+			pointer.targetStrength = interactive ? 0.18 : 0
 		}
 
 		const onPointerDown = (event: PointerEvent) => {
@@ -329,6 +371,7 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			const x = event.clientX / Math.max(1, window.innerWidth)
 			const y = 1 - event.clientY / Math.max(1, window.innerHeight)
 			addPulse(x, y, 0.58, 0.52)
+			addRipple(x, y, 0.92, 2.55)
 		}
 
 		const onCustomPulse = (event: Event) => {
@@ -338,19 +381,26 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			const x = typeof detail.x === 'number' ? detail.x / Math.max(1, window.innerWidth) : pointer.targetX
 			const y = typeof detail.y === 'number' ? 1 - detail.y / Math.max(1, window.innerHeight) : pointer.targetY
 			addPulse(x, y, parameters.strength, parameters.hue)
-		}
-
-		const onVisibility = () => {
-			if (document.hidden) {
-				pausedElapsedRef.current = performance.now() - state.startedAt
-				cancelAnimationFrame(state.frame)
-			} else {
-				state.startedAt = performance.now() - (pausedElapsedRef.current || 0)
-				state.frame = requestAnimationFrame(render)
+			if (detail.name !== 'hover' && detail.name !== 'ui-hover') {
+				addRipple(x, y, Math.min(0.95, parameters.strength * 0.9), 2.35)
 			}
 		}
 
 		let lastFrameAt = 0
+		let previousFrameAt = 0
+
+		const onVisibility = () => {
+			if (document.hidden) {
+				pausedElapsedRef.current = performance.now() - state.startedAt
+				previousFrameAt = 0
+				cancelAnimationFrame(state.frame)
+			} else {
+				state.startedAt = performance.now() - (pausedElapsedRef.current || 0)
+				previousFrameAt = 0
+				state.frame = requestAnimationFrame(render)
+			}
+		}
+
 		let minFrameInterval = 1000 / (window.innerWidth <= 768 ? 40 : 60)
 
 		const scheduleResize = () => {
@@ -370,6 +420,8 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 				state.frame = requestAnimationFrame(render)
 				return
 			}
+			const delta = previousFrameAt ? clampDelta((now - previousFrameAt) / 1000) : 0.016
+			previousFrameAt = now
 			lastFrameAt = now
 
 			pointer.x += (pointer.targetX - pointer.x) * 0.055
@@ -380,6 +432,12 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 				const pulse = pulseQueue[index]
 				pulse.age += Math.min(1 / 30, 0.048)
 				if (pulse.age > pulse.life) pulseQueue.splice(index, 1)
+			}
+
+			for (let index = rippleQueue.length - 1; index >= 0; index--) {
+				const ripple = rippleQueue[index]
+				ripple.age += delta
+				if (ripple.age >= ripple.life) rippleQueue.splice(index, 1)
 			}
 
 			for (let index = 0; index < MAX_PULSES; index++) {
@@ -396,6 +454,25 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			}
 
 			const elapsed = (now - state.startedAt) / 1000
+			particleLayer.update(delta, elapsed, canvas.width / Math.max(1, canvas.height), pointer, rippleQueue)
+
+			for (let index = 0; index < MAX_RIPPLES; index++) {
+				const ripple = rippleQueue[index]
+				if (!ripple) {
+					rippleBuffer.fill(0, index * 4, index * 4 + 4)
+					continue
+				}
+				rippleBuffer[index * 4] = ripple.x
+				rippleBuffer[index * 4 + 1] = ripple.y
+				rippleBuffer[index * 4 + 2] = Math.min(1, ripple.age / ripple.life)
+				rippleBuffer[index * 4 + 3] = ripple.strength
+			}
+
+			gl.useProgram(program)
+			gl.bindBuffer(gl.ARRAY_BUFFER, buffer)
+			gl.enableVertexAttribArray(positionLocation)
+			gl.vertexAttribPointer(positionLocation, 2, gl.FLOAT, false, 0, 0)
+			gl.disable(gl.BLEND)
 			gl.uniform2f(state.uniforms.resolution, canvas.width, canvas.height)
 			gl.uniform1f(state.uniforms.time, elapsed)
 			gl.uniform2f(state.uniforms.pointer, pointer.x, pointer.y)
@@ -403,7 +480,10 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			gl.uniform1f(state.uniforms.theme, theme === 'sepia' ? 1 : theme === 'dark' ? 2 : 0)
 			gl.uniform4fv(state.uniforms.pulses, pulseBuffer)
 			gl.uniform1i(state.uniforms.pulseCount, Math.min(pulseQueue.length, MAX_PULSES))
+			gl.uniform4fv(state.uniforms.ripples, rippleBuffer)
+			gl.uniform1i(state.uniforms.rippleCount, Math.min(rippleQueue.length, MAX_RIPPLES))
 			gl.drawArrays(gl.TRIANGLES, 0, 3)
+			particleLayer.draw(elapsed, canvas.width, canvas.height)
 			state.frame = requestAnimationFrame(render)
 		}
 
@@ -424,6 +504,7 @@ export default function AmbientStage({ theme, interactive = true, pulses = true,
 			window.removeEventListener('inkstain:sfx', onCustomPulse)
 			document.removeEventListener('visibilitychange', onVisibility)
 			state.resizeObserver.disconnect()
+			particleLayer.dispose()
 			gl.deleteBuffer(buffer)
 			gl.deleteProgram(program)
 		}

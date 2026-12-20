@@ -187,21 +187,21 @@ export default function SiteFooter() {
 
 				{/* ---------------- 收起态 ---------------- */}
 				<div hidden={open} className='x-footer__bar ink-card ink-card--dark flex min-h-[58px] items-center justify-between px-5'>
-					<div className='flex min-w-0 items-center gap-3'>
+					<div className='x-footer__bar-brand flex min-w-0 items-center gap-3'>
 						<Image src='/images/avatar.png' alt={name} width={28} height={28} className='x-footer__avatar h-7 w-7 rounded-full object-cover' />
-						<span className='x-footer__name truncate text-[13px]'>{name}</span>
-						<span className='x-footer__sub hidden text-[11px] sm:inline'>© {year ?? '—'}</span>
+						<span className='x-footer__name text-[13px]'>{name}</span>
+						<span className='x-footer__sub text-[11px] whitespace-nowrap'>© {year ?? '—'}</span>
 					</div>
 
-					<div className='flex shrink-0 items-center gap-3'>
-						<Link href='/guestbook/manage' title='留言审核' className='x-footer__link flex items-center gap-1 text-[11px]'>
+					<div className='x-footer__bar-actions flex min-w-0 items-center gap-2' aria-label='页脚快捷入口'>
+						<Link href='/guestbook/manage' title='留言审核' className='x-footer__bar-link x-footer__link flex items-center gap-1 text-[11px]'>
 							<KeyRound className='h-3.5 w-3.5' />
-							<span className='hidden sm:inline'>审核</span>
+							审核
 						</Link>
-						<Link href='/blog' className='x-footer__link hidden text-[11px] sm:inline'>
+						<Link href='/blog' className='x-footer__bar-link x-footer__link text-[11px]'>
 							博客
 						</Link>
-						<Link href='/guestbook' className='x-footer__link hidden text-[11px] sm:inline'>
+						<Link href='/guestbook' className='x-footer__bar-link x-footer__link text-[11px]'>
 							留言板
 						</Link>
 						<button
